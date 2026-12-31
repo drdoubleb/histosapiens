@@ -20,7 +20,7 @@ Each finding opens in H&E or the stain that shows its teaching point. On a phone
 
 ![The invasive mole in p57, the stain and diagnosis menus, and the partial mole at the same magnification](guided-stains.jpg)
 
-The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Lewy body disease](#parkinsons-disease-and-dementia-with-lewy-bodies), [amyloid angiopathy](#cerebral-amyloid-angiopathy), [cerebral infarct](#cerebral-infarct), [Graves disease](#graves-disease), [muscle disorder](#muscle-disorders), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [medical kidney disease](#medical-kidney-disease), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [breast carcinoma](#invasive-breast-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast), [desmoid tumor](#desmoid-fibromatosis-at-two-sites) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The breast carcinomas also have [HER2 FISH](#receptors-ki-67-and-her2), and the atypical lipomatous tumor has [MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis, cerebral amyloid angiopathy and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [bacterial meningitis](#bacterial-meningitis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
+The [multiple endocrine neoplasia](#multiple-endocrine-neoplasia), [myeloproliferative neoplasm](#myeloproliferative-neoplasms), [celiac disease](#celiac-disease), [Alzheimer’s disease](#alzheimers-disease), [Lewy body disease](#parkinsons-disease-and-dementia-with-lewy-bodies), [amyloid angiopathy](#cerebral-amyloid-angiopathy), [cerebral infarct](#cerebral-infarct), [Graves disease](#graves-disease), [muscle disorder](#muscle-disorders), [aplastic anemia](#aplastic-anemia), [lymph node](#reactive-follicular-hyperplasia), [histiocytic](#histiocytic-neoplasms), [medical kidney disease](#medical-kidney-disease), [liver mass](#masses-of-the-liver), [medical liver disease](#medical-liver-disease), [plasma cell](#multiple-myeloma-and-al-amyloidosis), [urothelial carcinoma](#urothelial-carcinoma-at-four-sites), [cervical squamous lesions](#cervical-squamous-lesions), [ovarian carcinoma](#high-grade-serous-ovarian-carcinoma), [breast carcinoma](#invasive-breast-carcinoma), [hydatidiform mole](#hydatidiform-moles), [uterine trophoblast](#uterine-trophoblast), [desmoid tumor](#desmoid-fibromatosis-at-two-sites) and [thigh sarcoma](#sarcomas-of-the-left-thigh) cases include simulated immunostains. The breast carcinomas also have [HER2 FISH](#receptors-ki-67-and-her2), and the atypical lipomatous tumor has [MDM2 FISH](#atypical-lipomatous-tumor--well-differentiated-liposarcoma). The AL amyloidosis, cerebral amyloid angiopathy and medullary thyroid carcinoma cases include Congo red and polarized views. There are stains for the organisms in [infective endocarditis](#mitral-valve-masses), [tuberculosis](#pulmonary-tuberculosis), [giardiasis](#giardiasis), [*Helicobacter* gastritis](#helicobacter-pylori-gastritis), [histoplasmosis](#histoplasmosis), [bacterial meningitis](#bacterial-meningitis), [*Naegleria* meningoencephalitis](#naegleria-fowleri-meningoencephalitis) and [herpes simplex](#herpes-simplex). The note under each stain identifies the modeled targets. Outside those targets, absence of staining carries no diagnostic meaning. The sections sample different anatomical planes, so a small lesion visible in one cut may be absent in another. The cases show selected findings together. They do not estimate frequency, stage a patient or predict the course of a disease.
 
 ## Mitotic figures
 
@@ -177,6 +177,141 @@ Trace the [narrower pancreatic duct](https://www.drdoubleb.com/histosapiens/#cas
 ![Invasive margin, malignant glands, nuclear atypia and tumor around a pancreatic nerve](pdac-detail.webp)
 
 At the [infiltrating margin](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=infiltrating-margin), islands of normal acini remain between tongues of dense collagen. In [Angulated glands](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=angulated-glands), look for lumina that narrow to a point or fold inward along one side. Rounder profiles persist nearby. [Compare the same glands before and after the change.](pdac-glands.webp) In the [nerve](https://www.drdoubleb.com/histosapiens/#case=pdac&finding=inside-perineurium), follow the thin perineurium around both the myelinated axons and the invasive epithelium.
+
+## Masses of the liver
+
+Four masses take the same place in the right lobe. Press **HCC**, **HCA**, **FNH**, **iCCA** or **Normal** to change the diagnosis while the field stays in view. Start at [the edge](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=margin), then compare [the plates](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=architecture) and [the cells](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cells).
+
+![Normal liver, hepatocellular carcinoma, hepatocellular adenoma, focal nodular hyperplasia and intrahepatic cholangiocarcinoma at the same four places: outline, edge, plates and cells](liver-masses.webp)
+
+| Case | Edge | Architecture | What to look for |
+| --- | --- | --- | --- |
+| [Hepatocellular carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc) | Fibrous capsule in a cirrhotic liver | Plates four to eight cells wide | Lost reticulin, pseudoglands, tumor in a vein |
+| [Hepatocellular adenoma](https://www.drdoubleb.com/histosapiens/#case=hca) | Tumor against normal plates | Plates of one or two cells and fat | Unpaired arteries, no portal tracts, LFABP loss |
+| [Focal nodular hyperplasia](https://www.drdoubleb.com/histosapiens/#case=fnh) | Nodules against normal plates | Normal plates between septa | Central scar, thick arteries, ductules |
+| [Intrahepatic cholangiocarcinoma](https://www.drdoubleb.com/histosapiens/#case=icca) | Cords that replace the plates | Cords and small tubules in collagen | CK7, albumin RNA, no arginase-1 |
+
+### Is it made of hepatocytes?
+
+[Bile in pseudoglands](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=pseudoglands) answers the question on H&E. Otherwise try [arginase-1](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=arginase-1) at the edge and switch to **iCCA**. The liver around the tumor and the [hepatocytes trapped in it](https://www.drdoubleb.com/histosapiens/#case=icca&finding=margin) stain, and the cords do not. [CK7](https://www.drdoubleb.com/histosapiens/#case=icca&finding=ck7) does the reverse.
+
+[Albumin RNA](https://www.drdoubleb.com/histosapiens/#case=icca&finding=albumin-ish) then separates this small duct carcinoma from most metastases. In [one series](https://pmc.ncbi.nlm.nih.gov/articles/PMC11449184/) 12 of 15 small duct carcinomas and 3 of 14 of the large duct type had more than 5% positive cells. All of the extrahepatic ones were negative.
+
+### Is it malignant?
+
+![Reticulin, CD34, glypican-3, glutamine synthetase, arginase-1 and CK7 in normal liver and the four masses](liver-mass-stains.webp)
+
+- **Reticulin** outlines plates one or two cells wide in [the adenoma](https://www.drdoubleb.com/histosapiens/#case=hca&finding=reticulin) and in [focal nodular hyperplasia](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=reticulin). In [the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=reticulin) broad plates have lost most of it.
+- **CD34** lines [every plate of the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cd34). It is patchy in the adenoma and stays near the septa in focal nodular hyperplasia. Arteries and veins stain in every liver and serve as the control.
+- **Glypican-3** stains [many of the carcinoma cells](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=glypican-3) and neither benign lesion.
+- **Glutamine synthetase** forms [a map](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=glutamine-synthetase) in focal nodular hyperplasia. In [the adenoma](https://www.drdoubleb.com/histosapiens/#case=hca&finding=synthetase-margin) only a few cells beside vessels stain. The normal liver next to it is the control, with a ring around each central vein.
+
+The H&E of the carcinoma has one more answer. [Follow a branch of the portal vein](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=vein-invasion) just outside the capsule. A plug of tumor lies in it, with blood on one side.
+
+### Adenoma or focal nodular hyperplasia?
+
+Both arise in a normal liver, and both keep their framework. Look for the [central scar](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=central-scar), its [thick-walled arteries](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=thick-artery) and the [ductules](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=ductular-reaction) along the septa. The adenoma has none of these. Its [arteries run alone](https://www.drdoubleb.com/histosapiens/#case=hca&finding=vessels) among the plates, and part of it [has bled](https://www.drdoubleb.com/histosapiens/#case=hca&finding=hemorrhage).
+
+This adenoma has an inactivated *HNF1A* gene. It is full of fat and has [lost LFABP](https://www.drdoubleb.com/histosapiens/#case=hca&finding=lfabp). About a third of adenomas are of this type.
+
+### What the sections leave out
+
+- Each case shows one example. The carcinoma is moderately differentiated. The macrotrabecular-massive, steatohepatitic and fibrolamellar subtypes are not included, and neither are inflammatory adenomas and those with activated β-catenin. The cholangiocarcinoma is of the small duct type.
+- All four measure just under 2 cm, so that one outline serves for the comparison. Adenomas that bleed are usually larger than 5 cm.
+- A single section cannot count nodules, exclude metastases or prove that a mass is solitary.
+
+Compare the models with micrographs of [well-differentiated hepatocellular lesions](https://pmc.ncbi.nlm.nih.gov/articles/PMC11812079/), [hepatocellular carcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC12093535/), [adenoma and focal nodular hyperplasia](https://pmc.ncbi.nlm.nih.gov/articles/PMC4946404/) and [intrahepatic cholangiocarcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC11048541/).
+
+## Extrahepatic cholangiocarcinoma
+
+[Open the common hepatic duct](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=stricture) and switch to **Normal**. The wide lumen narrows to a slit inside a firm tumor just below the confluence. Follow the ducts upwards into the liver. They are wider than normal because bile cannot drain.
+
+![Normal tissue and extrahepatic cholangiocarcinoma: the stricture, glands in collagen, perineural invasion, neoplasia in the lining, CK7, an edematous portal tract and bile plugs](ecca.webp)
+
+The field of the neoplastic lining is empty in Normal, because the lumen is still open there.
+
+Then move from the duct into the tumor.
+
+1. [Dark, crowded cells](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=lining) line the slit. This intraepithelial neoplasia can reach a resection margin.
+2. [Angular glands](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=glands) lie far apart in collagen. Their [tall cells](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=cells) differ from the small tubules of the [intrahepatic tumor](https://www.drdoubleb.com/histosapiens/#case=icca&finding=cells).
+3. [A gland curves around the fibers of a nerve](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=perineural-invasion) inside its sheath.
+4. In the right lobe, [edema widens a portal tract](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=obstructed-tract). Ductules and neutrophils line its edge.
+5. [Bile plugs](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=cholestasis) fill canaliculi around the central veins.
+
+Turn on [CK7](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=ck7) and switch to **Normal**. The lining of the normal bile ducts stains as the tumor does, so CK7 shows where the glands are and not whether they are malignant.
+
+The tumor touches the portal vein and does not enter its lumen in this section. The nerve belongs to the case and is absent from Normal. Only the ducts within the liver widen. The gallbladder keeps its normal size.
+
+## Medical liver disease
+
+Nine conditions share the same lobules, so you can stay in one field and change the disease. They form two groups. **HCV**, **AIH**, **PBC** and **PSC** differ mainly in the portal tract. **MASH**, **HBV**, **HH** (hemochromatosis), **A1AT** and **APAP** (acetaminophen) differ mainly in the hepatocytes. Every case offers trichrome, reticulin, iron and PAS with diastase.
+
+Read each one as you would read a biopsy. At low power, check the architecture. Then look at the portal tracts, their edges and their bile ducts, and go on to the lobule and its central vein. Use the special stains last.
+
+### In the portal tract
+
+![Normal liver, hepatitis C, autoimmune hepatitis, primary biliary cholangitis and primary sclerosing cholangitis at the same four places: low power, portal tract, edge and bile duct](portal-tracts.webp)
+
+| Case | Cells | Edge of the tract | Bile duct |
+| --- | --- | --- | --- |
+| [Chronic hepatitis C](https://www.drdoubleb.com/histosapiens/#case=hepatitis-c&finding=portal-tract) | Lymphocytes, often in a follicle | Mild spill into the lobule | Intact |
+| [Autoimmune hepatitis](https://www.drdoubleb.com/histosapiens/#case=aih&finding=portal-tract) | Many plasma cells | Severe interface hepatitis, rosettes | Spared |
+| [Primary biliary cholangitis](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=portal-tract) | Lymphocytes, plasma cells, eosinophils, a granuloma | A few cells cross it | Infiltrated, or gone |
+| [Primary sclerosing cholangitis](https://www.drdoubleb.com/histosapiens/#case=psc&finding=portal-tract) | Few | Ductules and neutrophils | Small, in a ring of scar, or gone |
+
+Pause at [the bile duct](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=bile-duct) and switch through all four. Then open [a tract that has lost its duct](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=ductopenia) and press **Normal** to see what is missing.
+
+[CK7](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=ck7) marks ducts and ductules. Hepatocytes beside the tract take it up when bile has been held back for a long time, as in PBC and PSC. In hepatitis C they stay negative. [Copper](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=copper) collects in the same cells.
+
+![Trichrome and CK7 in normal liver, hepatitis C, autoimmune hepatitis, primary biliary cholangitis and primary sclerosing cholangitis](portal-tract-stains.webp)
+
+Three single cells are worth finding: an [acidophil body](https://www.drdoubleb.com/histosapiens/#case=hepatitis-c&finding=acidophil-body), [a lymphocyte inside a hepatocyte](https://www.drdoubleb.com/histosapiens/#case=aih&finding=emperipolesis) and the hepatocytes of a [rosette](https://www.drdoubleb.com/histosapiens/#case=aih&finding=rosette).
+
+### In the lobule
+
+![Normal liver, steatohepatitis, hepatitis B, hemochromatosis, alpha-1 antitrypsin deficiency and acetaminophen toxicity: lobule, central vein and portal tract](liver-lobules.webp)
+
+Ask first which zone is affected.
+
+- **Around the central vein.** [Steatohepatitis](https://www.drdoubleb.com/histosapiens/#case=mash&finding=central-vein) brings fat, ballooned cells and neutrophils there. [Acetaminophen](https://www.drdoubleb.com/histosapiens/#case=acetaminophen&finding=central-vein) kills whole plates and leaves [a rim beside the tract](https://www.drdoubleb.com/histosapiens/#case=acetaminophen&finding=periportal).
+- **Beside the portal tract.** [Iron](https://www.drdoubleb.com/histosapiens/#case=hemochromatosis&finding=iron-gradient) and the [globules of alpha-1 antitrypsin](https://www.drdoubleb.com/histosapiens/#case=a1at&finding=pas-d) collect there.
+- **In groups of cells anywhere.** [Ground-glass hepatocytes](https://www.drdoubleb.com/histosapiens/#case=hepatitis-b&finding=ground-glass) hold [surface antigen](https://www.drdoubleb.com/histosapiens/#case=hepatitis-b&finding=hbsag).
+
+In the next plate each column is a field from one of the five conditions, drawn in all of them. The finding named above the column stands in one row, and the other rows show the same cells without it.
+
+![Five fields at high power in normal liver and the five lobular conditions: ballooned cells, ground-glass hepatocytes, iron, alpha-1 antitrypsin globules and the edge of a necrosis](liver-lobule-cells.webp)
+
+### Which stain for which question
+
+| Stain | Question | Where to try it |
+| --- | --- | --- |
+| Trichrome | How much collagen, and where? | [Septa in hepatitis C](https://www.drdoubleb.com/histosapiens/#case=hepatitis-c&finding=fibrosis), [chicken wire in steatohepatitis](https://www.drdoubleb.com/histosapiens/#case=mash&finding=chicken-wire) |
+| Reticulin | Does the framework stand? | [Dead plates after acetaminophen](https://www.drdoubleb.com/histosapiens/#case=acetaminophen&finding=framework) |
+| Iron (Prussian blue) | Is the brown pigment iron, and in which cells? | [Hepatocytes in hemochromatosis](https://www.drdoubleb.com/histosapiens/#case=hemochromatosis&finding=iron-granules) |
+| PAS with diastase | Are the pink drops globules of alpha-1 antitrypsin? | [The same globules on H&E](https://www.drdoubleb.com/histosapiens/#case=a1at&finding=globules) and [on PAS-D](https://www.drdoubleb.com/histosapiens/#case=a1at&finding=pas-d-globules) |
+| CK7 | Are the ducts there? | [PBC](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=ck7), [hepatitis C](https://www.drdoubleb.com/histosapiens/#case=hepatitis-c&finding=ck7) |
+| Rhodanine | Is copper held back? | [PBC](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=copper) |
+| HBsAg | Are the pale cells full of surface antigen? | [Hepatitis B](https://www.drdoubleb.com/histosapiens/#case=hepatitis-b&finding=hbsag) |
+
+### What the model leaves out
+
+- Each case is one moment of its disease. Grade and stage vary widely between patients. Hepatitis C is shown with bridging fibrosis, and the others with less.
+- The changes are spread evenly through the liver. In life PBC and PSC are patchy, and a small biopsy can miss the lesion.
+- PSC is shown in the small ducts of the portal tracts. The large ducts, whose strictures usually make the diagnosis on cholangiography, keep their normal shape.
+- Most of these patterns are not specific. Alcohol looks like metabolic steatohepatitis, shock like acetaminophen, and drugs can imitate nearly everything. Serology, iron studies, cholangiography and the history belong to the diagnosis.
+- Wilson disease, acute viral hepatitis and overlap syndromes have no case of their own.
+
+Compare with micrographs of [liver biopsies and their special stains](https://pmc.ncbi.nlm.nih.gov/articles/PMC12387026/), [autoimmune hepatitis](https://pmc.ncbi.nlm.nih.gov/articles/PMC8299324/), [PBC and PSC](https://pmc.ncbi.nlm.nih.gov/articles/PMC8299325/) and [fatty liver disease](https://pmc.ncbi.nlm.nih.gov/articles/PMC10029955/).
+
+## Cirrhosis
+
+[Compare the liver with Normal at low power](https://www.drdoubleb.com/histosapiens/#case=cirrhosis&finding=nodules). The regular pattern of tracts and central veins is gone. Septa close around nodules of different sizes, most of them about 2 mm wide. [Trichrome](https://www.drdoubleb.com/histosapiens/#case=cirrhosis&finding=trichrome) shows that the septa connect.
+
+![Cirrhosis in H&E, trichrome, reticulin and CK7 at three magnifications: nodules, a septum and regenerating plates](cirrhosis.webp)
+
+[Inside a septum](https://www.drdoubleb.com/histosapiens/#case=cirrhosis&finding=septum), find lymphocytes, small arteries and wide veins that carry blood past the hepatocytes. [CK7](https://www.drdoubleb.com/histosapiens/#case=cirrhosis&finding=ductular-reaction) marks ductules along the edge. In the nodules the [plates are up to two or three cells wide](https://www.drdoubleb.com/histosapiens/#case=cirrhosis&finding=plates), and [reticulin](https://www.drdoubleb.com/histosapiens/#case=cirrhosis&finding=reticulin) outlines them all. Compare this framework with [the carcinoma that arises in the same liver](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=reticulin).
+
+The case shows an inactive, end-stage liver without its cause. In a biopsy, look for fat, ground-glass cells, iron or globules in what remains. Fibrosis can also [regress](https://pmc.ncbi.nlm.nih.gov/articles/PMC5760001/), which the model does not show.
 
 ## Ulcerative colitis and Crohn’s disease
 

@@ -1,0 +1,234 @@
+// ===== cirrhosis =====
+// Nodules of regenerating hepatocytes between bands of scar. The lattice of nodules replaces that of the lobules, so there are no central veins at
+// the middle and no portal tracts at the corners. The plates are two cells thick here and there and run in no common direction. Each septum holds
+// what is left of the tracts: arteries, thin-walled channels that carry the blood past the nodules, a few ducts, ductules along the edge and
+// lymphocytes. The hepatocytes are those of a lattice of their own, because the plates differ from the normal ones.
+//   cirS: um inside a nodule (negative in a septum)       cirI, cirJ: which nodule
+const CRN=2050,CRC=22.6;
+let cirS=0,cirI=0,cirJ=0;
+function crNodule(x,y){
+  const X=x+420*(vnoise(x/1900,y/1800,8901)-0.5)+130*(vnoise(x/520,y/560,8902)-0.5),Y=y+420*(vnoise(x/1750,y/1900,8903)-0.5)+130*(vnoise(x/560,y/510,8904)-0.5);
+  unitBorder(X,Y,CRN,0.92,8905,520,1);
+  cirI=vI;cirJ=vJ;
+  // Bands of scar differ in width. Some nodules are split by a thin septum.
+  const w=26+150*sstep(0.36,0.86,vnoise(x/860,y/810,8906))+34*vnoise(x/170,y/160,8907);
+  let d=vBS-w;
+  if(h2(cirI,cirJ,8908)<0.62){
+    const t=TAU*h2(cirI,cirJ,8909),u=vDx*cos(t)+vDy*sin(t)+190*(vnoise(x/600,y/560,8910)-0.5)+85*wave(x/330+4,y/310)+38*wave(y/118+9,x/126)+(h2(cirI,cirJ,8911)-0.5)*420;
+    d=mn(d,abs(u)-(9+26*vnoise(x/210,y/230,8912)))}
+  // Hepatocytes and collagen interlock along the edge
+  return cirS=d+46*(vnoise(x/124,y/113,8918)-0.5)+17*(vnoise(x/41,y/38,8913)-0.5)+7*(vnoise(x/14,y/15,8914)-0.5)
+}
+// ----- plates without a common direction -----
+// The sinusoids are the winding gaps between islands of cells. size: um from island to island, wide: half the width of a gap.
+// Returns um inside an island. The same field serves cirrhosis, focal nodular hyperplasia, adenoma and the better-differentiated carcinomas.
+// stretch: how many times longer than wide the islands are, along the direction turn. gaps: 0 where every island stands alone, larger where the
+// gaps are more often interrupted, so that the plates join.
+function trabecula(x,y,size,wide,seed,stretch=1,turn=0,gaps=0){
+  const c=cos(turn),s=sin(turn),X=(x*c+y*s)/stretch,Y=y*c-x*s+2.6*size*wave((x*c+y*s)/(7.3*size)+17,(y*c-x*s)/(8.1*size)),
+    u=X+0.34*size*wave(X/size*0.9,Y/size*0.9)+0.13*size*wave(Y/size*2.1+9,X/size*2.1),v=Y+0.40*size*wave(Y/size*0.9+31,X/size*0.9)+0.17*size*wave(X/size*2.1+57,Y/size*2.1);
+  unitBorder(u,v,size,0.92,seed,size*0.13,1);
+  // Across the long islands the measure is that of the slide, at their ends it is squeezed.
+  const k=stretch>1?hyp(vNx/stretch,vNy):1;
+  return vBS/k-wide*(1-gaps+(1+2*gaps)*(vnoise(x/27,y/25,seed+1)-0.5)*1.5+0.8*gaps*(vnoise(x/90,y/85,seed+2)-0.5))
+}
+// ----- a sheet of hepatocytes on a lattice of its own -----
+// T: what the tissue is like: size (um from cell to cell), seed, room(x,y): um of free plate around a place, nuc: half the size of a nucleus.
+// shC, shD: slot number of the cell and the distance from its middle; shB: um to the next cell. A nucleus stands only where there is room for it.
+let shI=0,shJ=0,shB=0,shX=0,shY=0,shR=0,shN=0;
+function sheetCell(x,y,T){
+  const X=x+1.5*wave(x*0.079+11,y*0.079),Y=y+1.5*wave(y*0.079+57,x*0.079);
+  unitBorder(X,Y,T.size,0.72,T.seed);
+  shI=vI;shJ=vJ;shB=vB;shX=vDx;shY=vDy
+}
+function sheetNucleus(x,y,px,T,dens,ves){
+  // in the middle of its cell, moved off the wall where the plate is thin
+  const i=shI,j=shJ,k=hepAt(hepSheets,i+T.id*1000003,j,(a,b,A,p)=>{
+    const h=hi(i,j,T.seed),X=(i+0.5+((h&65535)/65536-0.5)*0.72)*T.size,Y=(j+0.5+((h>>>16)/65536-0.5)*0.72)*T.size;
+    // back through the bend of the borders
+    let u=X,v=Y;for(let n=0;n<4;n++){const U=u+1.5*wave(u*0.079+11,v*0.079),V=v+1.5*wave(v*0.079+57,u*0.079);u+=X-U;v+=Y-V}
+    const r=T.nuc*(0.86+0.30*h2(i,j,T.seed+3));
+    // Most nuclei have plenty of room where they are.
+    const free=T.room(u,v);sheetCell(u,v,T);
+    if(free>1.4*r+1.5&&shI===i&&shJ===j&&shB>r+0.5){A[p+3]=r;A[p+4]=u;A[p+5]=v;return}
+    // The others start a step away from the wall.
+    const need=mx(0,mn(6,1.2*r+1-free));
+    if(need){const p=T.room(u+1.5,v)-T.room(u-1.5,v),q=T.room(u,v+1.5)-T.room(u,v-1.5),l=hyp(p,q);if(l>0.3){u+=need*p/l;v+=need*q/l}}
+    fitInside(u,v,r,0.94,1,0,(P,Q)=>{if(T.room(P,Q)<=0.9)return false;sheetCell(P,Q,T);return shI===i&&shJ===j&&shB>0.35},4,0.70*r);
+    A[p+3]=fitR;A[p+4]=u+fitX;A[p+5]=v+fitY});
+  const A=hepSheets.a;shR=A[k+3];if(!shR){shN=0;return 0}
+  const dx=x-A[k+4],dy=y-A[k+5],z=h2(i,j,T.seed+4),q=T.atypia||0;
+  if(dx*dx+dy*dy>1.5*shR*shR+4*px){shN=0;return 0}
+  if(px<CELL_PX&&cellEdge&&!cellAsk(i,j,T.seed+5,dx,dy,shR,shR*0.94,1,0)){shN=0;return 0}
+  const t=PI*z,c=cos(t),s=sin(t),n=nucl(dx*c+dy*s,dy*c-dx*s,shR,shR*(0.95-0.22*q*h2(j,i,T.seed+4)),1,0,px,dens*(1+q*(z-0.5)),ves);
+  shN=nM;return n
+}
+let hepSheets=null;
+// The cytoplasm, borders and sinusoids of such a sheet. d: um inside the island, w: how much of the fine detail is drawn. Leaves hepE and hepH.
+function sheetDraw(x,y,px,T,d,E0,H0){
+  const w=det(px,3,12),cells=det(px,1.8,3.6),fine=det(px,0.6,1),open=aa(-d*(1+1.3*det(px,1,3)),px+1.3),lining=line(abs(d-0.6),0.44,px+0.84);
+  let n=0,tone=1,edge=0;shB=99;shI=shJ=shN=shR=0;
+  if((cells||hepStain>5)&&d>-2-0.6*px){
+    sheetCell(x,y,T);
+    if(cells)n=sheetNucleus(x,y,px,T,T.dens||1.55,T.ves||0.85);
+    tone=1+0.13*(h2(shI,shJ,T.seed+6)-0.5);edge=fine*line(shB,0.40,px+0.3)*sstep(0.4,2.2,d)}
+  hepOpen=open;hepNuc=cells?mn(1,shN):0;
+  let e=(E0+0.093*speck(x/20,y/20)-0.042*sstep(0.8,2.9,px))*tone+0.27*edge-0.10*hepNuc*cells,h=H0+mix(0.11*(T.crowd||1),n,cells)+0.1*lining+0.09*edge;
+  if(open>0.5)gLab='Hepatic sinusoid';
+  hepE=mix(e,0.135,open);hepH=mix(h,0.024,open);return w
+}
+let hepOpen=0,hepNuc=0;
+// Flat endothelial nuclei and red cells along the gaps. room(X,Y): um inside an island.
+function sheetSinus(x,y,px,d,room,seed,occ,plump){ // d: um inside an island at (x,y)
+  if(px>3.6||d>6.5+px)return;
+  const w=det(px,2,3.6);
+  // endothelium: a site near a wall moves onto it
+  const S=11.5,i0=floor(x/S),j0=floor(y/S);
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+    const i=i0+a,j=j0+b,q=hepAt(hepLining,i,j,(m,o,A,p)=>{
+      if(h2(i,j,seed+1)>(occ||0.62))return;
+      hepSeed(i,j,S,0.8,seed);const X0=hepX,Y0=hepY;let X=X0,Y=Y0;
+      let D=room(X,Y),u=0,v=0;if(abs(D)>7.5)return;
+      for(let n=0;n<3&&(!n||abs(D)>0.1);n++){
+        u=room(X+1,Y)-room(X-1,Y);v=room(X,Y+1)-room(X,Y-1);const l=hyp(u,v);if(l<0.5)return;u/=l;v/=l;
+        const s=mx(-5,mn(5,-D*2/l));X+=u*s;Y+=v*s;D=room(X,Y)}
+      if(abs(D)>0.35)return;
+      if(hyp(X-X0,Y-Y0)>5.6||room(X-1.7*u,Y-1.7*v)>-0.4)return;
+      A[p+3]=1;A[p+4]=X;A[p+5]=Y;A[p+6]=u;A[p+7]=v});
+    const A=hepLining.a;if(!A[q+3])continue;
+    const ex=x-A[q+4],ey=y-A[q+5];if(ex*ex+ey*ey>30)continue;
+    const u=A[q+6],v=A[q+7],g=h2(i,j,seed+2),l=(plump?3.7:3.3)+0.9*g,t=(plump?1.25:0.95)+0.3*g;
+    if(cellEdge&&px<CELL_PX&&!cellAsk(i,j,seed,ex,ey,l,t,v,-u))continue;
+    const n=nucl(ex*v-ey*u,ex*u+ey*v+0.5,l,t,1,0,px,1.8,0.25);if(n>0)hepH=mx(hepH,hepH*(1-nM)+n*w)}
+  if(hepOpen>0.02){
+    const r=redRow(x,y,px,7.4,0.6,seed+7,3.3,(X,Y,i,j)=>{
+      if(h2(i,j,seed+8)>0.40)return 0;const D=room(X,Y);if(D>-1.7)return 0;
+      const u=room(X+1,Y)-room(X-1,Y),v=room(X,Y+1)-room(X,Y-1),l=hyp(u,v)||1;redC=-v/l;redS=u/l;return mn(3,-D)});
+    if(r>0){oR+=1.38*r*hepOpen*w;hepE*=1-0.6*r}}
+}
+let hepLining=null;
+function sheetTables(){if(!hepSheets){hepSheets=hepTable(256,6);hepLining=hepTable(96,8)}}
+// ----- the septa -----
+// Profiles in the scar: arteries, dilated thin-walled veins and ducts, each whole or absent. cirK: which (1 vein, 2 duct, 3 artery), cirG: um outside it.
+let cirK=0,cirG=0,cirU=0,cirV=0,cirR=0,cirH=0;
+const CRP=128;
+function crProfile(x,y){
+  cirK=0;cirG=99;
+  const i0=floor(x/CRP),j0=floor(y/CRP);
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+    const i=i0+a,j=j0+b,k=hepAt(hepBodies,i,j,(p,q,A,m)=>{
+      hepSeed(i,j,CRP,0.7,8921);const X=hepX,Y=hepY,z=h2(i,j,8922),d=mn(-crNodule(X,Y),crTumor(X,Y));let kind=z<0.40?1:z<0.56?2:z<0.80?3:0;
+      if(!kind)return;
+      let r=kind===1?9+20*h2(i,j,8923):kind===2?12.5+3*h2(i,j,8923):10+8*h2(i,j,8923);r=mn(r,mn(d-7,cellInr(i,j,CRP,0.7,8921)-2));
+      if(r<(kind===1?8:kind===2?12:10))return;
+      A[m+3]=kind;A[m+4]=r;A[m+5]=X;A[m+6]=Y;A[m+7]=h2(j,i,8924)}),A=hepBodies.a;
+    if(!A[k+3])continue;
+    const u=x-A[k+5],v=y-A[k+6],kind=A[k+3],t=PI*A[k+7],c=cos(t),s=sin(t),U=(u*c+v*s)*(kind===1?0.80:1),V=(v*c-u*s)*(kind===1?1.22:1),g=hyp(U,V)-A[k+4];
+    if(g<cirG){cirG=g;cirK=kind;cirU=U;cirV=V;cirR=A[k+4];cirH=(i*7919+j*104729)&0xffff}}
+}
+function crStrand(x,y,d,near){const a=mx(0,near)+2,b=mx(0,-d)+4;return 46*a/(a+b)+0.35*mn(b,120)+15*vnoise(x/44,y/39,8931)+4.5*vnoise(x/14,y/15,8932)}
+function crStrandAt(x,y){crProfile(x,y);return crStrand(x,y,crNodule(x,y),cirG)}
+// The lymphocytes and ductules of a septum. d: um inside a nodule, so negative here.
+// Where lymphocytes gather: 0 to 1 in soft-edged clouds about s um across. more: a larger number leaves fewer of them.
+function cloud(x,y,s,more){return sstep(more,more+0.42,0.72*wave(x/s+31,y/s)+0.42*wave(y/(0.41*s)+7,x/(0.41*s))+0.2*wave(x/(0.17*s),y/(0.17*s)+3))}
+function crLoad(x,y){return 0.05+0.70*cloud(x,y,120,-0.06)}
+function septalCord(x,y,d,near,share){
+  bnX=bnY=0;
+  const deep=30*bsN(x/20,y/19,8941,1)-3,sx=bnX*30/20,sy=bnY*30/19,cut=vnoise(x/29,y/27,8942)-1+share;
+  if(cut<-0.25||d>-1.5||d<-46)return -99;
+  const m=abs(-d-deep)/sqrt(1+sx*sx+sy*sy),c=mn(near-5,-d-1);drM=m;drL=mn(1.7,11*(vnoise(x/14,y/13,8945)-0.60));
+  return c<-3?-99:mn(cordShape(m,4.3+1.1*vnoise(x/23,y/22,8944)+mx(0,drL),cut,c),c)
+}
+const crCordAt=(x,y)=>{const d=crNodule(x,y);crProfile(x,y);return septalCord(x,y,d,cirG,0.36)};
+// Lymphocytes on a lattice of their own. load(X,Y): the share of places that hold one, free(X,Y): um of room.
+function roundCells(x,y,px,load,free,seed){
+  const w=det(px,1.4,3.9);
+  if(w<1)oH+=(1-w)*0.42*load(x,y)*stipple(x,y,px);
+  if(!w)return 0;
+  const S=6.2,i0=floor(x/S),j0=floor(y/S),A=hepCells.a;let n=0;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+    const i=i0+a,j=j0+b,k=hepAt(hepCells,i,j,(p,q,A,m)=>{
+      hepSeed(i,j,S,0.78,seed);const X=hepX,Y=hepY,own=h2(i,j,seed+1);if(own>=load(X,Y)||free(X,Y)<3.1)return;
+      // Of two that would cover each other the one with the smaller number stays.
+      for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(u||v){hepSeed(i+u,j+v,S,0.78,seed);if(hyp(hepX-X,hepY-Y)<4.1&&h2(i+u,j+v,seed+1)<own)return}
+      A[m+3]=h2(i,j,seed+2)<0.10?2:1;A[m+4]=2.8;A[m+5]=X;A[m+6]=Y});
+    if(A[k+3]&&hyp(x-A[k+5],y-A[k+6])<6+px){imK[n]=k;imP[n]=i;imQ[n++]=j}}
+  return n?imDraw(x,y,n,px,w):0
+}
+// um between a place in the scar and the carcinoma or the vein that it has grown into
+function crTumor(x,y){return hepMass==='hcc'?mn(massGap(x,y),-hccVein(x,y)):999}
+function crSeptum(x,y,px,d,raw){ // raw: d before the capsule, the porta or a mass has changed it
+  gLab='Fibrous septum';
+  if(px<CELL_PX)cellEdge=true;
+  if(px<60)crProfile(x,y);else{cirK=0;cirG=99}
+  if(cirG<0){
+    if(cirK===1){portalVenule(cirU,cirV,px,cirG+cirR,cirR,cirH);gLab='Septal vein';if(hepStain)hepVenous(cirG);return}
+    if(cirK===2){ductRing(cirU,cirV,cirG+cirR,cirR,px,cirH);if(hepStain)hepBiliary(0.94*aa(cirG+cirR-5,px));return}
+    septalArtery(x,y,px,cirU,cirV,cirG+cirR,cirR,cirH);return}
+  const g=septalCord(x,y,raw,cirG,0.36);
+  if(g>0){cordDraw(x,y,px,g,crCordAt,8946);if(hepStain)hepBiliary(0.94);return}
+  fibroF(x,y,px,0.72,crStrand(x,y,d,cirG),crStrandAt,1,1,hepMass==='hcc'&&crTumor(x,y)<40?(X,Y)=>5.4+crTumor(X,Y):null);hepCollagen(1);
+  roundCells(x,y,px,crLoad,(X,Y)=>{const e=mn(-crNodule(X,Y),crTumor(X,Y));crProfile(X,Y);return mn(mn(e,cirG),-crCordAt(X,Y))},8951)
+}
+// An artery in a scar, with one to three layers of muscle
+function septalArtery(x,y,px,u,v,r,R,h){
+  gLab='Septal artery';
+  vesselRing(x,y,px,u,v,r,R,mx(4.4,0.42*R),h);
+  if(hepStain)oMarker=hepStain===1?0.18*sstep(R-2,R,r):hepStain===2?0.16:hepStain===9?0.95*bandC(r,0.58*R-1.6,0.58*R+1.4,px+0.3):0
+}
+// ----- cirrhosis as a whole -----
+const CRT={id:0,size:CRC,seed:8961,nuc:3.75,ves:0.85,dens:1.6,room:(x,y)=>mn(crNodule(x,y),crBed(x,y))};
+// One direction in each nodule, bent on the way. (cirI and cirJ come from crNodule at the same place.)
+function crBedIn(x,y,i,j){return trabecula(x,y,33,2.9,8971,1.9,PI*h2(i,j,8972),0.34)}
+function crBed(x,y){crNodule(x,y);return crBedIn(x,y,cirI,cirJ)}
+function cirrhosis(x,y,px,dep,sh,o){
+  if(!hepBodies)hepTables();sheetTables();
+  if(dep<40){gLab="Glisson's capsule";upperCapsule(x,y,px,0.75,o,dep);hepCollagen(1);return}
+  if(sh<0){portalSheath(x,y,px);hepCollagen(0.95);return}
+  const raw=crNodule(x,y);let d=raw;
+  if(dep<120)d=mn(d,dep-40+30*(vnoise(x/200,y/210,8915)-0.5));
+  if(sh<160)d=sMin(d,sh-6,50);
+  if(hepMass==='hcc'){
+    d=sMin(d,massGap(x,y)-25-120*vnoise(x/900,y/820,8917),60);
+    if(px<200){if(hccVein(x,y)>0){hccVeinDraw(x,y,px);return}if(hvG>-400)d=sMin(d,-hvG-34,40)}}
+  if(px>=60){ // the share of scar, in light
+    const t=aa(d,1+0.8*px),far=det(px,300,1200);
+    crFar(x,y,px,mix(0.83,t,far));return}
+  if(d<0){crSeptum(x,y,px,d,raw);return}
+  gLab='Regenerative nodule';
+  const w=px<12?1:0;
+  if(!w){crFar(x,y,px,1);return}
+  crParenchyma(x,y,px,d,CRT)
+}
+function crFar(x,y,px,t){
+  const b=0.94+0.12*vnoise(x/900,y/850,8916);gLab=t>0.5?'Regenerative nodule':'Fibrous septum';
+  oE+=mix(0.62,0.80*b,t)*(1-0.05*det(px,32,160));oH+=mix(0.13,0.185,t);oY+=0.004;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+  if(hepStain)oMarker=mix(hepStain===1?0.86:hepStain===2?0.34:hepStain===6?0.17:hepStain===9?0.10:0,sheetMean(),t)
+}
+function sheetMean(){return hepStain===1?0.012:hepStain===2?0.075:hepStain===11?0.72:hepStain===12?0.60:hepStain===13?0.55:hepStain===8?0.10:hepStain===9?0.05:0.006}
+function crParenchyma(x,y,px,d,T){
+  const i=cirI,j=cirJ,b=crBedIn(x,y,i,j),D=mx(-9,mn(b,d+1)),w=sheetDraw(x,y,px,T,D,1.02+0.10*(vnoise(x/900,y/850,8916)-0.5),0.115);
+  sheetSinus(x,y,px,D,(X,Y)=>crNodule(X,Y)<6?9:crBedIn(X,Y,cirI,cirJ),8981,0.62);
+  const far=0.80*(0.94+0.12*vnoise(x/900,y/850,8916));
+  oE+=mix(far,hepE,w);oH+=mix(0.185,hepH,w);
+  if(hepStain)sheetStain(x,y,px,D,w,d,crBed)
+}
+// Normal reactions of hepatocytes in a sheet. bed: the field of the sinusoids, for the fibers along them.
+function sheetStain(x,y,px,d,w,edge,bed){
+  const s=hepStain,q=h2(shI,shJ,8991),solid=1-hepOpen,grain=secDetail?0.10*secDetail*speck(x/1.7,y/1.8):0,mean=sheetMean();let m=0;
+  if(s===1)m=0.10*line(abs(d),0.3,px+0.2)*det(px,0.6,2);
+  else if(s===2){const t=det(px,1.6,6);m=mix(0.075,sheetFiber(x,y,px,d,bed),t)}
+  else if(s===6)m=0;
+  else if(s===8){const z=sstep(0.62,0.72,vnoise(x/170,y/160,8992));m=q<0.9*z?0.8*(1+0.5*grain)*(1-0.25*hepNuc):0.012}
+  else if(s===9)m=0.62*sstep(60,10,edge)*line(abs(d-0.2),0.5,px+0.2);
+  else if(s===11)m=0.74+0.16*(q-0.5)+grain+0.18*hepNuc;
+  else if(s===12)m=(0.62+0.22*(q-0.5)+grain)*(1-0.25*hepNuc);
+  else if(s===13)m=albuminDots(x,y,px,0.80+0.2*(q-0.5),hepNuc);
+  if(s>9)m*=solid;
+  oMarker=mix(mean,m,w)
+}
+function sheetFiber(x,y,px,d,bed){
+  if(abs(d)>2.6+px)return 0;
+  const u=bed(x+0.7,y)-bed(x-0.7,y),v=bed(x,y+0.7)-bed(x,y-0.7),g=mx(0.45,hyp(u,v)/1.4),n=vnoise(x/7,y/6.4,8703);
+  return line(abs(d/g-0.1),0.24+0.26*n,px+0.1)*(0.62+0.5*n)
+}

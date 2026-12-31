@@ -1,0 +1,145 @@
+// ===== hepatocellular adenoma and focal nodular hyperplasia =====
+// Two benign nodules at the site of the carcinoma, in a normal liver. Both are made of near-normal hepatocytes on the sheets of
+// 08liver_cirrhosis.js. The adenoma (HNF1A-inactivated) is fatty and has vessels but no portal tracts. The hyperplasia is divided by a scar.
+const HCA='Hepatocellular adenoma · ',FNH='Focal nodular hyperplasia · ';
+// Without a capsule, a plate of the tumor lies against a plate of the liver.
+function hbEdge(bed,D){return D<24?sMax(bed,10-D,4):bed}
+// ----- adenoma -----
+function hcaBed(x,y){
+  const u=x+900*wave(x/1500,y/1400)+190*wave(y/520+3,x/560)+30*wave(y/118+5,x/131),v=y+900*wave(y/1450+7,x/1550)+190*wave(x/540+21,y/510)+30*wave(x/126+11,y/113);
+  return trabecula(u,v,32,2.8,9301,1.2,0.7,0.42)
+}
+// Fresh bleeding in the middle of the nodule: um inside the pool of blood
+function hcaBleed(x,y){
+  const p=(x+94900)/1650,q=(y-579700)/980,r=hyp(p,q);if(r>1.6)return -900;
+  return (1-r)*980+330*wave(x/420+5,y/390)+150*wave(y/145+9,x/150)+52*wave(x/47,y/45+4)
+}
+function hcaFatty(x,y){return 0.60+0.40*wave(x/640+12,y/610)+0.24*wave(y/230+40,x/245)}
+function hcaFat(x,y){
+  const S=27,i0=floor(x/S),j0=floor(y/S),A=hepFats.a,X=x-i0*S,Y=y-j0*S,p0=X<18?-1:0,p1=X>S-18?1:0,q1=Y>S-18?1:0;let g=99;   // (exact up to 8 um)
+  for(let b=Y<18?-1:0;b<=q1;b++)for(let a=p0;a<=p1;a++){const q=hepAt(hepFats,i0+a,j0+b,hcaFatFind);if(A[q+3])g=mn(g,hyp(x-A[q+4],y-A[q+5])-A[q+3])}
+  return g<8?g:99
+}
+function hcaFatFind(i,j,A,s){
+  const S=27;hepSeed(i,j,S,0.76,9311);const X=hepX,Y=hepY,z=h2(i,j,9312);
+  if(z>=hcaFatty(X,Y))return;
+  const D=massIn(X,Y,'hca');unpaired(X,Y,560,9321,0.62,9,27,0.55);
+  const r=mn(mn(cellInr(i,j,S,0.76,9311)-0.5,2.6+12*h2(j,i,9312)**1.3),mn(D-4,mn(unG-4,-hcaBleed(X,Y)-6)));
+  if(r<2.4)return;A[s+3]=r;A[s+4]=X;A[s+5]=Y
+}
+// The plates close around the droplets.
+function hcaPlate(x,y){return sMax(hbEdge(hcaBed(x,y),massIn(x,y,'hca')),1.6-hcaFat(x,y),2.5)}
+function hcaFree(x,y){const f=hcaFat(x,y),d=mn(mn(hcaPlate(x,y),f+0.6),massIn(x,y,'hca'));unpaired(x,y,560,9321,0.62,9,27,0.55);return mn(mn(d,unG-3),-hcaBleed(x,y)-2)}
+const HCAT={id:0,size:23.4,seed:9331,nuc:3.55,ves:0.80,dens:1.5,room:hcaFree};
+function hcaTumor(x,y,px,D){
+  const fat=hcaFatty(x,y),bl=hcaBleed(x,y),farE=0.72*(1-0.36*fat),farH=0.165*(1-0.30*fat);
+  gLab='Hepatocellular adenoma';
+  if(px>=12){
+    oE+=farE;oH+=farH;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+    const b=aa(bl,1+0.6*px);if(b>0){oE*=1-b;oH*=1-b;oR+=0.95*b;if(b>0.5)gLab=HCA+'hemorrhage'}
+    if(hepStain)oMarker=(1-b)*benignMean(0,1);return}
+  if(bl>0){blood(x,y,px);gLab=HCA+'hemorrhage';if(hepStain)oMarker=0;return}
+  unpaired(x,y,560,9321,0.62,9,27,0.55);
+  if(unG<0){unpairedDraw(x,y,px);return}
+  const vs=unG,f=hcaFat(x,y),d=mn(sMax(hbEdge(hcaBed(x,y),D),1.6-f,2.5),vs+1.5),
+    w=sheetDraw(x,y,px,HCAT,d,0.83+0.10*(vnoise(x/300,y/280,9332)-0.5),0.10);
+  if(hepOpen<0.5)gLab=HCA+'hepatocytes';
+  hepE+=0.25*line(D-0.3,0.38,px+0.3)*det(px,0.6,1);
+  sheetSinus(x,y,px,d,(X,Y)=>{if(hcaBleed(X,Y)>-7)return 9;const p=hcaPlate(X,Y);if(abs(p)<8){unpaired(X,Y,560,9321,0.62,9,27,0.55);if(unG<7)return 9}return p},9341,0.60);
+  // Sinusoids run full of blood beside the hemorrhage
+  if(bl>-420&&hepOpen>0.02&&px<4)oR+=1.0*hepOpen*rbcM(x,y,px,9342,0.55*sstep(-420,-40,bl));
+  if(f<px+0.6){const c=aa(-f,px);hepE=mix(hepE,0.012,c);hepH=mix(hepH,0.004,c);hepNuc*=1-c;if(c>0.5)gLab='Fat droplet'}
+  oE+=mix(farE,hepE,w);oH+=mix(farH,hepH,w);
+  if(hepStain)benignStain(x,y,px,d,w,0,mn(f,vs)<0?0:1,vs,D,hcaPlate)
+}
+// ----- focal nodular hyperplasia -----
+// The central scar and its rays. fnS: um outside them, negative inside. fnI, fnJ: the nodule.
+const FNX=-93350,FNY=578700,FNR=[0.35,6900,300, 1.45,5200,240, 2.35,6600,280, 3.35,7600,320, 4.35,5600,260, 5.35,6400,250];
+let fnS=0,fnI=0,fnJ=0;
+function fnScar(x,y){
+  const p=x-FNX+330*(vnoise(x/1100,y/1000,9401)-0.5)+90*(vnoise(x/330,y/310,9402)-0.5),q=y-FNY+330*(vnoise(x/1000,y/1100,9403)-0.5)+90*(vnoise(x/310,y/330,9404)-0.5),r=hyp(p,q);
+  let d=r-520;
+  for(let k=0;k<18;k+=3){
+    const c=cos(FNR[k]),s=sin(FNR[k]),l=FNR[k+1],u=p*c+q*s,v=q*c-p*s+260*sin(u/1300+k),t=mx(0,mn(l,u));
+    if(u<-400)continue;
+    d=sMin(d,hyp(v,u-t)-mix(FNR[k+2],16,sqrt(t/l)),220)}
+  // Finer septa divide the segments into nodules. Some of them stop short.
+  unitBorder(p,q,1750,0.88,9405,240,1);fnI=vI;fnJ=vJ;
+  d=sMin(d,vBS-(58*vnoise(x/520,y/480,9406)-9),60);
+  return fnS=d+13*(vnoise(x/39,y/41,9407)-0.5)+7*(vnoise(x/14,y/15,9408)-0.5)
+}
+// Thick-walled arteries of the scar, some of them large and lopsided
+const FNPT=330;
+let fvG=0,fvU=0,fvV=0,fvR=0,fvH=0,fvK=0;
+function fnVessel(x,y){
+  fvG=99;fvK=0;const i0=floor(x/FNPT),j0=floor(y/FNPT);
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+    const i=i0+a,j=j0+b,k=hepAt(hepBodies,i,j,(m,n,A,s)=>{
+      hepSeed(i,j,FNPT,0.6,9411);const X=hepX,Y=hepY,z=h2(i,j,9412);if(z>0.86)return;
+      const r=mn(mn(18+110*h2(i,j,9413)**1.6,-fnScar(X,Y)-9),cellInr(i,j,FNPT,0.6,9411)-4);if(r<13)return;
+      A[s+3]=z<0.66?1:2;A[s+4]=r;A[s+5]=X;A[s+6]=Y;A[s+7]=h2(j,i,9412)}),A=hepBodies.a;
+    if(!A[k+3])continue;
+    const u=x-A[k+5],v=y-A[k+6],t=PI*A[k+7],c=cos(t),s=sin(t),U=(u*c+v*s)*0.92,V=(v*c-u*s)*1.09,g=hyp(U,V)-A[k+4];
+    if(g<fvG){fvG=g;fvU=U;fvV=V;fvR=A[k+4];fvK=A[k+3];fvH=(i*7919+j*104729)&0xffff}}
+}
+function fnBedIn(x,y,i,j){return trabecula(x,y,33,2.9,9424,1.7,PI*h2(i,j,9422),0.36)}   // (seeds of nets that are used together differ in their last four bits: see unitBorder)
+function fnBed(x,y){fnScar(x,y);return fnBedIn(x,y,fnI,fnJ)}
+function fnFree(x,y){const b=fnBed(x,y);return mn(mn(mx(b,10-massIn(x,y,'fnh')),fnS),massIn(x,y,'fnh'))}
+const FNT={id:1,size:23.2,seed:9431,nuc:3.7,ves:0.85,dens:1.55,room:fnFree};
+const fnCordAt=(x,y)=>{const d=fnScar(x,y);fnVessel(x,y);return septalCord(x,y,d,fvG,0.80)};
+function fnStrand(x,y,d,near){const a=mx(0,near)+2,b=mx(0,-d)+4;return 52*a/(a+b)+0.35*mn(b,160)+17*vnoise(x/52,y/47,9441)+4.5*vnoise(x/14,y/15,9442)}
+function fnStrandAt(x,y){const d=fnScar(x,y);fnVessel(x,y);return fnStrand(x,y,d,fvG)}
+function fnTumor(x,y,px,D){
+  const s=fnScar(x,y),i=fnI,j=fnJ;gLab='Focal nodular hyperplasia';
+  if(px>=12&&(px>=60||s>0)){
+    const t=aa(s,1+0.8*px)*1,b=0.95+0.1*vnoise(x/700,y/650,9443);
+    oE+=mix(0.60,0.78*b,t);oH+=mix(0.15,0.185,t);if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);if(t<0.5)gLab=FNH+'scar';
+    if(hepStain)oMarker=mix(hepStain===1?0.84:hepStain===2?0.32:hepStain===6?0.34:hepStain===9?0.10:0,benignMean(1,s),t);return}
+  if(s<0){
+    fnVessel(x,y);
+    if(fvG<0){
+      if(fvK===2){portalVenule(fvU,fvV,px,fvG+fvR,fvR,fvH);gLab=FNH+'vein';if(hepStain)hepVenous(fvG);return}
+      // The lumen lies off the middle, so the coat is thicker on one side. It is drawn as an even one, stretched.
+      const r=fvG+fvR,W=fvR*0.52,wall=fvR*(0.52+0.14*cos(atan2(fvV,fvU)-fvH)),q=r<fvR-wall?r*(fvR-W)/(fvR-wall):fvR-(fvR-r)*W/wall,m=q/(r+1e-6);
+      vesselRing(x,y,px,fvU*m,fvV*m,q,fvR,W,fvH);
+      // Collagen and loose matrix part the muscle of the thickened wall.
+      if(r>fvR-wall+2){const k=0.75*sstep(0.45,0.66,vnoise(x/19,y/17,9444));oE=mix(oE,0.52,k*0.7);oH*=1-0.6*k}
+      gLab=FNH+'thick-walled artery';
+      if(hepStain)oMarker=hepStain===1?0.30*sstep(0.45,0.66,vnoise(x/19,y/17,9444))+0.15:hepStain===2?0.16:hepStain===9?0.95*bandC(r,fvR-wall-1.6,fvR-wall+1.4,px+0.3):0;return}
+    const g=septalCord(x,y,s,fvG,0.80);
+    if(g>0){cordDraw(x,y,px,g,fnCordAt,9451);if(hepStain)hepBiliary(0.94);return}
+    gLab=s<-150?FNH+'central scar':FNH+'fibrous septum';if(px<CELL_PX)cellEdge=true;
+    fibroF(x,y,px,0.66,fnStrand(x,y,s,fvG),fnStrandAt,1);hepCollagen(1);
+    roundCells(x,y,px,(X,Y)=>0.05+0.55*cloud(X,Y,105,-0.05)*sstep(-150,-15,fnScar(X,Y)),(X,Y)=>{const e=-fnScar(X,Y);fnVessel(X,Y);return mn(mn(e,fvG),-fnCordAt(X,Y))},9462);return}
+  const d=mn(hbEdge(fnBedIn(x,y,i,j),D),s+1),w=sheetDraw(x,y,px,FNT,d,1.0+0.08*(vnoise(x/500,y/470,9443)-0.5),0.115);
+  if(hepOpen<0.5)gLab=FNH+'hepatocytes';
+  hepE+=0.25*line(D-0.3,0.38,px+0.3)*det(px,0.6,1);
+  const bed=(X,Y)=>{const b=fnBed(X,Y);return fnS<6?9:mx(b,10-massIn(X,Y,'fnh'))};
+  sheetSinus(x,y,px,d,bed,9471,0.62);
+  oE+=mix(0.78,hepE,w);oH+=mix(0.185,hepH,w);
+  if(hepStain)benignStain(x,y,px,d,w,1,1,s,D,bed)
+}
+// ----- both in special stains -----
+// Glutamine synthetase in the hyperplasia: broad fields that keep away from the septa and run together like the lands of a map
+function fnMap(x,y,s,soft=14){return sstep(-soft,soft,s-mx(95,150+330*wave(x/420+8,y/400)+150*wave(y/150+3,x/160))+46*(vnoise(x/46,y/43,9482)-0.5))}
+function benignMean(k,s){const t=hepStain;return t===1?0.012:t===2?0.075:t===6?0.004:t===8?(k?0.74*fnMap(gX,gY,s,40):0.02):t===9?(k?0.03:0.06):t===11?(k?0.72:0.52):t===12?(k?0.60:0.012):t===13?(k?0.55:0.40):0.005}
+function benignStain(x,y,px,d,w,k,solidHere,s,D,bed){
+  const t=hepStain,q=h2(shI,shJ,9491),solid=(1-hepOpen)*solidHere,grain=secDetail?0.10*secDetail*speck(x/1.7,y/1.8):0;let m=0;
+  if(t===1)m=0.10*line(abs(d),0.3,px+0.2)*det(px,0.6,2);
+  else if(t===2)m=mix(0.075,sheetFiber(x,y,px,d,bed),det(px,1.6,6))*solidHere;
+  else if(t===6)m=k&&q<0.5*sstep(46,8,s)?0.35+0.3*q:0;
+  else if(t===8){
+    // The whole cell takes the side of its middle.
+    if(k){const X=x-shX,Y=y-shY;m=h2(shJ,shI,9492)<fnMap(X,Y,fnScar(X,Y))?(0.86+0.2*(q-0.5)+grain)*(1-0.22*hepNuc):0.012}
+    else m=q<0.6*sstep(30,6,s)?0.45+0.4*q:0.012}
+  else if(t===9)m=(k?0.80*sstep(130,20,s):0.85*sstep(0.52,0.64,vnoise(x/150,y/140,9493)))*line(abs(d-0.2),0.55,px+0.2);
+  else if(t===11)m=0.70+0.16*(q-0.5)+grain+0.18*hepNuc;
+  else if(t===12)m=k?(0.62+0.22*(q-0.5)+grain)*(1-0.25*hepNuc):0.010;
+  else if(t===13)m=albuminDots(x,y,px,0.80+0.2*(q-0.5),hepNuc);
+  if(t>6&&t!==9)m*=solid;
+  oMarker=mix(benignMean(k,s),m,w)
+}
+function hbTumor(x,y,px,D,path){
+  if(!hepBodies)hepTables();sheetTables();
+  if(path==='hca')hcaTumor(x,y,px,D);else fnTumor(x,y,px,D)
+}

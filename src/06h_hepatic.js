@@ -86,7 +86,7 @@ function hepaticGap(b,X,Y){
   return portalMargin(b,X,Y,hepaticDistance(b,X,Y))}
 function portalMargin(b,X,Y,f){
   if(f>1.6)return 1e9;
-  const gap=f*1000-55-1425*sstep(0.015,1.4,brR);
+  const gap=f*1000-55-1425*sstep(0.015,1.4,brR)-(hepWide?hepaticWiden(brR)*mix(1,0.25,sstep(0.1,1.2,brR)):0);
   if(brR>0.055)return gap;
   const t=b.tips[floor((Y-b.y0)/b.step)*b.cols+floor((X-b.x0)/b.step)];
   return t?sMin(gap,sMin(1000*hyp(X-t.x,Y-t.y)-82,1000*hyp(X-t.u,Y-t.v)-51,28),48):gap}
@@ -98,8 +98,9 @@ function portalPair(b,X,Y,x,y,px){
   if(r>47&&a>21)return false;
   gOrg='Liver';
   const h=hi(Math.round(1000*t.x),Math.round(1000*t.y),66);
-  if(r<=47)return portalVenule(x-1000*t.x,y-1000*t.y,px,r,47,h);
+  if(r<=47){portalVenule(x-1000*t.x,y-1000*t.y,px,r,47,h);if(hepStain)hepVenous(r-47);return}
   gLab='Hepatic arteriole';
+  if(hepStain)hepMuscle(a-5);
   if(a<11){lobularBlood(x-1000*t.u,y-1000*t.v,px,11,h+9,0.5);return}
   const th=atan2(Y-t.v,X-t.u);
   oE+=a<13.5?0.46:0.9;
@@ -116,10 +117,10 @@ function hepaticWall(x,y,px,d,o){
   // The hepatocytes just outside the duct need the same distance.
   // Reuse the result only at the identical point on this section.
   o.b.lastX=X;o.b.lastY=Y;o.b.lastGap=portalMargin(o.b,X,Y,f);
-  if(f>0.81)return false;
-  const r=brR,k=sstep(0.06,1.4,r),tm=15+95*k,tmp=16+414*k;
-  const g=u< -2?mix(sdf(o.outlet.sh,X,Y),f,sstep(-3,-2,u))*1000:f*1000;
-  if(g>tm+tmp+9+251*k)return r<0.1?portalPair(o.b,X,Y,x,y,px):false;
+  if(f>0.81+0.001*hepaticWiden(brR,u))return false;
+  const r=brR,k=sstep(0.06,1.4,r),tm=15+95*k,tmp=(16+414*k)*(1-0.45*hepWide*k);
+  const g=(u< -2?mix(sdf(o.outlet.sh,X,Y),f,sstep(-3,-2,u))*1000:f*1000)-hepaticWiden(r,u);
+  if(g>tm+tmp+9+251*k*(1-0.5*hepWide))return r<0.1?portalPair(o.b,X,Y,x,y,px):false;
   gOrg=r<0.051?'Interlobular bile duct':r<0.15?'Septal bile duct':r<0.35?'Intrahepatic bile duct':brName;
   if(g<0){gLab='Lumen';bileLum(x,y,px,g);return}
   const s=(-brS+(-brS<o.seam?o.skip:0))*1000;

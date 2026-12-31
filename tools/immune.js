@@ -7,7 +7,7 @@ for(const sex of [0,1]){
   for(const [x,y,part,compartment] of [
     [151687.7,399479.6,'Sinus histiocyte','Medullary sinus'],
     [151927,399238,'Plasma cell','Medullary cord'],
-    [-80196,620009,'Probable Kupffer cell','Hepatic sinusoid'],
+    [-80183.5,620020.8,'Probable Kupffer cell','Hepatic sinusoid'],
     [130116,628030,'Central arteriole','Central arteriole'],
     [130059,627970,'Periarteriolar lymphoid sheath','Periarteriolar lymphoid sheath'],
     [130420,628000,'Splenic cord','Splenic cord'],

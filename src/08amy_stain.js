@@ -27,7 +27,7 @@ function setStain(id=''){
   if(id!==stainMode)cellForget();
   stainMode=id;immuneStain=!!ihc;myStain=MYST.indexOf(id)+1;brsMode=mx(0,BRS.indexOf(id));
   nodeStain=ihc==='node';
-  renalStain=RENAL.indexOf(id)+1;
+  renalStain=RENAL.indexOf(id)+1;hepStain=HEPS.indexOf(id)+1;
   ductStain=id==='ck7'||id==='gata3';
   tubuleStain=ductStain||id==='amacr'||id==='cd117';
   nuclearStain=id==='oct4'||id==='er'||id==='pr'||id==='tfe3'||id==='cyclind1'||id==='mdm2'||id==='cdk4'||id==='eber'||id==='p16'||id==='hpv-hr'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin'||id==='gata3';
@@ -37,6 +37,7 @@ function setStain(id=''){
   GL_R=dark?7:247;GL_G=dark?9:246;GL_B=dark?13:249
 }
 function specialColor(x,y,px){
+  if(hepStain&&gOrg!=='Liver')hepAround();
   if(immuneStain)return immuneColor(x,y,px);
   if(stainMode==='em')return emColor(x,y,px);
   if(renalStain)return renalColor(x,y,px);
@@ -49,6 +50,7 @@ function specialColor(x,y,px){
   if(stainMode==='warthin-starry')return warthinColor();
   if(stainMode==='gms')return gmsColor();
   if(myStain)return myoColor();
+  if(hepStain)return livColor();
   const m=oAmy,h=mx(0,oH-0.035*m),e=mx(0,oE-0.445*m);
   if(stainMode==='congo'){
     // Nuclear blue on a warm, lightly counterstained background. Average

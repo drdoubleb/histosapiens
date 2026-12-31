@@ -67,9 +67,9 @@ for(const f of fields){
   assert(f.round>=3&&f.oblique>=3,'expected both round and oblique red cells');
 }
 
-// These four channel centres used to be occupied by round nuclei.
-// Check a 2 µm square in each, including both amyloid stain views.
-for(const [x,y,pl] of [[-80209,620029.5,0],[-109135,628599.5,0],[6359,598231,0],[-55046,544028.5,1]]){
+// The middle of four open channels. Check a 2 µm square in each,
+// including both amyloid stain views.
+for(const [x,y,pl] of [[-80193,620012,0],[-109133,628627.5,0],[6361,598230,0],[-55054,544022.5,1]]){
   E.setPlane(pl);
   for(const [id,stain] of [['',''],['amyloid',''],['amyloid','congo'],['amyloid','polarized']]){
     E.setPathology(id);E.setStain(stain);
