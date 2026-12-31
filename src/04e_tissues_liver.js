@@ -78,6 +78,9 @@ function livClose(depth,edge,x,y){
 }
 // The depth of a place in its plate, from scratch: um from the wall of the nearest sinusoid, negative inside one.
 function livDepth(x,y){
+  if(hepMass){
+    const t=mn(tractGap(x,y),-1000*sdf(hepO.sh,x/1000,y/1000)-40),d=massJoin(sinusDepth(x,y,vDx,vDy,vF,vF2-vF,wDx,wDy),hepO.sheath?mn(t,hepO.sheath(x,y)):t,x,y);
+    return hepRule?sickDepth(d,x,y):d}
   const e=livEdge(x,y,hepO);
   const d=livClose(sinusDepth(x,y,vDx,vDy,vF,vF2-vF,wDx,wDy),e,x,y);
   return hepRule?sickDepth(d,x,y):d
@@ -89,14 +92,19 @@ function triadAt(x,y,dep,margin,o){
   tpK=0;tpG=1e3;
   for(const t of tractGroups()){
     const dx=x-t.x,dy=y-t.y;
-    if(dx*dx+dy*dy>14000||(margin<250&&o.sheath(t.x,t.y)<55)||(dep<250&&sdf(o.sh,t.x/1000,t.y/1000)>-0.095))continue;
+    if(dx*dx+dy*dy>(hepRule?42000:14000)||(margin<250&&o.sheath(t.x,t.y)<55)||(dep<250&&sdf(o.sh,t.x/1000,t.y/1000)>-0.095))continue;
     // The largest, thin-walled profile is venous. An arteriole and a
     // cuboidal duct lie beside it in the same connective tissue.
     const h=t.h,u=t.c*dx+t.s*dy,v=(t.c*dy-t.s*dx)*(h&256?1:-1),
       X=(u+16)*(1+0.25*((h>>>9)&31)/31),Y=v*(0.83+0.26*((h>>>14)&31)/31),R=22+4*((h>>>19)&15)/15,g=hyp(X,Y)-R,
-      a=u-24-3*h2(h,0,67),b=v-(v>0?1:-1)*(15.5+3*h2(h,1,67)),q=v>0?(13+2*((h>>>23)&15)/15)*(hepKind==='pbc'?1.2:1):13+2*(h>>>27)/31,f=hyp(a,b)-q;
+      a=u-24-3*h2(h,0,67),b=v-(v>0?1:-1)*(15.5+3*h2(h,1,67)),q=v>0?13+2*((h>>>23)&15)/15:13+2*(h>>>27)/31,f=hyp(a,b)-q;
     if(g<tpG){tpG=g;tpK=1;tpU=X;tpV=Y;tpR=R;tpH=h}
-    if(f<tpG){tpG=f;tpK=v>0?2:3;tpU=a;tpV=b;tpR=q;tpH=h;tpQ=a-t.s}
+    if(hepRule&&ductShift(h)){
+      // A diseased duct has moved away. Neither side of the triad belongs to one profile then, so both are asked everywhere.
+      const k=ductShift(h),A=u-24-3*h2(h,0,67),B=v+15.5+3*h2(h,1,67),Q=13+2*(h>>>27)/31,F=hyp(A,B)-Q,C=A-DSU*k,D=v-15.5-3*h2(h,1,67)-DSV*k,P=hepKind==='pbc'?1.07*floridSize(h):13+2*((h>>>23)&15)/15,G=hyp(C,D)-P;
+      if(F<tpG){tpG=F;tpK=3;tpU=A;tpV=B;tpR=Q;tpH=h;tpQ=A-t.s}
+      if(G<tpG){tpG=G;tpK=2;tpU=C;tpV=D;tpR=P;tpH=h}
+    }else if(f<tpG){tpG=f;tpK=v>0?2:3;tpU=a;tpV=b;tpR=q;tpH=h;tpQ=a-t.s}
   }
 }
 // The nuclei of a small duct, as ringN places them: n around the middle at a radius of r-bm. Each is also looked for from the share beside its own, so
@@ -468,7 +476,7 @@ function liver(x,y,px,d,o){
     const width=px<32?0.43*(sinusWide(x,y)-2.25)*det(px,14,32):0;
     E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)}
   if(px<12){const w=det(px,3,12);
-    const depth=livClose(sinusDepth(x,y,lx,ly,r,sep,wx,wy),hepMass?mn(mn(gap,dep-40),massGap(x,y)):mn(gap,dep-40),x,y),open=aa(-depth*(1+1.3*det(px,1,3)),px+1.32);
+    const raw=sinusDepth(x,y,lx,ly,r,sep,wx,wy),depth=hepMass?massJoin(raw,mn(gap,dep-40),x,y):livClose(raw,mn(gap,dep-40),x,y),open=aa(-depth*(1+1.3*det(px,1,3)),px+1.32);
     const lining=line(abs(depth-0.59),0.44,px+0.84);
     const cells=det(px,1.8,3.6);
     let hn=0,clear=10,tone=1,edge=0,duct=0;

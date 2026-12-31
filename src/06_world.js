@@ -637,7 +637,7 @@ function buildCoronal(){
   // say where each runs.
   const hepatic=tree([haP,haR,haL],1.2,0.2,[-13,677],[-21,627,2.6,2500,450,0],(X,Y)=>Y<627?X<-21?'Right hepatic artery':'Left hepatic artery':haN(X,Y));
   const portal=tree([pvT,pvR,pvL],2.4,0.3,[-25.5,676],[-27.3,631.5,6.6,3000,400,0],(X,Y)=>Y<631.5?X<-27.3?'Right portal vein':'Left portal vein':'Portal vein');   // (both start again behind the first part of the duodenum)
-  hilarCarcinoma(cbd,portal);
+  hilarCarcinoma(cbd,S.liver);
   // The splenic artery winds along the upper border of the pancreas. The wider vein
   // disappears behind its tail and joins the portal vein behind its neck. Two
   // arterial branches and two venous tributaries are caught in the hilar trabeculae.

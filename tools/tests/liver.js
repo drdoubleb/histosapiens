@@ -51,6 +51,13 @@ assert.ok(found.psc.tract<0.5*found.pbc.tract&&found.normal.tract<0.03,'few cell
   for(const id of ['','hepatitis-c','aih','hepatitis-b','mash'])assert.ok(ducts(id,-91704,587545).has('Bile duct'),id+' keeps the duct');
   assert.ok(ducts('pbc',-91704,587545).has('Damaged bile duct')&&ducts('pbc',-91704,587545).has('Epithelioid granuloma'));
   assert.ok(ducts('psc',-91704,587545).has('Atrophic bile duct')&&ducts('psc',-91704,587545).has('Periductal fibrosis'));
+  // The florid lesion centers on the duct, which lies clear of the vessels. Lymphocytes circle it on every side.
+  const D=[-91709.2,587589.7],ring=(id,X,Y,a,b,label)=>{use(id);const n=new Array(8).fill(0),k=new Array(8).fill(0);for(let r=a;r<b;r+=3)for(let t=0;t<96;t++){const c=t*Math.PI/48;k[t>>3&7]++;if(label.test(at(X+r*Math.cos(c),Y+r*Math.sin(c)).part))n[t>>3&7]++}return n.map((v,i)=>v/k[i])};
+  const cuff=ring('pbc',...D,30,95,/^Lymphocyte$/),far=ring('pbc',-91706,587440,0,45,/^Lymphocyte$/),mean=v=>v.reduce((s,q)=>s+q,0)/v.length;
+  assert.ok(Math.min(...cuff)>0.08,'the cuff is closed '+cuff.map(v=>v.toFixed(2)));more(mean(cuff),mean(far),1.5,'lymphocytes around the duct and in the rest of the tract');
+  // The rings of sclerosing cholangitis do not touch the vessels.
+  {use('psc');let rings=0,vessel=999;for(let v=-150;v<=150;v+=3)for(let u=-150;u<=150;u+=3){const p=at(D[0]+u,D[1]+v).part,l=Math.hypot(u,v);if(p==='Periductal fibrosis'&&l<80)rings=Math.max(rings,l);if(/^(Hepatic arteriole|Portal venule)$/.test(p))vessel=Math.min(vessel,l)}
+    assert.ok(rings>38&&vessel>rings+4,'rings to '+rings.toFixed(0)+' um, vessels from '+vessel.toFixed(0))}
   const lost=ducts('pbc',-92160,588020);assert.ok(![...lost].some(p=>/bile duct$/i.test(p))&&lost.has('Hepatic arteriole'),'a tract without its duct keeps the artery');
   assert.ok([...ducts('',-92160,588020)].some(p=>/^Bile duct$/.test(p)),'the same tract has a duct in Normal')
 }
@@ -91,6 +98,9 @@ use('a1at');more(share('portal',/globule/),share('central',/globule/)+0.0005,10,
 use('acetaminophen');
 const dead=/^Necrotic hepatocytes$/,plates=zone=>share(zone,dead)/(share(zone,dead)+share(zone,/^Hepatic parenchyma$/));
 assert.ok(plates('central')>0.97&&plates('portal')===0,[plates('central'),plates('portal')].join(' '));
+// The border of the necrosis runs through the middle of its finding.
+{const b=API.pathologies.find(c=>c.id==='acetaminophen').stops.find(s=>s.id==='border');use('acetaminophen');let d=0,l=0;for(let v=-140;v<=140;v+=10)for(let u=-140;u<=140;u+=10){const p=at(b.x*1000+u,b.y*1000+v).part;if(dead.test(p))d++;else if(p==='Hepatic parenchyma')l++}
+  assert.ok(d/(d+l)>0.35&&d/(d+l)<0.6,'dead share of the border field '+(d/(d+l)).toFixed(2))}
 use('acetaminophen','reticulin');const frame=reaction('central');use('','reticulin');const whole=reaction('central');assert.ok(Math.abs(frame/whole-1)<0.35,'framework '+frame+' '+whole);
 // Copper is held back beside the tracts in biliary disease only.
 use('pbc','rhodanine');const copper=[reaction('portal'),reaction('central')];assert.ok(copper[0]>0.004&&copper[1]===0,'copper '+copper.join(' '));use('hepatitis-c','rhodanine');assert.equal(reaction('portal'),0);

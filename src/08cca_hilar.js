@@ -1,10 +1,12 @@
 // ===== extrahepatic (perihilar) cholangiocarcinoma =====
-// A large duct adenocarcinoma of the common hepatic duct just below the confluence. The lumen narrows to a slit. Irregular glands in dense collagen
-// replace the wall and spread into the tissue around it, along a nerve and up to the portal vein. Above the stricture the hepatic ducts are wide
-// (hepaticWiden) and the liver is cholestatic (the rule 'ecca' in 08liver.js).
+// A large duct adenocarcinoma of the common hepatic duct just below the confluence. It grows inside the wall and has no outline of its own. Its first
+// glands lie deep to a normal lining. Then the wall thickens on both sides, the lining turns dysplastic and the lumen narrows like a funnel to a slit.
+// On the left the tumor frays into the fat, on the right it stops at the adventitia of the portal vein. Everything is measured from the outline of the
+// real duct (ec0). Above the stricture the hepatic ducts are wide (hepaticWiden) and the liver is cholestatic (the rule 'ecca' in 08liver.js).
 const ECC='Perihilar cholangiocarcinoma · ';
 const ECT=639.6,ECNX=-36420,ECNY=641350;     // the level of the stricture (mm) and the middle of the nerve (um)
-let ecVein=null,ecMid=null;
+const ECWALL=800,ECVEIN=610;                 // um from the lumen: the thickness of the normal wall, and on the right the adventitia of the vein
+let ecDuct=null,ecLiver=null,ecMid=null;
 // The middle of the duct at each level, every 0.25 mm from 628 mm down. The course is that of the common hepatic duct in 06_world.js.
 function hilarMiddle(Y){
   if(!ecMid){
@@ -12,29 +14,30 @@ function hilarMiddle(Y){
     for(let j=0,i=0;j<112;j++){const y=628+j/4;while(p[i+3]<y)i+=2;ecMid.push(mix(p[i],p[i+2],(y-p[i+1])/(p[i+3]-p[i+1])))}}
   const t=mx(0,mn(110,(Y-628)*4)),k=floor(t);return mix(ecMid[k],ecMid[k+1],t-k)
 }
-function hilarCarcinoma(cbd,portal){
-  ecVein=portal;
-  NEW(add('Common hepatic duct',mkShape([-40.6,630.4,-28.4,630.4,-28.4,650.8,-40.6,650.8],0.6,0.2,true),0,hilarField,{path:'ecca'}));
+function hilarCarcinoma(cbd,liver){
+  ecDuct=cbd.sh;ecLiver=liver;
+  NEW(add('Common hepatic duct',mkShape([-40.6,630.4,-28.4,630.4,-28.4,651.4,-40.6,651.4],0.6,0.2,true),0,hilarField,{path:'ecca'}));
   ORG.splice(ORG.indexOf(cbd),0,ORG.pop())
 }
 // How far the hepatic ducts above the stricture are widened (um). r: the radius of the branch (mm), u: mm beyond the outlet of the tree.
 let hepWide=0;
 function hepaticWiden(r,u){return hepWide?mix(22,560,sstep(0.04,1.3,r))*(u===undefined?1:sstep(-3,1.5,u)):0}
-//   ecS: how much of the tumor there is at this level (0 to 1)    ecG: um from the lumen, negative in it    ecD: um inside the tumor
-//   ecA: um along the duct
-let ecS=0,ecG=0,ecD=0,ecA=0;
+function hilarEase(a,b,t){const u=c01((t-a)/(b-a));return u*u*u*(u*(6*u-15)+10)}
+//   ecK: how much of the wall the tumor has taken at this level (0 to 1)    ecS: how far the lumen has narrowed there    ec0: um from the old lumen
+//   ecG: um from the lumen, negative in it    ecD: um inside the tumor    ecA: um along the duct
+let ecS=0,ecK=0,ec0=0,ecG=0,ecD=0,ecA=0;
 function hilarAt(x,y){
-  const X=x/1000,Y=y/1000,n=X-hilarMiddle(Y),a=ecA=y,t=Y-ECT,k=ecS=sstep(-7.6,-3.4,t)*sstep(9.2,4.2,t);
-  if(!k){ecD=-1e3;return}
-  const wide=1000*(1.52+0.034*mx(0,Y-630)),slit=mix(wide,250+130*vnoise(a/900,3,9601),k),
-    side=n<0?0:1,out=k*(900+2700*vnoise(a/2300,side*7+2,9602))+700*k*(vnoise(x/520,y/480,9603)-0.5);
-  ecG=abs(n*1000+210*k*(vnoise(a/1700,5,9604)-0.5))-slit*(1+0.30*k*(vnoise(a/310,side,9605)-0.5));
-  // The tumor has to cover the old lumen and wall before it can leave them.
-  ecD=(wide-slit)+780*sstep(0,0.12,k)+out-ecG+210*(vnoise(x/210,y/190,9606)-0.5)+70*(vnoise(x/72,y/66,9607)-0.5);
-  const v=sdf(ecVein.sh,X,Y)*1000;ecV=v;
-  if(n>0||x>-32600)ecD=mn(ecD,v+520+170*(vnoise(x/330,y/300,9608)-0.5))
+  const X=x/1000,Y=y/1000,side=X<hilarMiddle(Y)?0:1,t=Y-ECT+(side?-0.35:0.25);ecA=y;
+  ecK=hilarEase(-7.2,-2.4,t)*hilarEase(10.6,5.2,t);
+  if(!ecK){ecS=0;ecD=-1e3;return}
+  ecS=hilarEase(-5.4,-0.2,t)*hilarEase(8.4,2.4,t);
+  const z=ec0=sdf(ecDuct,X,Y)*1000,rough=sstep(0.06,0.42,ecK);
+  ecG=z+ecS*(1590+(side?-190:190)*(vnoise(y/1700,5,9604)-0.5)*2+80*(vnoise(y/430,side,9605)-0.5)+42*(vnoise(y/120,side+2,9605)-0.5));
+  let D=(side?0:2350*sstep(0.30,1,ecK)*(0.60+0.80*vnoise(y/2300,1,9602)))-120+1040*c01(ecK/0.42)-z+rough*(260*(vnoise(x/235,y/205,9606)-0.5)+84*(vnoise(x/74,y/68,9607)-0.5)+34*(vnoise(x/23,y/21,9610)-0.5));
+  if(side)D=mn(D,ECVEIN-z+30*(vnoise(y/90,3,9608)-0.5));
+  else if(z>500)D=mn(D,sdf(ecLiver,X,Y)*1000-90+60*(vnoise(x/80,y/75,9609)-0.5));
+  ecD=D
 }
-let ecV=0;
 // ----- the nerve -----
 // A cross section of a nerve with tumor in its sheath. ecR: um outside the fibers, ecQ: the depth of the sheath here.
 let ecR=0,ecQ=0,ecT=0;
@@ -49,21 +52,22 @@ let egE=0,egW=0;
 function hilarGlands(x,y){
   const X=x+46*wave(x/118,y/109)+19*wave(y/41+7,x/43),Y=y+46*wave(y/112+23,x/121)+19*wave(x/40+3,y/42);
   unitBorder(X*0.92,Y*1.09,205,0.94,9611,36,1);
-  const z=h2(vI,vJ,9612),q=h2(vJ,vI,9612),in0=sstep(-60,420,ecD);
+  const z=h2(vI,vJ,9612)/(0.45+1.1*vnoise(x/1150,y/1050,9618)),q=h2(vJ,vI,9612),in0=sstep(-40,700,ecD);
   egW=17+9*q+7*(vnoise(x/43,y/47,9613)-0.5);
-  if(z>0.40+0.42*in0){egE=-60;return}
+  if(z>0.34+0.50*in0){egE=-60;return}
   // A slot pulled out along one axis, with a fold or two
   const t=PI*h2(vI,vJ,9614),c=cos(t),s=sin(t),k=1+1.5*q,u=(vDx*c+vDy*s)/k,v=(vDy*c-vDx*s)*(1+0.24*q),r=hyp(u,v)+0.1,
     R=26+44*h2(vI,vJ,9615)*(0.6+0.8*z);
   egE=sMin(R*(1+0.52*(vnoise(1.5*u/r+vI%50,1.5*v/r+vJ%50,9616)-0.5)+0.24*(vnoise(4*u/r,4*v/r+vI%50,9617)-0.5))-r,vB-9,12)
 }
-// Epithelium of the tumor around a place, in the glands or in the sheath of the nerve
+// Epithelium of the tumor around a place, in the glands or in the sheath of the nerve. Glands keep clear of the mucosa and of the fat at the front.
 function hilarEpi(x,y){
   hilarAt(x,y);hilarNerve(x,y);
   if(ecR<ecQ+14){egW=20+4*sin(6*ecT);return egE=mn(ecR-6,ecQ-13-ecR)}
   hilarGlands(x,y);
-  return egE=mn(mn(egE,ecD-6),mn(ecR-ecQ-12,ecG-150))
+  return egE=mn(mn(egE,hilarRoom()),ecR-ecQ-12)
 }
+function hilarRoom(){return mn(ecD-(ec0>ECWALL-60?330:6),ecG-mix(ECM+40,58,sstep(0.2,0.6,ecK)))}
 const ECN={};
 function hilarNuclei(x,y,px,at,seed){ // tall, crowded nuclei that stand on the base; at(X,Y): um inside the epithelium. One table for each such field.
   if(!ECN[seed]){ECN[seed]=hepTable(192,11);retainGeometry('ecca',()=>{ECN[seed]=null})}
@@ -84,25 +88,57 @@ function hilarEpithelium(x,y,px,e,w,at,seed,lab){
   oE+=mix(E,0.04+0.5*mu,lum);oH+=mix(H,0.02+0.25*mu,lum);oY+=0.02*(1-f);
   if(hepStain)oMarker=(1-lum)*(hepStain===6?(0.88+0.2*(vnoise(x/60,y/55,9622)-0.5))*(1-0.35*hepNuc):hepStain===13?0.012:0.004)
 }
-// ----- the lining of the stricture -----
-// Dysplastic epithelium in the ends of the narrowed stretch, an ulcer in the middle
+// ----- the lining and the front -----
+const ECM=110,ECFRONT=900;    // um: the normal mucosa, and how far on either side of its edge tumor and fat mix
+function hilarDysplastic(){return ecK>0.30+0.16*(vnoise(ecA/420,ec0<-900?1:0,9630)-0.5)}
+function hilarLin(){return mix(27,40,vnoise(ecA/170,2,9631))}
+// In parts of the narrowest stretch the lining is lost.
+function hilarUlcer(){return sstep(0.50,0.62,vnoise(ecA/1500,ecG<ec0+1?12:9,9632))*sstep(0.80,1,ecS)}
+// Does a cell of the fat still stand here? Decided at its middle. Tongues of tumor run out into the fat, and islands of fat are caught behind the front.
+let ecFat=null;                // slots: 3: 1 it stands, 2 it does not, 4 and 5 its middle
+function hilarFat(x,y){
+  fatPatch(x,y);const X=fcX,Y=fcY,i=fcI,j=fcJ;
+  if(!ecFat){ecFat=hepTable(64,6);retainGeometry('ecca',()=>{ecFat=null})}
+  const k=hepAt(ecFat,i,j,()=>{}),A=ecFat.a;
+  // (two lattices of fat cells meet at the septa, so the middle belongs to the answer)
+  if(!A[k+3]||A[k+4]!==X||A[k+5]!==Y){regKeep();const s=askFinest(hilarFatStands,X,Y,i,j)?1:2;regBack();A[k]=i;A[k+1]=j;A[k+2]=cellAge;A[k+3]=s;A[k+4]=X;A[k+5]=Y}
+  return A[k+3]===1
+}
+function hilarFatStands(X,Y,i,j){
+  hilarAt(X,Y);const D=ecD;if(!ecK||D<-ECFRONT||ec0<ECWALL-30)return true;
+  if(D>ECFRONT||hilarEpi(X,Y)>-54)return false;
+  return 0.20*h2(i,j,9661)+0.50*vnoise(X/470,Y/430,9662)+0.30*vnoise(X/160,Y/150,9663)>0.47+0.40*D/ECFRONT
+}
 function hilarField(x,y,px,d,o){
   hilarAt(x,y);
-  if(!ecS||ecD<-40)return false;
-  const g=ecG,D=ecD,S=ecS,a=ecA,far=px>=14;
-  if(g<0){gLab='Lumen';bileLum(x,y,px,g*0.4-60);return}
-  const inVein=ecV<0;
-  if(D<0)return false;
+  if(!ecK)return false;
+  const g=ecG,z=ec0,D=ecD,K=ecK,a=ecA,far=px>=14;
+  // The lumen and the mucosa of the duct go on as they are until the tumor narrows them.
+  if(g<0){if(ecS<0.0006)return false;gLab='Lumen';bileLum(x,y,px,g*0.4-60);return}
+  const dys=hilarDysplastic(),lam=24+(ECM-24)*sstep(0.21,0.06,K);
+  if(!dys&&g<lam){
+    if(ecS<0.0006)return false;
+    if(px>=25){gLab='Mucosa';oH+=0.145;oE+=0.337;if(hepStain)hepAround();return}
+    if(g<24){gLab='Columnar epithelium';colEpi(sarc(ecDuct,x/1000,y/1000)*1000,g,24,px,5.4,0,11,0.5);if(g<1.3)oE+=0.22*det(px,0.6,2.5);return}
+    gLab='Lamina propria';lamina(x,y,px);return}
+  if(z>ECWALL){
+    if(D<-ECFRONT-60||x/1000>hilarMiddle(y/1000))return false;   // (on the right the portal vein begins here)
+    if(D<ECFRONT+60&&hilarFat(x,y))return false;
+  }else if(D<0)return false;
   if(!hepBodies)hepTables();
-  if(inVein&&D<150){gLab='Portal vein · wall beside the tumor';fibMus(x,y,px,0.62,0.62);if(hepStain)hepCollagen(0.5);return}
-  const lin=mix(27,40,vnoise(a/170,2,9631)),ulcer=sstep(0.55,0.66,vnoise(a/1400,9,9632))*sstep(0.75,1,S);
-  if(g<lin&&ulcer<0.5){
+  const lin=hilarLin(),ulcer=dys?hilarUlcer():0;
+  if(dys&&g<lin&&ulcer<0.5){
     if(far){gLab=ECC+'dysplastic lining';oE+=0.36;oH+=0.47;if(hepStain===6)oMarker=0.7;return}
     // Depth is counted from the base of the lining.
-    hilarEpithelium(x,y,px,lin-g,lin+6,(X,Y)=>{hilarAt(X,Y);egW=mix(27,40,vnoise(ecA/170,2,9631))+0.4;return egW-0.4-ecG},9641,'Biliary intraepithelial neoplasia');return}
+    hilarEpithelium(x,y,px,lin-g,lin+6,(X,Y)=>{hilarAt(X,Y);egW=hilarLin()+0.4;return egW-0.4-ecG},9641,'Biliary intraepithelial neoplasia');return}
+  if(ulcer>0.5&&px<14&&g<7+27*vnoise(a/48,4,9635)){ // fibrin with dust of dead cells
+    gLab=ECC+'ulcer';const f=0.5+0.5*speck(x/2.3,y/1.7)*secFibre;oE+=0.62+0.30*f;oH+=0.09;if(hepStain)oMarker=0;
+    if(px<4){voro(x,y,8.5,0.9,9636);if(h2(vI,vJ,9637)<0.55)oH+=det(px,1.4,4)*nucl(vDx,vDy,0.9+1.2*h2(vJ,vI,9637),0.9+0.7*h2(vI,vJ,9638),1,0,px,2.3,0)}
+    return}
+  const front=z>ECWALL?mx(D,1):D;
   if(far){
-    const den=sstep(-60,420,D)*0.115*sstep(60,260,g);gLab='Perihilar cholangiocarcinoma';
-    oE+=mix(0.59,0.49,den);oH+=0.052+0.33*den+0.05*vnoise(x/300,y/280,9651);if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+    const den=sstep(-40,700,front)*0.115*sstep(40,260,g)*(0.45+1.1*vnoise(x/1150,y/1050,9618));gLab='Perihilar cholangiocarcinoma';
+    oE+=mix(0.59,0.49,den);oH+=mix(0.016,0.052,sstep(0,260,front))+0.33*den+0.05*(vnoise(x/300,y/280,9651)-0.3)*sstep(0,260,front);if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
     if(hepStain)oMarker=hepStain===1?0.92-den:hepStain===2?0.3:hepStain===6?0.8*den:0.004;return}
   // the nerve
   hilarNerve(x,y);const nr=ecR,nq=ecQ,nt=ecT;
@@ -114,16 +150,16 @@ function hilarField(x,y,px,d,o){
     const e=mn(nr-6,nq-13-nr);
     if(e>0){hilarEpithelium(x,y,px,e,20+4*sin(6*nt),hilarEpi,9661,ECC+'perineural invasion');return}
     gLab='Endoneurium';fibro(x,y,px,0.41,9662);oH=0;if(hepStain)hepCollagen(0.5);return}
-  hilarGlands(x,y);const e=mn(mn(egE,D-6),mn(nr-nq-12,g-150)),w=egW;
+  hilarGlands(x,y);const e=mn(mn(egE,hilarRoom()),nr-nq-12),w=egW;
   if(e>0){hilarEpithelium(x,y,px,e,w,hilarEpi,9671,ECC+'malignant gland');return}
   gLab=ECC+(ulcer>0.5&&g<130?'ulcer':'desmoplastic stroma');if(px<CELL_PX)cellEdge=true;
   const way=(X,Y,q,G)=>0.8*mx(q,-46)+0.16*G+17*vnoise(X/58,Y/53,9672)+4.5*vnoise(X/14,Y/15,9673),f=(X,Y)=>{const q=hilarEpi(X,Y);return way(X,Y,q,ecG)};
   const v=hilarVessel(x,y),capillary=stK===1;if(stromaVenule(px,v,ECC))return;
   if(!capillary||v>-px){
-    fibroF(x,y,px,0.66-(ulcer>0.5?0.2*sstep(130,10,g):0),way(x,y,e,g),f,1.35,0.5,hilarVessel);hepCollagen(1);
-    roundCells(x,y,px,(X,Y)=>{hilarAt(X,Y);return 0.03+0.42*cloud(X,Y,115,0.12)+(ulcer>0.5?0.6*sstep(150,20,ecG):0)},(X,Y)=>mn(hilarFree(X,Y),hilarVessel(X,Y)),9675)}
+    fibroF(x,y,px,0.66-0.2*ulcer*sstep(130,10,g),way(x,y,e,g),f,1.35,0.5,hilarVessel);hepCollagen(1);
+    roundCells(x,y,px,(X,Y)=>{hilarAt(X,Y);return (0.03+0.42*cloud(X,Y,115,0.12))*sstep(0,300,ecD)+(hilarDysplastic()?0.72*hilarUlcer()*sstep(190,40,ecG):0)},(X,Y)=>mn(hilarFree(X,Y),hilarVessel(X,Y)),9675)}
   if(capillary&&v<px){hilarVessel(x,y);stromaCapillary(px,v,9677,ECC)}
 }
 // um of collagen between a place and the glands, the lining, the nerve and the edge of the tumor
-function hilarFree(x,y){const q=hilarEpi(x,y);return mn(mn(mn(-q,ecR-ecQ),ecG-mix(27,40,vnoise(ecA/170,2,9631))),ecD)}
+function hilarFree(x,y){const q=hilarEpi(x,y);return mn(mn(mn(-q,ecR-ecQ),ecG-(!hilarDysplastic()?ECM:hilarUlcer()>0.5?34:hilarLin())),ecD-(ec0>ECWALL-60?640:0))}
 function hilarVessel(x,y){return stromaVessel(x,y,9676,()=>0.42,hilarFree)}

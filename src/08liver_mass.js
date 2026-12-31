@@ -14,21 +14,51 @@ function hmDepth(x,y){
 // The edge of each mass strays from it: gently for a pushing tumor, in broad lobules for adenoma and hyperplasia, unevenly for cholangiocarcinoma.
 function hmWobble(x,y,path){
   const a=vnoise(x/2600,y/2400,9001)-0.5,b=vnoise(x/900,y/840,9002)-0.5,c=vnoise(x/310,y/290,9003)-0.5;
-  return path==='hcc'?760*a+210*b+40*c:path==='icca'?900*a+760*b+330*c:760*a+480*b+90*c
+  return path==='hcc'?760*a+210*b+40*c:path==='icca'?900*a+760*b+330*c:760*a+480*b+90*c+15*(vnoise(x/24,y/22,9004)-0.5)+7*(vnoise(x/9.5,y/10,9005)-0.5)
 }
-// um of liver left between a place and the mass, both where they lay before the mass grew
-function massGap(x,y){return HVMP-hmDepth(x,y)-hmWobble(x,y,hepMass)}
+// Adenoma and focal nodular hyperplasia have no capsule.
+function hmOpen(path){return path!=='hcc'&&path!=='icca'}
+// um of liver left between a place and the mass, both where they lay before the mass grew. The edge curves around a central vein that it would cut, and
+// around the hepatocytes beside it, so that the vein and its ring of glutamine synthetase stay whole. A vein deeper inside is lost.
+let hmX=NaN,hmY=NaN,hmP='',hmV=0;      // the last place asked, and the answer
+function hmGap(x,y,path){
+  if(x!==hmX||y!==hmY||path!==hmP){hmV=hmGapFind(x,y,path);hmX=x;hmY=y;hmP=path}
+  return hmV
+}
+function hmGapFind(x,y,path){
+  const g=HVMP-hmDepth(x,y)-hmWobble(x,y,path);
+  if(path==='hcc'||g>250||g<-420)return g;
+  // Only the vein of the same square of the lattice can be that near.
+  const i=floor(x/1150),j=floor(y/1150),h=hi(i,j,63),X=(i+0.5+((h&65535)/65536-0.5)*0.55)*1150,Y=(j+0.5+((h>>>16)/65536-0.5)*0.55)*1150,R=36.2+26*h2(i,j,64),v=hyp(x-X,y-Y)-R,open=hmOpen(path);
+  if(v>200||HVMP-hmDepth(X,Y)-hmWobble(X,Y,path)<-R-(open?60:6))return g;
+  return sMax(g,(open?76:11)-v-3*mx(0,v-60),50)
+}
+function massGap(x,y){return hmGap(x,y,hepMass)}
+// Without a capsule the sinusoids of the mass run on into those of the liver. Both sides draw a blend of the two fields over HMJ um each way.
+// depth: that of the liver at (x,y) before anything closes it, rim: um to the nearest tract or to the capsule
+const HMJ=34;
+function massJoin(depth,rim,x,y){
+  const g=massGap(x,y);
+  if(!hmOpen(hepMass))return livClose(depth,mn(rim,g),x,y);
+  const d=livClose(depth,rim,x,y);return g>HMJ?d:mix(hbPlate(x,y,hepMass),d,sstep(-HMJ,HMJ,g))
+}
+// The same from inside: D um from the edge, p: the depth in the plates of the mass
+function hmJoined(p,x,y,D){
+  if(D>HMJ)return p;
+  const t=mn(tractGap(x,y),-1000*sdf(hepO.sh,x/1000,y/1000)-40),d=livClose(sinusDepth(x,y,vDx,vDy,vF,vF2-vF,wDx,wDy),hepO.sheath?mn(t,hepO.sheath(x,y)):t,x,y);
+  return mix(d,p,sstep(-HMJ,HMJ,D))
+}
 let hmLiver=null;
 function hepaticMasses(sh){
   // The outline only tells which tiles can meet a mass.
-  for(const path of ['hcc','hca','fnh','icca'])NEW(add('Liver',EL(HVMX/1000,HVMY/1000,HVMA/1000,HVMB/1000,-0.3,2.6),2.45,hepaticMass,{path,cap:sh}))
+  for(const path of ['hcc','hca','iha','fnh','icca'])NEW(add('Liver',EL(HVMX/1000,HVMY/1000,HVMA/1000,HVMB/1000,-0.3,2.6),2.45,hepaticMass,{path,cap:sh}))
 }
 function hepaticMass(x,y,px,d,o){
   const depth=hmDepth(x,y);
   if(depth<-HVMR-850)return false;
   const nx=hmNX,ny=hmNY,s=HVMP*sstep(-HVMR,0,depth)*(1-sstep(0,4200,depth)),u=x-s*nx,v=y-s*ny;
   hepMass=o.path;
-  const g=depth>1300?-1e3:massGap(u,v);
+  const g=depth>1300?-1e3:massGap(u,v);hepO=hmLiver;
   if(g>0){
     if(depth<-HVMR){hepMass='';return false}
     const D=sdf(hmLiver.sh,u/1000,v/1000);
@@ -42,7 +72,7 @@ function hepaticMass(x,y,px,d,o){
 }
 // um inside the mass for a cell at (u,v), a place as the drawing functions of the masses know it
 // Far inside it, where nothing depends on the edge, the smooth outline will do.
-function massIn(u,v,path){const d=hmDepth(u,v);return d>2600?d:d+hmWobble(u,v,path)-HVMP}
+function massIn(u,v,path){const d=hmDepth(u,v);return d>2600?d:-hmGap(u,v,path)}
 // ----- the nuclei of a carcinoma of bile ducts -----
 // Each place of a lattice (S um, table T) offers one nucleus. find(i,j,A,p) moves it to where it fits and leaves its half axis (slot 3), its middle (4, 5),
 // its direction (6, 7) and the ratio of its axes (8). Of two that would cover more than a little of each other the one with the larger number (9) is left
@@ -97,8 +127,9 @@ const STS=88;
 let stVessels=null,stK=0;
 function stromaVessel(x,y,seed,many,free){
   if(!stVessels)stVessels=hepTable(32,10);
-  const i0=floor(x/STS),j0=floor(y/STS);let g=99;stK=0;
-  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+  // (one of the next square reaches into this one only near their border)
+  const i0=floor(x/STS),j0=floor(y/STS),p=x/STS-i0,q=y/STS-j0;let g=99;stK=0;
+  for(let b=q<0.54?-1:0;b<=(q>0.46?1:0);b++)for(let a=p<0.54?-1:0;a<=(p>0.46?1:0);a++){
     const i=i0+a,j=j0+b,k=hepAt(stVessels,i,j,(p,q,A,m)=>{
       hepSeed(i,j,STS,0.7,seed);const X=hepX,Y=hepY,z=h2(i,j,seed+2),r=4.5+3.6*z*z,t=PI*h2(i,j,seed+3),c=cos(t),s=sin(t);
       if(h2(i,j,seed+1)>=many(X,Y))return;

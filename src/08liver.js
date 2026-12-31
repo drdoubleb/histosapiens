@@ -27,7 +27,7 @@ const LIV_RULES={
 const HEPTR=[0.68,0.049];                         // a normal tract from far off
 let hepRule=null,hepKind='',hepScar=false,hepByCell=false;   // (hepScar: the whole liver is cirrhotic)
 // The liver keeps its own drawing while one of these stains is on.
-const HEPS=['masson','reticulin','iron','pasd','rhodanine','ck7','hbsag','glutamine-synthetase','cd34','glypican-3','arginase-1','lfabp','albumin-ish'];
+const HEPS=['masson','reticulin','iron','pasd','rhodanine','ck7','hbsag','glutamine-synthetase','cd34','glypican-3','arginase-1','lfabp','albumin-ish','crp','saa'];
 let hepStain=0;
 function livSelect(){
   hepRule=null;hepKind='';hepScar=pathOn('cirrhosis')||pathOn('hcc');
@@ -57,7 +57,7 @@ function sickGap(x,y){
     if(v<g){g=v;sgV=1}
   }
   if(hepKind==='hepatitis-c')g=sMin(g,-aggAt(x,y),18);
-  if(hepKind==='pbc')g=sMin(g,-7-granAt(x,y),18);
+  if(hepKind==='pbc')g=sMin(g,-7-floridAt(x,y),18);
   if(hepKind==='psc')g=sMin(g,-9-onionAt(x,y),18);
   return g
 }
@@ -242,10 +242,10 @@ function hepLoad(X,Y,i,j){
     hepW=z<0.22+0.62*sstep(0.40,0.62,nest)?2:z>0.955?4:1;
     if(g>5&&g<60&&h2(i,j,8547)<0.10)hepW=7}
   else if(hepKind==='pbc'){
-    const a=granAt(X,Y);triadAt(X,Y,1e3,1e3,hepO);
-    const near=tpK===2?sstep(46,8,tpG):0;
-    if(g<0)p=a>-2?(a>5?0.07:0.3):mx(0.36+0.52*clump,0.90*near);else p=0.44*sstep(20,2,g)*clump+0.006;
-    hepW=z<0.20?2:z<0.31?4:z<0.35?5:1}
+    // Lymphocytes crowd around the duct and its granuloma. Farther out there are fewer cells, with more plasma cells and eosinophils among them.
+    floridAt(X,Y);const a=lvdG,near=sstep(-10,6,lvdL);
+    if(g<0)p=a>-1.5?(a>7?0.06:0.30):mx(0.24+0.50*clump,0.95*near);else p=0.40*sstep(18,2,g)*clump+0.006;
+    hepW=near>0.5?(z<0.08?2:z<0.12?4:1):z<0.24?2:z<0.34?4:z<0.38?5:1}
   else if(hepKind==='psc'){
     const a=onionAt(X,Y);
     if(g<0)p=a>-3?0.025:0.12+0.36*clump*sstep(-34,-6,g);else p=0.14*sstep(14,2,g)*clump+0.004;
@@ -369,24 +369,78 @@ function aggAt(x,y){
     g=mx(g,R+9*(vnoise(u/21+t.h%53,v/23,8562)-0.5)*2-hyp(u,v*1.06))}
   return g
 }
-// um inside an epithelioid granuloma beside the injured duct
-function granAt(x,y){
-  let g=-99;
+// In primary biliary and sclerosing cholangitis the duct lies farther from the vessels than normal, in the middle of what happens around it. h: the
+// number of the tract. DSU, DSV: um along and across the axis of the triad.
+const DSU=44,DSV=30;
+function ductShift(h){return hepKind==='psc'?1:hepKind==='pbc'?(h2(h,5,8563)<FLFULL?1:0.45):0}
+function ductPlace(t){const k=ductShift(t.h);triadPlace(t,24+3*h2(t.h,0,67)+DSU*k,15.5+3*h2(t.h,1,67)+DSV*k)}
+// ----- the florid duct lesion of primary biliary cholangitis -----
+// Some of the tracts show it in full: a swollen duct whose lining is layered, crooked and breached on one side, epithelioid cells against the breach and
+// lymphocytes that circle the whole. In others lymphocytes surround a duct without a granuloma. The rest have lost their duct (ductLost).
+//   lvdC, lvdT: the distance from the middle of the duct and the direction     lvdO, lvdI: the outer and inner edge of its lining in that direction
+//   lvdG: um inside the granuloma     lvdL: um inside the cuff of lymphocytes     lvdH: the number of the tract     lvdA: the direction of the breach
+const FLFULL=0.36;
+let lvdC=0,lvdT=0,lvdO=0,lvdI=0,lvdG=0,lvdL=0,lvdH=0,lvdA=0,lvdX=NaN,lvdY=NaN;   // (lvdX, lvdY: the last place asked)
+function floridSize(h){return h2(h,5,8563)<FLFULL?24+5*h2(h,6,8563):17+3*h2(h,6,8563)}
+function floridEdge(t,h){ // the lining in a direction: thick where it is layered, low where it is worn
+  const c=cos(t),s=sin(t),R=floridSize(h),e=0.5*PI*h2(h,7,8563),l=1+0.10*cos(2*(t-e));lvdX=NaN;
+  lvdO=R*l*(0.90+0.20*vnoise(1.5*c+h%31,1.5*s+4,8591));
+  lvdI=mx(3.5,lvdO-(0.27+0.38*vnoise(1.9*c+h%23,1.9*s+9,8592))*R-3.5)
+}
+function floridAt(x,y){
+  if(x===lvdX&&y===lvdY)return lvdL;
+  lvdG=lvdL=-99;lvdC=1e3;
   for(const t of tractGroups()){
-    if(hyp(x-t.x,y-t.y)>190||h2(t.h,5,8563)>0.58)continue;
-    const R=27+12*h2(t.h,6,8563);triadPlace(t,57+0.4*R,24+0.35*R);
-    const u=x-hepX,v=y-hepY;
-    g=mx(g,R+7*(vnoise(u/17+t.h%47,v/19,8564)-0.5)*2-hyp(u*0.92,v*1.08))}
-  return g
+    if(h2(t.h,5,8563)>0.58||hyp(x-t.x,y-t.y)>290)continue;
+    ductPlace(t);const u=x-hepX,v=y-hepY,r=hyp(u,v);if(r>=lvdC)continue;
+    const full=h2(t.h,5,8563)<FLFULL;lvdC=r;lvdT=atan2(v,u);lvdH=t.h;
+    // The breach and the granuloma lie on the side away from the vessels.
+    triadPlace(t,24+3*h2(t.h,0,67)+DSU*ductShift(t.h)+16,15.5+3*h2(t.h,1,67)+DSV*ductShift(t.h)+9);
+    lvdA=atan2(hepY-(y-v),hepX-(x-u))+1.1*(h2(t.h,8,8563)-0.5);
+    floridEdge(lvdT,t.h);
+    const n=vnoise(u/17+t.h%47,v/19,8564)-0.5,T=full?mx(0,56*cos(0.62*wrapA(lvdT-lvdA))-15+13*n):0;
+    lvdG=T>2?lvdO+T-r:-99;
+    lvdL=lvdO+T+(full?37:22)+10*(vnoise(u/26+t.h%41,v/24,8565)-0.5)*2-r}
+  lvdX=x;lvdY=y;return lvdL
+}
+// um inside an epithelioid granuloma beside the injured duct
+function granAt(x,y){floridAt(x,y);return lvdC<lvdO?-99:lvdG}
+// A lymphocyte in some of the nine sectors of the lining. Leaves its middle in hepX, hepY, measured from that of the duct.
+function floridGuest(k,h){
+  if(h2(k,h,8593)>0.56)return false;
+  const t=((k+0.5+0.5*(h2(k,h,8594)-0.5))/9-0.5)*TAU;floridEdge(t,h);
+  const r=mix(lvdI+3.4,lvdO-2.4,h2(h,k,8594));hepX=r*cos(t);hepY=r*sin(t);return lvdO-lvdI>7
+}
+let flNuclei=null;
+function floridDuct(x,y,px){
+  const w=det(px,1.4,5),r=lvdC,O=lvdO,t=lvdT,h=lvdH,X0=x-r*cos(t),Y0=y-r*sin(t),lum=aa(lvdI-r,px),torn=h2(h,5,8563)<FLFULL?sstep(0.75,0.25,abs(wrapA(t-lvdA))+0.5*(vnoise(x/6,y/6.4,8590)-0.5)):0;
+  gLab='Damaged bile duct';
+  let E=0.68+0.13*speck(x/2.2,y/2.4)*secFibre-0.14*torn+0.12*line(O-r,0.45,px)*w*(1-torn),H=0.13;
+  if(w){
+    if(!flNuclei){flNuclei=hepTable(64,11);retainGeometry('pbc',()=>{flNuclei=null})}
+    const n=epiNuclei(x,y,px,flNuclei,6.5,(i,j,A,p)=>{
+      hepSeed(i,j,6.5,0.66,8586);const X=hepX,Y=hepY,q=atan2(Y-Y0,X-X0),d=hyp(X-X0,Y-Y0);floridEdge(q,h);
+      if(d>lvdO-2.2||d<lvdI+2.4||h2(i,j,8587)>0.93)return;
+      for(let k=0;k<9;k++)if(floridGuest(k,h)&&hyp(X-X0-hepX,Y-Y0-hepY)<5.4)return;
+      const a=q+1.5*(h2(i,j,8588)-0.5),g=2.9+0.8*h2(j,i,8588),l=0.70+0.26*h2(i,j,8589);
+      fitInside(X,Y,g,l,cos(a),sin(a),(P,Q)=>{const f=atan2(Q-Y0,P-X0),e=hyp(P-X0,Q-Y0);floridEdge(f,h);return e<lvdO-0.7&&e>lvdI+0.9},3,2.1);if(!fitR)return;
+      A[p+3]=fitR;A[p+4]=X+fitX;A[p+5]=Y+fitY;A[p+6]=cos(a);A[p+7]=sin(a);A[p+8]=l;A[p+9]=h2(j,i,8589)},1.6,0.55,0.35);
+    H+=mix(0.27,n*(1-0.35*torn),w);
+    for(let k=0;k<9;k++)if(floridGuest(k,h)){
+      const d=hyp(x-X0-hepX,y-Y0-hepY);if(d>4.5)continue;
+      const e=aa(3.2-d,px+0.2)*w;E=mix(E,0.13,e);H=mix(H,0.03,e);H+=w*nucl(x-X0-hepX,y-Y0-hepY,2.15,2.05,1,0,px,2.35,0.12);if(d<2)gLab='Lymphocyte in the bile duct'}
+  }else H+=0.27;
+  oE+=mix(E,0.045+0.05*sstep(0.55,0.8,vnoise(x/7,y/8,8590)),lum);oH+=mix(H,0.01,lum);
+  if(hepStain)hepBiliary((1-lum)*(0.94-0.45*torn))
 }
 // um inside the onion-skin scar around a duct. onC: the distance from the middle of the duct.
 let onC=0;
 function onionAt(x,y){
   let g=-99;onC=1e3;
   for(const t of tractGroups()){
-    if(hyp(x-t.x,y-t.y)>190)continue;
-    triadPlace(t,24+3*h2(t.h,0,67),15.5+3*h2(t.h,1,67));
-    const R=43+19*h2(t.h,7,8565),u=x-hepX,v=y-hepY,d=hyp(u,v),e=R+5*(vnoise(u/26+t.h%43,v/28,8566)-0.5)*2-d;
+    if(hyp(x-t.x,y-t.y)>260)continue;
+    ductPlace(t);
+    const R=48+12*h2(t.h,7,8565),u=x-hepX,v=y-hepY,d=hyp(u,v),e=R+5*(vnoise(u/26+t.h%43,v/28,8566)-0.5)*2-d;
     if(e>g){g=e;onC=d}}
   return g
 }
@@ -412,7 +466,7 @@ function ductCord(x,y,gap,near){
 }
 function ductCordAt(x,y){
   const g=tractGap(x,y);if(sgV||g>-1.5||g<-48)return -99;
-  let c=99;if(hepKind==='pbc')c=-granAt(x,y);else if(hepKind==='psc')c=-onionAt(x,y);
+  let c=99;if(hepKind==='pbc')c=-floridAt(x,y);else if(hepKind==='psc')c=-onionAt(x,y);
   if(c<7)return -99;
   triadAt(x,y,1e3,1e3,hepO);
   return ductCord(x,y,g,tpG)
@@ -439,14 +493,15 @@ function sickPortal(x,y,px,dep,sh,o,gap,raw){ // raw: the gap before the hepatoc
     fibroF(x,y,px,0.70,1.4*vF+9*vnoise(x/33,y/31,8581),(X,Y)=>{voro3(X,Y,1150,0.55,63);return 1.4*vF+9*vnoise(X/33,Y/31,8581)},0.6);
     hepCollagen(0.92);if(hepRule)sickCells(x,y,px);return}
   triadAt(x,y,dep,sh,o);
-  const lost=tpK===2&&ductLost(tpH),K=tpK,G=tpG,D=tpH,R=tpR,U=tpU,V=tpV;
+  const lost=tpK===2&&(ductLost(tpH)||kind==='pbc'),K=tpK,G=tpG,D=tpH,R=tpR,U=tpU,V=tpV;
   if(G<0&&!lost){
     if(K===1){portalVenule(U,V,px,G+R,R,D);if(hepStain)hepVenous(G);return}
     if(K===2)return sickDuct(x,y,px,U,V,G+R,R,D);
     hepaticArteriole(x,y,px,D);if(hepStain)hepMuscle(G+R);return
   }
   let les=99;
-  if(kind==='psc'||kind==='pbc'||kind==='hepatitis-c'){voro3(x,y,1150,0.55,63);les=kind==='psc'?-onionAt(x,y):kind==='pbc'?-granAt(x,y):-aggAt(x,y)}
+  if(kind==='psc'||kind==='pbc'||kind==='hepatitis-c'){voro3(x,y,1150,0.55,63);les=kind==='psc'?-onionAt(x,y):kind==='pbc'?-floridAt(x,y):-aggAt(x,y)}
+  if(kind==='pbc'&&lvdC<lvdO){floridDuct(x,y,px);return}
   const dr=les<7?-99:ductCord(x,y,raw,G);
   if(dr>0){cordDraw(x,y,px,dr,ductCordAt,8576);if(hepStain)hepBiliary(0.94);return}
   let amt=0.74;
@@ -455,7 +510,8 @@ function sickPortal(x,y,px,dep,sh,o,gap,raw){ // raw: the gap before the hepatoc
     const at=(X,Y)=>{voro3(X,Y,1150,0.55,63);onionAt(X,Y);return onC+7*vnoise(X/21,Y/22,8583)+2*vnoise(X/8,Y/9,8584)},c=at(x,y),
       ring=sin(c*TAU/(5.7+0.05*onC)),t=det(px,1.4,5)*(0.35+0.85*vnoise(x/19,y/18,8582));
     gLab='Periductal fibrosis';
-    fibroF(x,y,px,0.80+0.17*ring*t,1.7*c,at,1);
+    // (thin clefts part some of the layers)
+    fibroF(x,y,px,(0.80+0.19*ring*t)*(1-0.62*t*sstep(-0.72,-0.98,ring)*sstep(0.36,0.62,vnoise(x/27,y/25,8587))),1.7*c,at,1);
     if(px<5){
       voro(x,y,14,0.85,8585);let h=0;
       if(h2(vI,vJ,8586)<0.85&&vF<7.5){const dx=vDx,dy=vDy,i=vI,j=vJ,X=x-dx,Y=y-dy,u=at(X+2,Y)-at(X-2,Y),v=at(X,Y+2)-at(X,Y-2),l=hyp(u,v)||1;
@@ -463,36 +519,29 @@ function sickPortal(x,y,px,dep,sh,o,gap,raw){ // raw: the gap before the hepatoc
       oH+=h*det(px,1.6,5)}
     hepCollagen(0.97+0.12*ring*t);sickCells(x,y,px);return
   }
-  if(kind==='pbc'&&les<3){granuloma(x,y,px,-les);sickCells(x,y,px);return}
+  if(kind==='pbc'&&les<4){
+    if(lvdG>0){granuloma(x,y,px,lvdG);sickCells(x,y,px);return}
+    // The collagen of the cuff runs around the duct, and so do the cells in it.
+    const at=(X,Y)=>{voro3(X,Y,1150,0.55,63);floridAt(X,Y);return 1.5*lvdC+9*vnoise(X/25,Y/27,8583)};
+    fibroF(x,y,px,0.58,at(x,y),at,1.1,1);hepCollagen(0.9);tractCells(x,y,px);return}
   if(kind==='aih'||kind==='hepatitis-c'||kind==='pbc')amt=0.62;
   if(kind==='ecca')amt=0.50;
   voro3(x,y,1150,0.55,63);
   fibroF(x,y,px,amt,tractStrand(x,y,gap,G),strandAt,kind?0.8:1);
   hepCollagen(1);
-  if(kind){
-    sickCells(x,y,px);const w=det(px,1.4,3.9);
-    // From far off the cells are a tint.
-    if(w<1){voro3(x,y,1150,0.55,63);const p=mn(1,hepLoad(x,y,floor(x/IMS),floor(y/IMS)));oH+=(1-w)*(hepRule.tint||0.50)*p*stipple(x,y,px);oE-=(1-w)*0.10*p}
-  }else if(px<5&&voro(x,y,11,0.75,70)<3&&h2(vI,vJ,71)<0.12){
+  if(kind)tractCells(x,y,px);
+  else if(px<5&&voro(x,y,11,0.75,70)<3&&h2(vI,vJ,71)<0.12){
     const m=nucl(vDx,vDy,2.3,2.15,1,0,px,2.1,0.05);if((m>0||cellTry)&&(px>=CELL_PX||cellAsk(vI,vJ,70,vDx,vDy,2.3,2.15,1,0)))oH+=det(px,1.4,5)*m}
+}
+// The cells of a tract. From far off they are a tint.
+function tractCells(x,y,px){
+  sickCells(x,y,px);const w=det(px,1.4,3.9);
+  if(w<1){voro3(x,y,1150,0.55,63);const p=mn(1,hepLoad(x,y,floor(x/IMS),floor(y/IMS)));oH+=(1-w)*(hepRule.tint||0.50)*p*stipple(x,y,px);oE-=(1-w)*0.10*p}
 }
 // Which tracts have lost their duct
 function ductLost(h){return hepKind==='pbc'?h2(h,5,8563)>0.58:hepKind==='psc'?h2(h,8,8567)<0.30:false}
 function sickDuct(x,y,px,a,b,s,R,h){
   const kind=hepKind,w=det(px,1.4,5);
-  if(kind==='pbc'){
-    // The lining is swollen, uneven and breached. Lymphocytes have entered it.
-    const t=atan2(b,a),n=vnoise(1.25*cos(t)+h%31,1.25*sin(t),8591),l=3.6+4.6*n+0.5*speck(a*0.3,b*0.3),c=aa(s-l,px),gapHere=sstep(0.70,0.80,vnoise(1.6*cos(t)+7,1.6*sin(t)+h%17,8592));
-    gLab='Damaged bile duct';
-    let H=0.10+mix(0.26,mx(ringN(t,s,s,mix(6.6,5.2,n),12,2.7,2.25,px,1.6,0.6,h+3),0.9*ringN(t+0.9,s,s,mix(12.4,11,n),9,2.5,2.2,px,1.6,0.6,h+5))*(1-0.85*gapHere),w),E=0.50+0.12*speck(a*0.8,b*0.8)*secFibre-0.16*gapHere;
-    if(w){
-      // Lymphocytes in the lining, each in a clear halo
-      const k=floor((t/TAU+0.5)*7),u=(t/TAU+0.5)*7-k-0.5,z=h2(k,h,8593);
-      if(z<0.62){const p=u*TAU*s/7,q=s-R+2.7+2.6*h2(k,h,8594),d=hyp(p,q),e=aa(3-d,px+0.2)*w;E=mix(E,0.14,e);H=mix(H,0.03,e);H+=w*nucl(p,q,2.1,2.0,1,0,px,2.35,0.12)}
-    }
-    oE+=0.035+c*E;oH+=c*H;
-    if(hepStain)hepBiliary(c*(0.92-0.5*gapHere));return
-  }
   if(kind==='psc'){
     // A shrunken duct with a low lining in the middle of the scar
     const q=s*1.32;
@@ -511,7 +560,7 @@ function granuloma(x,y,px,g){
   gLab='Epithelioid granuloma';
   let E=0.56+0.12*(n-0.5)+0.05*speck(x/1.9,y/1.9)*secFibre,H=0.075;
   if(w){
-    voro2(x,y,11.2,0.8,8596);let h=0;
+    voro2(x,y,10.2,0.8,8596);let h=0;
     for(let k=0;k<2;k++){
       const i=k?wI:vI,j=k?wJ:vJ,dx=k?wDx:vDx,dy=k?wDy:vDy,X=x-dx,Y=y-dy;
       if(dx*dx+dy*dy>40||h2(i,j,8597)>0.9)continue;
@@ -558,7 +607,7 @@ function sickLiver(x,y,px,dep,sh,o){
     E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)}
   const w=px<12?det(px,3,12):0;
   if(!w){oE+=E;oH+=H;sickFar(x,y,px,zone,1,T,v);if(hepStain&&hepStain!==3)oMarker=px<60&&gap<0?oMarker:hepMean(hepStain,zone,v,gap);return}
-  let depth=livClose(sinusDepth(x,y,lx,ly,r,sep,wx,wy),hepMass?mn(mn(gap,dep-40),massGap(x,y)):mn(gap,dep-40),x,y);
+  let depth=sinusDepth(x,y,lx,ly,r,sep,wx,wy);depth=hepMass?massJoin(depth,mn(gap,dep-40),x,y):livClose(depth,mn(gap,dep-40),x,y);
   if(R)depth=sickDepth(depth,x,y);
   const nec=kind==='acetaminophen'?necAt(x,y,T,v):-99,
     body=boK,bg=R?boG:-99,bu=boU,bv=boV,br=boR,bz=boZ,bi=boN,bj=boM,fg=R?fdG:99,fr=fdR,fu=fdU,fv=fdV,fi=fdI,fj=fdJ,
