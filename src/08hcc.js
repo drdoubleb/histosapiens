@@ -159,7 +159,12 @@ function hccVeinDraw(x,y,px){
   if(!hepBodies)hepTables();sheetTables();
   if(g<HVW){
     gLab='Portal vein · wall';
-    fibroF(x,y,px,0.72,1.3*g,(X,Y)=>1.3*hccVein(X,Y),1.2);hepCollagen(0.85);return}
+    fibroF(x,y,px,0.72,1.3*g,(X,Y)=>1.3*hccVein(X,Y),1.2,1,(X,Y)=>{const G=hccVein(X,Y);return 5.4+mn(G,HVW-2.4-G)});hepCollagen(0.85);
+    if(px<4&&g>HVW-2.4-px){ // the endothelium
+      const p=x-HVX,v=y-HVY,c=cos(HVT),s=sin(HVT),t=atan2((v*c-p*s)/HVB,(p*c+v*s)/HVA),k=floor((t/TAU+0.5)*88),m=bandC(g,HVW-2.4,HVW,px);
+      oE=mix(oE,0.45,m);oH=mix(oH,h2(k,3,9225)<0.75?nucl((t-((k+0.5)/88-0.5)*TAU)*hyp(HVA*sin(t),HVB*cos(t)),g-HVW+1.2,5.2,1.1,1,0,px,1.9,0.2):0,m);
+      if(hepStain===9)oMarker=0.95*m;if(m>0.5)gLab='Portal vein · endothelium'}
+    return}
   if(q<=0){
     if(q>-2.2){gLab='Endothelium over the tumor';oE+=0.48;oH+=0.10;if(hepStain===9)oMarker=0.95;return}
     blood(x,y,px);gLab='Portal vein · blood';if(hepStain)oMarker=0;return}

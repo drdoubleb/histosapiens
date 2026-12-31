@@ -98,7 +98,7 @@ function fnTumor(x,y,px,D){
   if(s<0){
     fnVessel(x,y);
     if(fvG<0){
-      if(fvK===2){portalVenule(fvU,fvV,px,fvG+fvR,fvR,fvH);gLab=FNH+'vein';if(hepStain)hepCollagen(fvG>-3?0.8:0);if(hepStain===9)oMarker=bandC(fvG,-3.4,0,px+0.3);return}
+      if(fvK===2){portalVenule(fvU,fvV,px,fvG+fvR,fvR,fvH);gLab=FNH+'vein';if(hepStain)hepVenous(fvG);return}
       // The lumen lies off the middle, so the coat is thicker on one side. It is drawn as an even one, stretched.
       const r=fvG+fvR,W=fvR*0.52,wall=fvR*(0.52+0.14*cos(atan2(fvV,fvU)-fvH)),q=r<fvR-wall?r*(fvR-W)/(fvR-wall):fvR-(fvR-r)*W/wall,m=q/(r+1e-6);
       vesselRing(x,y,px,fvU*m,fvV*m,q,fvR,W,fvH);

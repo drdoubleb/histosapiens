@@ -59,6 +59,20 @@ assert.ok(found.psc.tract<0.5*found.pbc.tract&&found.normal.tract<0.03,'few cell
   const stained=id=>{use(id,'ck7');return zones.portal.filter(([x,y])=>{const p=at(x,y).part;return ev('oMarker')>0.2&&!/duct/i.test(p)}).length/zones.portal.length};
   const k=['','hepatitis-c','pbc','psc'].map(stained);assert.ok(k[0]+k[1]===0&&k[2]>0.04&&k[3]>0.04,k.join(' '))
 }
+// Built-in controls. CD34 lines the vessels and leaves their lumens clear. CK7 stains every bile duct, from the smallest to the common hepatic duct, and
+// trichrome the collagen of its wall.
+{
+  // The share of 24 rays from the middle of a vessel that meet a stained wall
+  const lined=(x,y,label,r)=>{
+    use('','cd34');let X=0,Y=0,n=0;for(let v=-r;v<=r;v+=2)for(let u=-r;u<=r;u+=2)if(label.test(at(x+u,y+v).part)){X+=x+u;Y+=y+v;n++}
+    X/=n;Y/=n;at(X,Y,0.25);assert.equal(ev('oMarker'),0,label+' has a clear lumen');
+    let on=0;for(let k=0;k<24;k++){let m=0;for(let d=2;d<r;d+=0.4){at(X+d*Math.cos(k*Math.PI/12),Y+d*Math.sin(k*Math.PI/12),0.25);m=Math.max(m,ev('oMarker'))}if(m>0.6)on++}return on/24};
+  const walls=[lined(-91704,587498,/^Portal venule$/,34),lined(-91511,588152,/^Central vein/,75)];assert.ok(walls[0]>0.95&&walls[1]>0.6,'CD34 in portal venule and central vein '+walls);
+  const mean=(stain,x,y,label)=>{use('',stain);let s=0,n=0;for(let v=-90;v<=90;v+=3)for(let u=-90;u<=90;u+=3)if(label.test(at(x+u,y+v).part)){s+=ev('oMarker');n++}assert.ok(n>20,label+' '+n);return s/n};
+  for(const [x,y,name] of [[-117110,582080,'interlobular'],[-115960,583460,'septal'],[-6710,584380,'segmental'],[-35920,631760,'common hepatic']]){
+    const cells=/^(Cuboidal|Columnar) epithelium$/,wall=/^(Dense connective tissue|Adventitia)$/,k=[mean('ck7',x,y,cells),mean('ck7',x,y,wall),mean('masson',x,y,wall),mean('masson',x,y,cells)];
+    assert.ok(k[0]>0.7&&k[1]===0&&k[2]>0.8&&k[3]===0,name+' duct '+k)}
+}
 // Steatohepatitis: fat, ballooned cells and pericellular collagen around the central vein. Periportal hepatocytes are spared.
 use('mash');
 more(share('central',/^Fat droplet$/),share('portal',/^Fat droplet$/)+0.004,4,'fat in zone 3');more(share('central',/^(Ballooned hepatocyte|Mallory–Denk body)$/),share('portal',/^(Ballooned hepatocyte|Mallory–Denk body)$/)+0.001,8,'ballooned cells in zone 3');

@@ -37,6 +37,7 @@ function setStain(id=''){
   GL_R=dark?7:247;GL_G=dark?9:246;GL_B=dark?13:249
 }
 function specialColor(x,y,px){
+  if(hepStain&&gOrg!=='Liver')hepAround();
   if(immuneStain)return immuneColor(x,y,px);
   if(stainMode==='em')return emColor(x,y,px);
   if(renalStain)return renalColor(x,y,px);

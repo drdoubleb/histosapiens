@@ -137,8 +137,9 @@ function tractStrand(x,y,gap,near){
   return 46*a/(a+b)+13*vnoise(x/41,y/37,75)+4.5*vnoise(x/14,y/15,76)
 }
 function strandAt(x,y){const g=tractGap(x,y);triadAt(x,y,1e3,1e3,hepO);return tractStrand(x,y,g,tpG)}
-// Collagen whose strands follow a field f. along(X,Y) gives the field at the middle of a fibroblast, which lies along the strands.
-function fibroF(x,y,px,amt,f,along,few=1,cleft=1){
+// Collagen whose strands follow a field f. along(X,Y) gives the field at the middle of a fibroblast, which lies along the strands. room(X,Y): um of
+// space there, where something else lies in the collagen. A fibroblast needs 7.
+function fibroF(x,y,px,amt,f,along,few=1,cleft=1,room=null){
   let E=px>4?fibFar(px,amt,0.0112,0.0023,0.0083):amt,H=FIBH;
   if(px>8&&px<390)E*=1+0.135*sstep(8,20,px)*lowGrain(x,y);
   if(px<20){
@@ -149,7 +150,8 @@ function fibroF(x,y,px,amt,f,along,few=1,cleft=1){
       if(h2(vI,vJ,910)<0.5*few){let h=0;
         if(vF<8.5){const dx=vDx,dy=vDy,i=vI,j=vJ,X=x-dx,Y=y-dy,u=along(X+3,Y)-along(X-3,Y),v=along(X,Y+3)-along(X,Y-3),l=hyp(u,v)||1;
           h=nucl(dx,dy,6.5,1.25,-v/l,u/l,px,1.9,0.15);
-          if(px<CELL_PX&&(h>0||cellTry)&&!cellAsk(i,j,909,dx,dy,6.5,1.25,-v/l,u/l,x!==gX))h=0}   // (beside a mass the tissue has moved)
+          if(room&&room(X,Y)<7)h=0;
+          else if(px<CELL_PX&&(h>0||cellTry)&&!cellAsk(i,j,909,dx,dy,6.5,1.25,-v/l,u/l,x!==gX))h=0}   // (beside a mass the tissue has moved)
         H=mix(H,h,w)}else H*=1-w}}
   oE+=E;oH+=H
 }
@@ -171,9 +173,10 @@ function portal(x,y,px,dep,margin,o,gap){
     const m=nucl(vDx,vDy,2.3,2.15,1,0,px,2.1,0.05);
     if((m>0||cellTry)&&(px>=CELL_PX||cellAsk(vI,vJ,70,vDx,vDy,2.3,2.15,1,0)))oH+=w*m}
 }
+// Returns how much of the pixel is the mouth of a sinusoid.
 function centralVein(x,y,px,lx,ly,r,cv,sd){
   gLab='Central vein';
-  if(r<cv-1.3){lobularBlood(lx,ly,px,cv-1.3,sd,0.17);return}
+  if(r<cv-1.3){lobularBlood(lx,ly,px,cv-1.3,sd,0.17);return 0}
   const w=det(px,2,6),n=w?wallRow(atan2(ly,lx),cv+0.15,Math.round(TAU*cv/17),r-cv-0.15,0.12,5.2,1.09,px,1.82,0.23,sd,0.9):0;
   // Continue the adjacent sinusoid through the thin wall, sparing each
   // endothelial nucleus. Test the same mouth all the way across the rim.
@@ -185,7 +188,7 @@ function centralVein(x,y,px,lx,ly,r,cv,sd){
   }
   if(n>0.69&&px<=2)gLab='Central vein endothelium';
   else if(open>0.48)gLab='Hepatic sinusoid';
-  oE+=mix(0.54,0.1,open);oH+=0.055+mix(0.22,n,w)
+  oE+=mix(0.54,0.1,open);oH+=0.055+mix(0.22,n,w);return open
 }
 // Keep the existing channels in place as the circumference grows. A new set opens
 // gradually halfway between them. The displacement is shared by successive generations.
@@ -446,7 +449,7 @@ function liver(x,y,px,d,o){
     if(r<cv+2.2){
       if(sh<170&&o.sheath(x-lx,y-ly)<cv+5){portalSheath(x,y,px);return}
       if(dep>=190||sdf(o.sh,(x-lx)/1000,(y-ly)/1000)< -(cv+44)/1000)
-        return centralVein(x,y,px,lx,ly,r,cv,hi(vI,vJ,65))
+        {centralVein(x,y,px,lx,ly,r,cv,hi(vI,vJ,65));return}
     }
     if(gap<0){voro3(x,y,1150,0.55,63);portal(x,y,px,dep,sh,o,gap);return}
   }else{

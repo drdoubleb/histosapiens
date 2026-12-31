@@ -202,7 +202,7 @@ Four masses take the same place in the right lobe. Press **HCC**, **HCA**, **FNH
 ![Reticulin, CD34, glypican-3, glutamine synthetase, arginase-1 and CK7 in normal liver and the four masses](liver-mass-stains.webp)
 
 - **Reticulin** outlines plates one or two cells wide in [the adenoma](https://www.drdoubleb.com/histosapiens/#case=hca&finding=reticulin) and in [focal nodular hyperplasia](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=reticulin). In [the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=reticulin) broad plates have lost most of it.
-- **CD34** lines [every plate of the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cd34). It is patchy in the adenoma and stays near the septa in focal nodular hyperplasia.
+- **CD34** lines [every plate of the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cd34). It is patchy in the adenoma and stays near the septa in focal nodular hyperplasia. Arteries and veins stain in every liver and serve as the control.
 - **Glypican-3** stains [many of the carcinoma cells](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=glypican-3) and neither benign lesion.
 - **Glutamine synthetase** forms [a map](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=glutamine-synthetase) in focal nodular hyperplasia. In [the adenoma](https://www.drdoubleb.com/histosapiens/#case=hca&finding=synthetase-margin) only a few cells beside vessels stain. The normal liver next to it is the control, with a ring around each central vein.
 
@@ -226,7 +226,9 @@ Compare the models with micrographs of [well-differentiated hepatocellular lesio
 
 [Open the common hepatic duct](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=stricture) and switch to **Normal**. The wide lumen narrows to a slit inside a firm tumor just below the confluence. Follow the ducts upwards into the liver. They are wider than normal because bile cannot drain.
 
-![Normal tissue and extrahepatic cholangiocarcinoma: the stricture, glands in collagen, perineural invasion, neoplasia in the lining, an edematous portal tract and bile plugs](ecca.webp)
+![Normal tissue and extrahepatic cholangiocarcinoma: the stricture, glands in collagen, perineural invasion, neoplasia in the lining, CK7, an edematous portal tract and bile plugs](ecca.webp)
+
+The field of the neoplastic lining is empty in Normal, because the lumen is still open there.
 
 Then move from the duct into the tumor.
 
@@ -235,6 +237,8 @@ Then move from the duct into the tumor.
 3. [A gland curves around the fibers of a nerve](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=perineural-invasion) inside its sheath.
 4. In the right lobe, [edema widens a portal tract](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=obstructed-tract). Ductules and neutrophils line its edge.
 5. [Bile plugs](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=cholestasis) fill canaliculi around the central veins.
+
+Turn on [CK7](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=ck7) and switch to **Normal**. The lining of the normal bile ducts stains as the tumor does, so CK7 shows where the glands are and not whether they are malignant.
 
 The tumor touches the portal vein and does not enter its lumen in this section. The nerve belongs to the case and is absent from Normal. Only the ducts within the liver widen. The gallbladder keeps its normal size.
 

@@ -116,4 +116,12 @@ const across=(id,y,x0,x1,want,step=20)=>{use(id);let n=0;for(let x=x0;x<x1;x+=st
   assert.ok(reaction('ecca','ck7',/malignant gland/,G)>0.6&&reaction('ecca','arginase-1',/malignant gland/,G)<0.02);
   use('ecca');assert.ok(G.filter(([x,y])=>/desmoplastic/.test(at(x,y).part)).length>0.5*G.length)
 }
+// Small vessels run through the collagen of both cholangiocarcinomas, and an endothelium lines the vein that holds tumor. CD34 shows them.
+for(const [id,x,y] of [['icca',-91400,581900],['ecca',-35200,639200]]){
+  use(id,'cd34');const r=rng(17);let vessel=0,wall=0,collagen=0;
+  for(let k=0;k<9000;k++){const p=at(x+(r()-0.5)*1200,y+(r()-0.5)*1200).part,m=ev('oMarker');
+    if(/(capillary|· vein)$/.test(p)){vessel++;if(m>0.5)wall++}else if(/stroma$/.test(p)){collagen++;assert.ok(m<0.5,p+' '+m)}}
+  assert.ok(vessel>0.003*collagen&&vessel<0.05*collagen&&wall>0.15*vessel&&wall<0.8*vessel,id+' small vessels '+[vessel,wall,collagen])
+}
+{use('hcc','cd34');let n=0,on=0;for(let x=-101100;x<-100200;x+=1.5){if(at(x,585480,0.3).part==='Portal vein · endothelium'){n++;if(ev('oMarker')>0.6)on++}}assert.ok(n>1&&on===n,'endothelium of the vein '+[n,on])}
 console.log('Liver masses passed: one site for four, plates '+normal.depth.toFixed(0)+' um deep in Normal, '+shape.hca.depth.toFixed(0)+' in HCA, '+shape.fnh.depth.toFixed(0)+' in FNH, '+shape.hcc.depth.toFixed(0)+' in HCC; '+[normal,shape.hca,shape.fnh,shape.hcc].map(s=>s.density.toFixed(0)).join(', ')+' nuclei per mm2; stricture, wide ducts and nerve of the perihilar carcinoma.');

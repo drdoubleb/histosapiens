@@ -441,7 +441,7 @@ function sickPortal(x,y,px,dep,sh,o,gap,raw){ // raw: the gap before the hepatoc
   triadAt(x,y,dep,sh,o);
   const lost=tpK===2&&ductLost(tpH),K=tpK,G=tpG,D=tpH,R=tpR,U=tpU,V=tpV;
   if(G<0&&!lost){
-    if(K===1){portalVenule(U,V,px,G+R,R,D);if(hepStain&&G>-3)hepCollagen(0.8);return}
+    if(K===1){portalVenule(U,V,px,G+R,R,D);if(hepStain)hepVenous(G);return}
     if(K===2)return sickDuct(x,y,px,U,V,G+R,R,D);
     hepaticArteriole(x,y,px,D);if(hepStain)hepMuscle(G+R);return
   }
@@ -542,8 +542,8 @@ function sickLiver(x,y,px,dep,sh,o){
     if(r<cv+2.2){
       if(sh<170&&o.sheath(x-lx,y-ly)<cv+5){portalSheath(x,y,px);hepCollagen(0.95);return}
       if(dep>=190||sdf(o.sh,(x-lx)/1000,(y-ly)/1000)< -(cv+44)/1000){
-        centralVein(x,y,px,lx,ly,r,cv,sd);
-        if(hepStain&&r>cv-1.3)hepCollagen(0.8);return}
+        const mouth=centralVein(x,y,px,lx,ly,r,cv,sd);
+        if(hepStain){hepCollagen(r>cv-1.3?0.8*(1-mouth):0);if(hepStain===9)oMarker=0.95*bandC(r-cv,-1.6,1.1,px+0.3)*(1-mouth)}return}
     }
     if(gap<0){voro3(x,y,1150,0.55,63);sgT=T;sgV=scar;sickPortal(x,y,px,dep,sh,o,gap,raw);return}
   }else{

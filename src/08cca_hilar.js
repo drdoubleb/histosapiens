@@ -118,6 +118,12 @@ function hilarField(x,y,px,d,o){
   if(e>0){hilarEpithelium(x,y,px,e,w,hilarEpi,9671,ECC+'malignant gland');return}
   gLab=ECC+(ulcer>0.5&&g<130?'ulcer':'desmoplastic stroma');if(px<CELL_PX)cellEdge=true;
   const way=(X,Y,q,G)=>0.8*mx(q,-46)+0.16*G+17*vnoise(X/58,Y/53,9672)+4.5*vnoise(X/14,Y/15,9673),f=(X,Y)=>{const q=hilarEpi(X,Y);return way(X,Y,q,ecG)};
-  fibroF(x,y,px,0.66-(ulcer>0.5?0.2*sstep(130,10,g):0),way(x,y,e,g),f,1.35,0.5);hepCollagen(1);
-  roundCells(x,y,px,(X,Y)=>{hilarAt(X,Y);return 0.03+0.42*cloud(X,Y,115,0.12)+(ulcer>0.5?0.6*sstep(150,20,ecG):0)},(X,Y)=>{const q=hilarEpi(X,Y);return mn(mn(-q,ecG-mix(27,40,vnoise(ecA/170,2,9631))),ecD)},9675)
+  const v=hilarVessel(x,y),capillary=stK===1;if(stromaVenule(px,v,ECC))return;
+  if(!capillary||v>-px){
+    fibroF(x,y,px,0.66-(ulcer>0.5?0.2*sstep(130,10,g):0),way(x,y,e,g),f,1.35,0.5,hilarVessel);hepCollagen(1);
+    roundCells(x,y,px,(X,Y)=>{hilarAt(X,Y);return 0.03+0.42*cloud(X,Y,115,0.12)+(ulcer>0.5?0.6*sstep(150,20,ecG):0)},(X,Y)=>mn(hilarFree(X,Y),hilarVessel(X,Y)),9675)}
+  if(capillary&&v<px){hilarVessel(x,y);stromaCapillary(px,v,9677,ECC)}
 }
+// um of collagen between a place and the glands, the lining, the nerve and the edge of the tumor
+function hilarFree(x,y){const q=hilarEpi(x,y);return mn(mn(mn(-q,ecR-ecQ),ecG-mix(27,40,vnoise(ecA/170,2,9631))),ecD)}
+function hilarVessel(x,y){return stromaVessel(x,y,9676,()=>0.42,hilarFree)}

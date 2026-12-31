@@ -117,7 +117,7 @@ function crProfile(x,y){
   const i0=floor(x/CRP),j0=floor(y/CRP);
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
     const i=i0+a,j=j0+b,k=hepAt(hepBodies,i,j,(p,q,A,m)=>{
-      hepSeed(i,j,CRP,0.7,8921);const X=hepX,Y=hepY,z=h2(i,j,8922),d=-crNodule(X,Y);let kind=z<0.40?1:z<0.56?2:z<0.80?3:0;
+      hepSeed(i,j,CRP,0.7,8921);const X=hepX,Y=hepY,z=h2(i,j,8922),d=mn(-crNodule(X,Y),crTumor(X,Y));let kind=z<0.40?1:z<0.56?2:z<0.80?3:0;
       if(!kind)return;
       let r=kind===1?9+20*h2(i,j,8923):kind===2?12.5+3*h2(i,j,8923):10+8*h2(i,j,8923);r=mn(r,mn(d-7,cellInr(i,j,CRP,0.7,8921)-2));
       if(r<(kind===1?8:kind===2?12:10))return;
@@ -155,18 +155,20 @@ function roundCells(x,y,px,load,free,seed){
     if(A[k+3]&&hyp(x-A[k+5],y-A[k+6])<6+px){imK[n]=k;imP[n]=i;imQ[n++]=j}}
   return n?imDraw(x,y,n,px,w):0
 }
+// um between a place in the scar and the carcinoma or the vein that it has grown into
+function crTumor(x,y){return hepMass==='hcc'?mn(massGap(x,y),-hccVein(x,y)):999}
 function crSeptum(x,y,px,d,raw){ // raw: d before the capsule, the porta or a mass has changed it
   gLab='Fibrous septum';
   if(px<CELL_PX)cellEdge=true;
   if(px<60)crProfile(x,y);else{cirK=0;cirG=99}
   if(cirG<0){
-    if(cirK===1){portalVenule(cirU,cirV,px,cirG+cirR,cirR,cirH);gLab='Septal vein';if(hepStain)hepCollagen(cirG>-3?0.8:0);if(hepStain===9)oMarker=bandC(cirG,-3.4,0,px+0.3);return}
+    if(cirK===1){portalVenule(cirU,cirV,px,cirG+cirR,cirR,cirH);gLab='Septal vein';if(hepStain)hepVenous(cirG);return}
     if(cirK===2){ductRing(cirU,cirV,cirG+cirR,cirR,px,cirH);if(hepStain)hepBiliary(0.94*aa(cirG+cirR-5,px));return}
     septalArtery(x,y,px,cirU,cirV,cirG+cirR,cirR,cirH);return}
   const g=septalCord(x,y,raw,cirG,0.36);
   if(g>0){cordDraw(x,y,px,g,crCordAt,8946);if(hepStain)hepBiliary(0.94);return}
-  fibroF(x,y,px,0.72,crStrand(x,y,d,cirG),crStrandAt,1);hepCollagen(1);
-  roundCells(x,y,px,crLoad,(X,Y)=>{const e=-crNodule(X,Y);crProfile(X,Y);return mn(mn(e,cirG),-crCordAt(X,Y))},8951)
+  fibroF(x,y,px,0.72,crStrand(x,y,d,cirG),crStrandAt,1,1,hepMass==='hcc'&&crTumor(x,y)<40?(X,Y)=>5.4+crTumor(X,Y):null);hepCollagen(1);
+  roundCells(x,y,px,crLoad,(X,Y)=>{const e=mn(-crNodule(X,Y),crTumor(X,Y));crProfile(X,Y);return mn(mn(e,cirG),-crCordAt(X,Y))},8951)
 }
 // An artery in a scar, with one to three layers of muscle
 function septalArtery(x,y,px,u,v,r,R,h){

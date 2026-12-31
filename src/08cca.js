@@ -57,9 +57,15 @@ function iccTumor(x,y,px,D){
     if(hepStain)iccStain(x,y,px,1-lum);return}
   gLab=lab+(mid>0.5?'':' stroma');if(px<CELL_PX)cellEdge=true;
   const way=(X,Y,q)=>(q<0?18*exp(q/18)-18:0)+34*vnoise(X/58,Y/53,9561)+9*vnoise(X/21,Y/23,9563)+3.5*vnoise(X/11,Y/12,9562),f=(X,Y)=>{iccField(X,Y);return way(X,Y,icE)};
-  fibroF(x,y,px,mix(0.58,0.80,mid),way(x,y,e0),f,mix(1.45,0.7,mid),0.35);hepCollagen(1);
-  roundCells(x,y,px,(X,Y)=>{const d=massIn(X,Y,'icca');return (0.03+0.42*cloud(X,Y,105,0.10))*mix(1,0.12,iccMiddle(X,Y))*(0.7+0.9*sstep(500,60,d))},(X,Y)=>{const d=massIn(X,Y,'icca');return mn(mn(-iccField(X,Y),-iccTrapped(X,Y,d)),d)},9564)
+  const g=iccVessel(x,y),capillary=stK===1;if(stromaVenule(px,g,ICC))return;
+  if(!capillary||g>-px){
+    fibroF(x,y,px,mix(0.58,0.80,mid),way(x,y,e0),f,mix(1.45,0.7,mid),0.35,iccVessel);hepCollagen(1);
+    roundCells(x,y,px,(X,Y)=>{const d=massIn(X,Y,'icca');return (0.03+0.42*cloud(X,Y,105,0.10))*mix(1,0.12,iccMiddle(X,Y))*(0.7+0.9*sstep(500,60,d))},(X,Y)=>mn(iccFree(X,Y),iccVessel(X,Y)),9564)}
+  if(capillary&&g<px){iccVessel(x,y);stromaCapillary(px,g,9566,ICC)}
 }
+// um of collagen between a place and the cords, the trapped hepatocytes and the edge
+function iccFree(x,y){const d=massIn(x,y,'icca');return mn(mn(-iccField(x,y),-iccTrapped(x,y,d)),d)}
+function iccVessel(x,y){return stromaVessel(x,y,9565,(X,Y)=>mix(0.75,0.40,iccMiddle(X,Y)),iccFree)}
 function iccFar(x,y,px,mid,D){
   gLab=mid>0.5?ICC+'hyaline center':'Intrahepatic cholangiocarcinoma';
   oE+=mix(0.515,0.72,mid);oH+=mix(0.212,0.052,mid)*(1+0.22*(vnoise(x/520,y/490,9571)-0.5));if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);

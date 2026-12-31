@@ -98,8 +98,9 @@ function portalPair(b,X,Y,x,y,px){
   if(r>47&&a>21)return false;
   gOrg='Liver';
   const h=hi(Math.round(1000*t.x),Math.round(1000*t.y),66);
-  if(r<=47)return portalVenule(x-1000*t.x,y-1000*t.y,px,r,47,h);
+  if(r<=47){portalVenule(x-1000*t.x,y-1000*t.y,px,r,47,h);if(hepStain)hepVenous(r-47);return}
   gLab='Hepatic arteriole';
+  if(hepStain)hepMuscle(a-5);
   if(a<11){lobularBlood(x-1000*t.u,y-1000*t.v,px,11,h+9,0.5);return}
   const th=atan2(Y-t.v,X-t.u);
   oE+=a<13.5?0.46:0.9;

@@ -314,6 +314,7 @@ For the comparison sheets, choose `--case` for Normal and one diagnosis, `--grou
 | `ba.js out.webp --group earlycolon 2 5 7` | Compares bowel wall depth, submucosal invasion and the mesocolic attachment in Normal, Early and Advanced. |
 | `ba.js out.webp --group glotticscc 1 4 7` | Compares Normal, Early and Advanced at the extent of invasion, vocalis and paraglottic space. |
 | `ba.js out.webp --case gbm 1 2 3` | Compares normal and affected tissue at the same coordinates in the working build. Supply finding numbers starting at 1 or omit them for all findings. Each column uses the plane and anatomy of its finding. |
+| `ba.js out.webp --case ecca 1 2 6 --modes=own` | Shows each finding in its own stain, in normal tissue and in the case. |
 | `ba.js out.webp --normal accreta 1 2 3 4 6` | Draws the matched normal fields alone. Use findings 7 to 11 for villi and the basal plate, then `--case accreta 12 14 15 17` for the upper margin and two sites of attachment. |
 | `ba.js out.webp --group accreta 16 14 19 23` | Compares normal placenta, accreta, increta and percreta across the wall. Use `--case percreta 10 11 13 14` to see the maternal vessels and follow villi through the serosa. |
 | `ba.js out.webp --group complete-mole 1 2 3` | Compares normal placenta with complete, partial and invasive moles. Use `--group partial-mole 4 5 6` for villous detail, `--group invasive-mole 7 8 9` for the uterine wall or `STAIN=p57 node tools/ba.js out.webp --group complete-mole 10 11` for nuclear staining. |

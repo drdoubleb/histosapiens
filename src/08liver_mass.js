@@ -87,5 +87,40 @@ function unpaired(x,y,size,seed,share,small,large,art){
 }
 function unpairedDraw(x,y,px){
   if(unK===1){septalArtery(x,y,px,unU,unV,unG+unR,unR,unH);gLab='Unpaired artery'}
-  else{portalVenule(unU,unV,px,unG+unR,unR,unH);gLab='Thin-walled vein';if(hepStain)oMarker=hepStain===1?0.7*(unG>-3?1:0):hepStain===9?0.95*bandC(unG,-3.4,0,px+0.3):0}
+  else{portalVenule(unU,unV,px,unG+unR,unR,unH);gLab='Thin-walled vein';if(hepStain)hepVenous(unG)}
+}
+// ----- small vessels in the collagen of a carcinoma -----
+// One to a place of a lattice, whole or absent: capillaries (stK 1) cut across or along, and a few venules (stK 2) where there is space. many(X,Y): the
+// share of places that may hold one, free(X,Y): um of clear collagen. Slots: 3 kind, 4 radius, 5 and 6 the middle, 7 half the length, 8 the
+// direction, 9 the bend. The result is how far outside the nearest one a point lies. The rest is left in the registers of spDraw (08brain_injury.js).
+const STS=88;
+let stVessels=null,stK=0;
+function stromaVessel(x,y,seed,many,free){
+  if(!stVessels)stVessels=hepTable(32,10);
+  const i0=floor(x/STS),j0=floor(y/STS);let g=99;stK=0;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+    const i=i0+a,j=j0+b,k=hepAt(stVessels,i,j,(p,q,A,m)=>{
+      hepSeed(i,j,STS,0.7,seed);const X=hepX,Y=hepY,z=h2(i,j,seed+2),r=4.5+3.6*z*z,t=PI*h2(i,j,seed+3),c=cos(t),s=sin(t);
+      if(h2(i,j,seed+1)>=many(X,Y))return;
+      const f=free(X,Y);if(f<r+2.4)return;
+      if(f>19&&h2(i,j,seed+4)<0.36){A[m+3]=2;A[m+4]=mn(11+10*z,mn(f,cellInr(i,j,STS,0.7,seed))/1.2-2);A[m+5]=X;A[m+6]=Y;A[m+8]=t;return}
+      // As long as the clear collagen around it allows
+      let l=mx(0,26*h2(j,i,seed+2)-7);while(l&&[-1,-0.5,0.5,1].some(q=>free(X+q*l*c,Y+q*l*s)<r+2.4))l=l>4?l-3:0;
+      A[m+3]=1;A[m+4]=r;A[m+5]=X;A[m+6]=Y;A[m+7]=l;A[m+8]=t;A[m+9]=0.42*(h2(j,i,seed+3)-0.5)}),A=stVessels.a;
+    if(!A[k+3])continue;
+    const dx=x-A[k+5],dy=y-A[k+6];if(dx*dx+dy*dy>3600)continue;
+    const venule=A[k+3]===2,c=cos(A[k+8]),s=sin(A[k+8]),l=A[k+7],t=(dx*c+dy*s)/(venule?1.2:1),e=mn(abs(t),l),u=(dy*c-dx*s)*(venule?1.2:1)-(l?A[k+9]*(e*e/l-0.4*l):0),d=hyp(abs(t)-e,u)-A[k+4];
+    if(d<g){g=d;stK=A[k+3];spI=i;spJ=j;spT=t;spU=u;spR=A[k+4];spL=l}}
+  return g
+}
+// Draws a venule and says so. It takes the place of the collagen.
+function stromaVenule(px,g,lab){
+  if(stK!==2||g>=0)return false;
+  portalVenule(spT,spU,px,g+spR,spR,(spI*7919+spJ*104729)&0xffff);gLab=lab+'vein';if(hepStain)hepVenous(g);return true
+}
+// Draws a capillary over the collagen.
+function stromaCapillary(px,g,seed,lab){
+  if(stK!==1)return;
+  const c=spDraw(px,g,seed,lab+'capillary');
+  if(hepStain)oMarker=mix(oMarker,hepStain===9?0.95*bandC(g,-2.1,0,px+0.3):hepStain===1&&g>-2?0.15:0,c)
 }

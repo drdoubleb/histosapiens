@@ -12,6 +12,7 @@
 //   node tools/ba.js out.webp --group uc-bladder 5 7 8   (one disease at several sites, each row at its own field)
 //   node tools/ba.js out.webp --group idc 8 9 --modes=own --no-normal   (each field in its own stain, without the normal row)
 //   node tools/ba.js out.webp --group idc 8 idc-tnbc/9 --modes=own --no-normal   (a field borrowed from another case)
+//   node tools/ba.js out.webp --case ecca 2 6 --modes=own   (each finding in its own stain, in normal tissue and in the case)
 //   node tools/ba.js out.webp --case ilc 3 -95.6,404.6,1000 "--titles=Growth;Another field"   (any field: x_mm,y_mm,width_um)
 //   node tools/ba.js out.webp --group idc 1 3 "--titles=Outline;Growth"   (headings that fit every row)
 //   node tools/ba.js out.webp --sexes "Chin -92.4 196 4400 1" ...   (the same places in female and male anatomy; the plane last, coronal if left out)
@@ -56,11 +57,11 @@ if(paired){
       const match=other.stops.find(s=>key(s)===key(st));
       if(match)fields.push({...st,t:st.t===match.t?st.t:st.t+' / '+match.t});
       else if(views.length)throw Error('No matching field for '+st.id)
-    }else if(group&&modes)for(const m of modes.slice(8).split(',')){
+    }else if((group||pl0==='--case')&&modes)for(const m of modes.slice(8).split(',')){
       const k=m==='own'?st.stain||'he':m;
       if(k!=='he'&&!c.stains?.includes(k))throw Error('Unsupported stain for '+sx0);
       const s=k==='he'?null:A.stains.get(k);
-      fields.push({...st,t:s?s.label||s.name:'H&E',stain:s?k:''})
+      fields.push({...st,t:s?s.label||s.name:group?'H&E':st.t,stain:s?k:''})
     }else fields.push(st)
   }
 }else for(const v of sexes?[sx0,...views]:views){
@@ -89,7 +90,7 @@ const names=fields.map(({id,t,x,y,w,pl,sex=0,stain},i)=>{
     if(stains){E.setPathology(sx0);E.setStain(stainIds[row])}
     else if(group){E.setPathology(groupIds[row]);if(modes)E.setStain(stain)}
     else if(compare)E.setPathology(row?other.id:sx0);
-    else if(paired)E.setPathology(row?sx0:normal);
+    else if(paired){E.setPathology(row?sx0:normal);if(modes)E.setStain(stain)}
     writePng(path.join(tmp,i+'_'+row+'.png'),S,S,raster(E,x,y,w,S))
   }
   const scale=size(w)+' wide';

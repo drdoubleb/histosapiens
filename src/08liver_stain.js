@@ -11,6 +11,11 @@ function hepCollagen(m){
 function hepMuscle(s){
   oMarker=hepStain===1?0.22*sstep(12.5,14.5,s):hepStain===2?0.16:hepStain===4?0.16*sstep(9.5,8,s):hepStain===9?0.95*bandC(s,5.6,8.4,gP+0.3):0
 }
+// The wall of a small vein. g: um outside its outline, 3 um outside the lumen
+function hepVenous(g){
+  hepCollagen(g>-3?0.8:0);
+  if(hepStain===9)oMarker=0.95*bandC(g,-3.3,-0.5,gP+0.3)
+}
 // The lining of a duct or ductule
 function hepBiliary(m){oMarker=hepStain===6?m*(0.92+0.10*speck(gX/3,gY/3)):hepStain===4?0.06*m:hepStain===13?0.05*m:0}
 // Hepatocytes and sinusoids. The arguments are what sickLiver has found: depth in the plate, open: share of lumen, v: um from the wall of the
@@ -55,6 +60,32 @@ function sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead){
 }
 function hepVein(x,y){voro3(x,y,1150,0.55,63);return vF-36.2-26*h2(vI,vJ,64)}
 function hepMean(s,zone,v,gap){return s===1?(hepKind==='mash'?0.24*sstep(215,25,v):0.012):s===2?0.066:s===4?(hepKind==='a1at'?0.05+0.11*sstep(0.40,0.95,zone):0.05):s===8?0.72*sstep(62,36,v)+0.01:s===11?0.72:s===12?0.60:s===13?0.55:s===6&&(hepKind==='pbc'||hepKind==='psc')?0.40*sstep(74,12,gap):s===7&&hepKind==='hepatitis-b'?0.02+0.33*glassShare(gX,gY):0.006}
+// ----- the bile ducts and vessels that run through the liver -----
+// They are organs of their own, drawn as elsewhere in the body. What each part takes up follows from its name: the shares of collagen, biliary
+// epithelium and endothelium in it.
+const HEPPARTS=new Map([
+  ['Adventitia',[0.92,0,0]],['Dense connective tissue',[0.95,0,0]],['Interstitial connective tissue',[0.80,0,0]],['Serosa',[0.75,0,0]],
+  ['Lamina propria',[0.55,0,0]],['Mucosa',[0.40,0.34,0]],['Smooth muscle',[0.14,0,0]],['Muscularis propria',[0.12,0,0]],
+  ['Columnar epithelium',[0,0.94,0]],['Cuboidal epithelium',[0,0.94,0]],['Tall columnar epithelium',[0,0.94,0]],
+  ['Peribiliary gland',[0,0.90,0]],['Peribiliary glands',[0.35,0.45,0]],['Gallbladder neck gland',[0,0.90,0]],
+  ['Tunica intima',[0.60,0,0]],['Tunica media',[0.40,0,0]],['Longitudinal smooth muscle',[0.10,0,0]],['Endothelium',[0,0,0.92]],
+  ['Vasa vasorum',[0,0,0]]]);
+const hepKinds=new Map();
+function hepKin(n){ // 1 for a bile duct or the gallbladder, 2 for a vein of the liver, 3 for an artery, 0 for anything else
+  let k=hepKinds.get(n);
+  if(k===undefined){
+    const has=q=>n.toLowerCase().includes(q);
+    k=has('bile duct')||has('hepatic duct')||has('sectoral duct')||has('cystic duct')||has('gallbladder')?1:has('hepatic vein')||has('portal vein')||n==='Inferior vena cava'?2:has('hepatic artery')?3:0;
+    hepKinds.set(n,k)}
+  return k
+}
+function hepAround(){
+  const k=hepKin(gOrg),p=k?HEPPARTS.get(gLab):null;if(!p)return;
+  if(hepStain===9){oMarker=gLab==='Vasa vasorum'?0.95*bandC(ringG,-1.4,1.2,gP+0.3):p[2];return}
+  hepCollagen(k===3&&gLab==='Tunica media'?0.12:p[0]);
+  // Clear in a lumen, weaker in cells that are full of mucus
+  if(p[1]&&(hepStain===6||!p[0])){const t=oE+oH;hepBiliary(p[1]*sstep(0.05,0.11,t)*(0.60+0.40*sstep(0.20,0.50,t)))}
+}
 // RNA in situ hybridization: dots that run together where there are many
 function albuminDots(x,y,px,p,nuc){
   const w=det(px,0.5,2.2);let m=0;

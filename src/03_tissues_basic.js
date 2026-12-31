@@ -1765,8 +1765,9 @@ function smusF(x,y,px,cell){ // smooth muscle (or, with cell set, a cellular spi
       H=mix(H,h,w)}}
   oE+=E;oH+=H;
 }
+let ringG=0;   // um outside the endothelium of the ring drawn last
 function vesselRing(x,y,px,dx,dy,r,R,wall,sd){ // a small artery or vein cut across, centred (dx,dy) away: blood, endothelium, smooth muscle round it
-  const Rl=R-wall;
+  const Rl=R-wall;ringG=r-Rl;
   if(r<Rl-1.2){blood(x,y,px);return}
   const th=atan2(dy,dx),w=det(px,1.5,5);
   if(r<Rl+1.2){oE+=0.5;oH+=0.06+mix(0.25,w?wallRow(th,Rl,mx(4,Math.round(TAU*Rl/17)),r-Rl,0.15,4.3,0.92,px,1.9,0.2,sd,0.84):0,w);return}
