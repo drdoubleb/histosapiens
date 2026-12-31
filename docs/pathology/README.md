@@ -297,6 +297,7 @@ In the next plate each column is a field from one of the five conditions, drawn 
 
 - Each case is one moment of its disease. Grade and stage vary widely between patients. Hepatitis C is shown with bridging fibrosis, and the others with less.
 - The changes are spread evenly through the liver. In life PBC and PSC are patchy, and a small biopsy can miss the lesion.
+- PSC is shown in the small ducts of the portal tracts. The large ducts, whose strictures usually make the diagnosis on cholangiography, keep their normal shape.
 - Most of these patterns are not specific. Alcohol looks like metabolic steatohepatitis, shock like acetaminophen, and drugs can imitate nearly everything. Serology, iron studies, cholangiography and the history belong to the diagnosis.
 - Wilson disease, acute viral hepatitis and overlap syndromes have no case of their own.
 
