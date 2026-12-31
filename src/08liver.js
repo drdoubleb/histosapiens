@@ -652,21 +652,22 @@ function sickLiver(x,y,px,dep,sh,o){
         }else{ // shrunken, faded or gone
           const q=h2(i,j,8602);if(q<0.24)hn=nucl(hx,hy,1.9,1.7,1,0,px,2.6,0.02);else if(q<0.5)hn=0.30*nucl(hx,hy,rr*0.92,rr*0.86,1,0,px,1.5,0.6);clear=6}
       }}
-    if(hepByCell||fine||hepStain){
+    if((hepByCell||fine||hepStain)&&open<1){   // (there is no cell in an open sinusoid)
       if(px<1.4){
         // The last answer holds around the point where it was given, as in liver(). An inclusion follows the whole outline of its cell.
         const u=x-sameX,v=y-sameY;
         if(sameAge===cellAge&&u*u+v*v<sameR){hepK=sameT;hepB=hepM=99;hepPlain=samePlain?hepK:plainCell(x,y)}
         else{
-          const last=sameAge===cellAge?sameT:-1,far=kind==='hepatitis-b'&&last>=0&&hepGlass(last)?9:kind==='hemochromatosis'||kind==='ecca'?4.5:1.65;   // (no border is drawn wider)
+          const last=sameAge===cellAge?sameT:-1,glass=px<0.7?9:6,far=kind==='hepatitis-b'&&last>=0&&hepGlass(last)?glass:kind==='hemochromatosis'||kind==='ecca'?4.5:1.65;   // (no border is drawn wider)
           hepOwn(x,y,far,mn(depth,course));sameX=x;sameY=y;sameR=hepQ*hepQ;sameAge=cellAge;sameT=hepK;samePlain=hepPlain===hepK;
-          if(kind==='hepatitis-b'&&hepK>=0&&hepGlass(hepK)){sameR=0;if(far<9)hepOwn(x,y,9)}}
+          if(kind==='hepatitis-b'&&hepK>=0&&hepGlass(hepK)){sameR=0;if(far<glass)hepOwn(x,y,glass)}
+          if(hepB<0.5+px/2&&depth<2.2*hepB+2&&hepAcross(x,y,lx,ly,wx,wy,course>0?mx(1,depth/course):1))hepB=hepM=99}   // (the cells do not touch)
       }else hepCell(x,y);
       cell=hepK;
       if(cell>=0){
         hb=hepB;hm=hepM;hd=hepD;
         tone=1+0.10*fine*(h2(C[cell],C[cell+1],77)-0.5);
-        if(nec>-60)dead=hepOnce(C[cell],C[cell+1],8601,C[cell+3],C[cell+4],sickNecrosis);
+        if(nec>-60&&cell!==hepNone)dead=hepOnce(C[cell],C[cell+1],8601,C[cell+3],C[cell+4],sickNecrosis);
         edge=fine*mx(line(hb,0.40,px+0.3)*sstep(0.4,2.2,depth),line(mn(gap,dep-40)-0.3,0.38,px+0.3));
         if(px<0.9&&hm<2.2&&depth>3.4)duct=det(px,0.35,0.9)*aa(0.62-hyp(hm*0.8,hb*0.7),px+0.12)}}
   }

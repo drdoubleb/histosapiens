@@ -367,7 +367,7 @@ function sinusCells(x,y,px,gap,histo){
 // Each square of a lattice, 20 um wide and turned by 37 degrees, holds one cell. Its nucleus, or the pair, is fitted into the plate that already
 // exists, once, in section coordinates, so stains and zooms agree. Slots: i, j, radius (0: no nucleus in this section), the middle, half the way
 // between two nuclei, cellAge, what 04e_tissues_liver_cells.js knows of the cell, 0 nothing yet, and hepGlass.
-const HEPN=10,livPlates=new Float64Array(32*32*HEPN).fill(1e9);
+const HEPN=10,livPlates=new Float64Array((32*32+1)*HEPN).fill(1e9);   // (the last is hepNone)
 function plateRoom(x,y,r){
   // Check the centre, then sample around the nucleus. A narrow
   // connecting sinusoid can cut through an otherwise roomy plate.
@@ -483,6 +483,7 @@ function liver(x,y,px,d,o){
         const u=x-sameX,v=y-sameY,again=sameAge!==cellAge||u*u+v*v>=sameR;
         if(again){
           hepOwn(x,y,mx(0.57+px/2,0.99+px/1.4),depth);   // (no farther off is a border or the middle of one drawn)
+          if(hepB<0.4+px/2&&depth<2.2*hepB+2&&hepAcross(x,y,lx,ly,wx,wy,raw>0?mx(1,depth/raw):1))hepB=hepM=99;   // (the cells do not touch)
           sameX=x;sameY=y;sameR=hepQ*hepQ;sameAge=cellAge;sameT=hepK<0?9:h2(C[hepK],C[hepK+1],77)-0.5}
         if(sameT<9){
           const rim=mn(gap,dep-40);
