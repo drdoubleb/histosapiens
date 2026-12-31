@@ -41,7 +41,7 @@ register([
         s:'Plasma cells have purple cytoplasm with a pale spot beside an eccentric nucleus. Clusters of them favor autoimmune hepatitis. A few occur in every chronic hepatitis.'},
       {id:'rosette',t:'Hepatocyte rosette',x:-91.8618,y:587.472,w:130,pl:0,
         s:'A few regenerating hepatocytes surround a tiny lumen. Rosettes form where active inflammation has broken up the plates.'},
-      {id:'emperipolesis',t:'Emperipolesis',x:-91.6261,y:587.3967,w:90,pl:0,
+      {id:'emperipolesis',t:'Emperipolesis',x:-91.7488,y:587.6392,w:90,pl:0,
         s:'A lymphocyte lies inside a hepatocyte, in a clear halo. This supports the diagnosis but also occurs in other forms of active hepatitis. The flower of hepatocytes above it is a rosette.'},
       scar('Fibrosis','Trichrome shows wide blue tracts with short septa. Many patients already have fibrosis when they are diagnosed.')
     ]},

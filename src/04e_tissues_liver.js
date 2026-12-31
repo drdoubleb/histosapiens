@@ -269,6 +269,22 @@ function sinusDepth(x,y,lx,ly,r,sep,wx,wy,k=0){
 }
 // The cells of the sinusoids and plates are fitted once each, at their own places. They stay valid for one case, section and anatomy (cellAge).
 const livCells=new Float64Array(16*16*13).fill(1e9);
+// Where a pixel is wider than a sinusoid: the share that the nearest one takes of it. raw: the depth by the course of the sinusoids, depth: with all that
+// closes them. (E, H) is the tone of plates and sinusoids together, (e, h) that of the plate as it is drawn, w how much of that counts. Leaves in hepE and hepH
+// what the pixel shows, as sheetFar does. (bare: the plates are dead and the lining is gone) Up to 6 um per pixel the nuclei are dots.
+function sinusFar(x,y,px,raw,depth,E,H,e=0,h=0,w=0,bare=false){
+  const l=sinusWide(x,y),open=mn(1,line(raw+l,mx(0,raw+l-depth),px)*(1+0.09*sstep(7,16,px)));   // (a wide pixel also holds part of the next one)
+  const dots=px<6&&!bare,n=hepNuc=dots?sinusDots(x,y,px):0,a=mix(1.30*E*(1+0.09*speck(x/20,y/20)),e,w),b=mix(1.233*H,h,w)-(dots?0.095:0),r=exp(-0.65*b-0.045*a)*(1+n*DOTR),g=exp(-0.70*b-0.85*a)*(1+n*DOTG);
+  lightStain(r+((bare?LUMR:SINR)-r)*open,g+((bare?LUMG:SING)-g)*open);if(open>0.5)gLab='Hepatic sinusoid';return open
+}
+const SINR=exp(-0.65*0.018-0.045*0.235),SING=exp(-0.70*0.018-0.85*0.235);   // a sinusoid with its lining and blood
+// The share of a pixel that the nuclei of hepatocytes take. They lie about where the cells have them, for to fit each one in would cost more than the rest.
+function sinusDots(x,y,px){
+  const a=(0.8*x+0.6*y)/20,b=(0.8*y-0.6*x)/20,i=floor(a),j=floor(b),h=hi(i,j,71),u=a-i-0.5-((h&255)/256-0.5)*DOTJ,v=b-j-0.5-(((h>>>8)&255)/256-0.5)*DOTJ;
+  return h>>>16&7?discShare(20*hyp(u,v),3.5,px):0
+}
+const DOTJ=0.5;
+const DOTR=exp(0.0045-0.65*1.35)-1,DOTG=exp(0.085-0.70*1.35)-1;   // the light that a nucleus takes away
 function sinusFit(i,j,k){
   const C=livCells,h=hi(i,j,76);
   C[k]=i;C[k+1]=j;C[k+2]=0;C[k+12]=cellAge;
@@ -366,8 +382,8 @@ function sinusCells(x,y,px,gap,histo){
 // ----- hepatocytes -----
 // Each square of a lattice, 20 um wide and turned by 37 degrees, holds one cell. Its nucleus, or the pair, is fitted into the plate that already
 // exists, once, in section coordinates, so stains and zooms agree. Slots: i, j, radius (0: no nucleus in this section), the middle, half the way
-// between two nuclei, cellAge.
-const HEPN=8,livPlates=new Float64Array(32*32*HEPN).fill(1e9);
+// between two nuclei, cellAge, what 04e_tissues_liver_cells.js knows of the cell, 0 nothing yet, and hepGlass.
+const HEPN=10,livPlates=new Float64Array((32*32+1)*HEPN).fill(1e9);   // (the last is hepNone)
 function plateRoom(x,y,r){
   // Check the centre, then sample around the nucleus. A narrow
   // connecting sinusoid can cut through an otherwise roomy plate.
@@ -386,7 +402,7 @@ function plateFree(x,y,need){
 }
 function plateFit(i,j,k){
   const C=livPlates;
-  C[k]=i;C[k+1]=j;C[k+2]=0;C[k+7]=cellAge;
+  C[k]=i;C[k+1]=j;C[k+2]=0;C[k+7]=cellAge;C[k+8]=C[k+9]=0;
   const a=(i+0.5)*20,b=(j+0.5)*20,x=0.8*a-0.6*b,y=0.6*a+0.8*b;
   const paired=h2(i,j,73)<0.17,single=3.26+0.9*h2(i,j,74);
   // Try several positions within each oblique square. A pair has
@@ -403,39 +419,10 @@ function plateFit(i,j,k){
 }
 function plateAt(i,j){
   const k=((i&31)+((j&31)<<5))*HEPN;
-  if(livPlates[k]!==i||livPlates[k+1]!==j||livPlates[k+7]!==cellAge){regKeep();plateFit(i,j,k);regBack()}
+  if(livPlates[k]!==i||livPlates[k+1]!==j||livPlates[k+7]!==cellAge){if(livPlates[k+7]===cellAge)plateGen++;regKeep();plateFit(i,j,k);regBack()}
   return k
 }
-// The hepatocyte whose middle is nearest: its slot (hepK, -1 for none), the distance to that middle (hepD), to the border with the next cell (hepB)
-// and to the middle of that border (hepM). Successive points mostly share a square, so the cells in and around it are gathered once.
-const hepN=new Int32Array(9),hepXY=new Float64Array(18);
-let hepK=0,hepD=0,hepB=0,hepM=0,hepQ=0,hepI=1e9,hepJ=1e9,hepAge=-1,hepC=0;
-function hepNear(i,j){
-  hepI=i;hepJ=j;hepAge=cellAge;hepC=0;
-  for(let t=-1;t<=1;t++)for(let s=-1;s<=1;s++){
-    const k=plateAt(i+s,j+t);if(!livPlates[k+2])continue;
-    hepN[hepC]=k;hepXY[2*hepC]=livPlates[k+3];hepXY[2*hepC+1]=livPlates[k+4];hepC++}
-}
-// reach: also find how far around the point the same cell is nearest and no border comes within 1.9 um (hepQ). The bend of the borders stretches a step
-// by up to 1.81.
-function hepCell(x,y,reach){
-  // The borders bend a little.
-  const X=x+1.7*waveX(6,x*0.079+11,y*0.079),Y=y+1.7*waveY(7,y*0.079+57,x*0.079);x=X;y=Y;
-  const C=hepXY,p=(0.8*x+0.6*y)/20,q=(0.8*y-0.6*x)/20,i=floor(p),j=floor(q);let d=1e9,e=1e9,m=-1,n=-1;
-  if(i!==hepI||j!==hepJ||hepAge!==cellAge)hepNear(i,j);
-  for(let k=0;k<hepC;k++){
-    const u=x-C[2*k],v=y-C[2*k+1],c=u*u+v*v;
-    if(c<d){e=d;n=m;d=c;m=k}else if(c<e){e=c;n=k}}
-  hepK=m<0?-1:hepN[m];hepD=sqrt(d);hepB=hepM=99;
-  if(n>=0){
-    const u=C[2*m]-C[2*n],v=C[2*m+1]-C[2*n+1];
-    hepB=0.5*(e-d)/sqrt(u*u+v*v);
-    if(hepB<2)hepM=hyp(x-0.5*(C[2*m]+C[2*n]),y-0.5*(C[2*m+1]+C[2*n+1]))}
-  if(reach){
-    let s=20*mn(mn(p-i,1-p+i),mn(q-j,1-q+j));   // beyond this square other cells are near
-    for(let k=0;k<hepC;k++)if(k!==m){const a=C[2*k],b=C[2*k+1],u=x-a,v=y-b;s=mn(s,0.5*(u*u+v*v-d)/hyp(a-C[2*m],b-C[2*m+1])-1.9)}
-    hepQ=m<0?0:mx(0,s)/1.85}
-}
+let plateGen=0;   // counts the cells that had to make room for others far away
 // Whole hepatocytes bulge into the collagen beside them, so the edge of a tract or of the capsule is scalloped cell by cell. The result is added to
 // the distance from that edge.
 function plateScallop(x,y,px){
@@ -489,8 +476,12 @@ function liver(x,y,px,d,o){
   if(px>4&&px<230){
     // Carry the wider portions of the sinusoids into the unresolved
     // plates. The sign and coordinates follow the width in sinusDepth.
-    const width=px<32?0.43*(sinusWide(x,y)-2.25)*det(px,14,32):0;
-    E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)}
+    const width=px>=24&&px<32?0.43*(sinusWide(x,y)-2.25)*det(px,14,32):0;
+    E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)+0.7*farGrain(x,y,px)}
+  if(px>2.9&&px<24){
+    const raw=sinusDepth(x,y,lx,ly,r,sep,wx,wy),depth=hepMass?massJoin(raw,mn(gap,dep-40),x,y):livClose(raw,mn(gap,dep-40),x,y);
+    sinusFar(x,y,px,raw,depth,E,H);oE+=hepE;oH+=hepH;
+    const w=det(px,3,12);if(pathOn('amyloid'))amyLiver(x,y,px,z,w,depth,10,0.222,0);if(histo&&w)hcKup(x,y,px,w,o);return}
   if(px<12){const w=det(px,3,12);
     const raw=sinusDepth(x,y,lx,ly,r,sep,wx,wy),depth=livSharp(x,y,px,hepMass?massJoin(raw,mn(gap,dep-40),x,y):livClose(raw,mn(gap,dep-40),x,y),raw,lx,ly,wx,wy,0),open=aa(-depth*(1+1.3*det(px,1,3)),px+1.32);
     const lining=line(abs(depth-0.59),0.44,px+0.84);
@@ -511,7 +502,8 @@ function liver(x,y,px,d,o){
         // Well inside a cell and its square the last look still holds, because no border and no other neighbor has come into reach.
         const u=x-sameX,v=y-sameY,again=sameAge!==cellAge||u*u+v*v>=sameR;
         if(again){
-          hepCell(x,y,true);
+          hepOwn(x,y,mx(0.57+px/2,0.99+px/1.4),depth);   // (no farther off is a border or the middle of one drawn)
+          if(hepB<0.4+px/2&&depth<2.2*hepB+2&&hepAcross(x,y,lx,ly,wx,wy,raw>0?mx(1,depth/raw):1))hepB=hepM=99;   // (the cells do not touch)
           sameX=x;sameY=y;sameR=hepQ*hepQ;sameAge=cellAge;sameT=hepK<0?9:h2(C[hepK],C[hepK+1],77)-0.5}
         if(sameT<9){
           const rim=mn(gap,dep-40);

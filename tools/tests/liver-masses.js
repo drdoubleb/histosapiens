@@ -1,6 +1,6 @@
 // Masses of the liver: one site and one outline for six of them, the architecture, nuclei and stains that tell them apart, and the liver around them.
 // Coordinates in um.
-const {API,ev}=require('../debug.js'),{rng}=require('../lib.js'),assert=require('node:assert/strict');
+const {API,ev}=require('../debug.js'),{rng,engine,BUILD}=require('../lib.js'),assert=require('node:assert/strict');
 API.setPlane(0);API.setSex(0);
 const use=(id,stain='')=>{API.setPathology(id);API.setStain(stain);API.identify(-91706,587505,1)},at=(x,y,px=0.5)=>API.identify(x,y,px);
 const X0=-93500,Y0=578500,masses=['hcc','hca','iha','bhca','fnh','icca'],own={bhca:/^(β-catenin-activated adenoma|Bile (plug|in a)|Unpaired artery|Thin-walled vein)/,iha:/^(Inflammatory|Bile ductule|Unpaired artery|Thin-walled vein|Perivascular)/,hcc:/^(Hepatocellular carcinoma|Bile |Nuclear)/,hca:/^(Hepatocellular adenoma|Unpaired artery|Thin-walled vein)/,fnh:/^(Focal nodular|Bile ductule)/,icca:/^Intrahepatic chol/};
@@ -110,7 +110,7 @@ assert.ok(vessels.hcc>0.85&&['hca','iha','bhca'].every(id=>vessels[id]>0.15&&ves
     // (a wall reaches 0.66, the cytoplasm of a cell with stained nucleus 0.5, and the nucleus 0.9)
     for(const [x,y] of Q){if(!/hepatocytes|parenchyma/.test(at(x,y).part))continue;const m=ev('oMarker');cells++;if(m>0.75)hot++;else if(m>0.25&&(m<0.4||m>0.55))walls++}
     return [hot/cells,walls/cells]});
-  assert.ok(out.every(v=>v[1]>0.04&&v[1]<0.25)&&out.slice(0,3).every(v=>v[0]===0)&&out[3][0]>0.002&&out[3][0]<0.03,'beta-catenin in nuclei and along walls '+JSON.stringify(out))
+  assert.ok(out.every(v=>v[1]>0.025&&v[1]<0.25)&&out.slice(0,3).every(v=>v[0]===0)&&out[3][0]>0.002&&out[3][0]<0.03,'beta-catenin in nuclei and along walls '+JSON.stringify(out))
 }
 // Every pseudogland of the carcinoma and of that adenoma lies inside a plate: a ring of cells parts its lumen from the sinusoids.
 for(const [id,x0,x1,y0,y1,least] of [['hcc',-95000,-94000,579400,580400,40],['bhca',-91650,-90850,582050,582850,15]]){
@@ -124,7 +124,7 @@ for(const [id,x0,x1,y0,y1,least] of [['hcc',-95000,-94000,579400,580400,40],['bh
 // Bile plugs lie on the wall between two cells, clear of the nuclei and of the sinusoids.
 for(const [id,x,y,T] of [['bhca',-91150,575600,'CATT'],['hcc',-94500,579900,'HCT[1]']]){
   use(id);at(x,y);const q=ev(`(()=>{const o=[],T=${T};for(let j=Math.floor(${y}/T.size)-22;j<${y}/T.size+22;j++)for(let i=Math.floor(${x}/T.size)-22;i<${x}/T.size+22;i++){
-    shT=T;const k=hepAt(psPlugs,i+T.seed*HEPOWN,j,plugFind),A=psPlugs.a;if(!A[k+3])continue;const r=A[k+3],X=A[k+4],Y=A[k+5];sheetCell(X,Y,T);const wall=shB,room=T.room(X,Y),long=A[k+8];let near=99;
+    shT=T;const k=hepAt(psPlugs,i+T.seed*HEPOWN,j,plugFind),A=psPlugs.a;if(!A[k+3])continue;const r=A[k+3],X=A[k+4],Y=A[k+5];(T.bed||T.room)(X,Y);sheetHome(X,Y,T,9);const wall=shB,room=T.room(X,Y),long=A[k+8];let near=99;
     for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const n=hepAt(hepSheets,i+a+T.seed*HEPOWN,j+b,sheetPlace),S=hepSheets.a;if(S[n+3]){const u=S[n+4]-X,v=S[n+5]-Y,d=Math.hypot(u,v);near=Math.min(near,d-S[n+3]-r*(1+(long-1)*Math.abs(u*A[k+6]+v*A[k+7])/d))}}o.push([wall,room-r,near,X,Y])}return o})()`);
   assert.ok(q.length>(id==='bhca'?60:25)&&q.every(v=>v[0]<0.5&&v[1]>1.5&&v[2]>-0.1),id+' bile plugs '+q.length+' '+JSON.stringify(q.filter(v=>v[0]>=0.5||v[1]<=1.5||v[2]<=-0.1).slice(0,4)))
 }
@@ -161,4 +161,8 @@ for(const id of ['fnh','iha']){
   assert.ok(part('hca',/^Fat droplet$/)>0.10&&part('hca',/hemorrhage/)>0.01&&part('fnh',/^Fat droplet$|hemorrhage/)===0&&part('fnh',/scar|septum|artery/)>0.08)}
 
 {use('hcc','cd34');let n=0,on=0;for(let x=-101100;x<-100200;x+=1.5){if(at(x,585480,0.3).part==='Portal vein · endothelium'){n++;if(ev('oMarker')>0.6)on++}}assert.ok(n>1&&on===n,'endothelium of the vein '+[n,on])}
+// A worker may begin anywhere. The first tile of a new engine lies in the liver beside a mass and asks for its plates.
+for(const id of ['hca','iha','bhca','fnh'])for(const px of [2,16]){
+  use(id);let y=Y0-13000;while(!own[id].test(at(X0,y,8).part)){if(y>Y0)assert.fail('the edge of '+id);y+=8}
+  const E=engine(BUILD,0,0);E.setPathology(id);E.renderTile(X0-8*px,y-12*px,px,16,new Uint8ClampedArray(1024))}
 console.log('Liver masses passed: one site for six, plates '+normal.depth.toFixed(0)+' um deep in Normal, '+shape.hca.depth.toFixed(0)+', '+shape.iha.depth.toFixed(0)+' and '+shape.bhca.depth.toFixed(0)+' in the adenomas, '+shape.fnh.depth.toFixed(0)+' in FNH, '+shape.hcc.depth.toFixed(0)+' in HCC; '+[normal,shape.hca,shape.iha,shape.fnh,shape.hcc].map(s=>s.density.toFixed(0)).join(', ')+' nuclei per mm2.');

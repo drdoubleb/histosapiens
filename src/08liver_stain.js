@@ -22,7 +22,7 @@ function hepBiliary(m){oMarker=hepStain===6?m*(0.92+0.10*speck(gX/3,gY/3)):hepSt
 // entered the nucleus and fills the cell.
 function catCell(px,b,d,hot,grain){
   const e=line(b,0.55,px+0.25)*sstep(0.2,1.4,d);
-  return mix(0.085,hot?mx(0.46+grain+0.50*hepNuc,0.75*e):mx((0.045+0.3*grain)*(1-hepNuc),0.66*e*(1-0.8*hepNuc)),det(px,1.6,6))
+  return hot?mx(0.46+grain+0.50*(px<6?hepNuc:0.12),0.75*e):mix(0.085,mx((0.045+0.3*grain)*(1-hepNuc),0.66*e*(1-0.8*hepNuc)),det(px,2,9))
 }
 function catMean(){return 0.085}
 // Hepatocytes and sinusoids. The arguments are what sickLiver has found: depth in the plate, open: share of lumen, v: um from the wall of the
@@ -33,7 +33,7 @@ function sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead){
   if(s===1){oMarker=mx(hepMesh*1.05,0.10*line(abs(depth),0.3,px+0.2)*det(px,0.6,2))*w+(1-w)*(hepKind==='mash'?0.24*sstep(215,25,v):0.012);hepMesh=0;return}
   if(s===2){
     // Fibers in the space of Disse outline every plate. They stay behind where the cells have died.
-    const far=0.066,t=det(px,1.6,6);let m=0;
+    const far=0.066,t=det(px,4,8);let m=0;
     if(t&&abs(depth)<2.6+px){
       // Distance from the wall in um. The depth of a plate changes more slowly than that where a channel ends.
       const u=livDepth(x+0.7,y)-livDepth(x-0.7,y),v=livDepth(x,y+0.7)-livDepth(x,y-0.7),g=mx(0.45,hyp(u,v)/1.4),n=vnoise(x/7,y/6.4,8703);
@@ -51,7 +51,7 @@ function sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead){
     const k=hepKind==='pbc'||hepKind==='psc'?1:hepKind==='ecca'?0.35:0,p=k*sstep(74,12,gap);
     m=q<0.85*p?(0.30+0.55*q2)*(1+grain)+0.25*line(hb,0.7,px+0.3)*f:0;m*=1-0.8*nuc}
   else if(s===7){
-    if(hepKind==='hepatitis-b'){const g=groundGlass(i,j,X,Y);
+    if(hepKind==='hepatitis-b'){const g=(cell>=0?hepGlass(cell):0);
       m=g?(0.16+(0.45+0.55*q2)*glassBody(x,y,px,hb-0.3,depth-0.3)+grain)*(1-0.9*nuc):q<0.20?0.05+0.10*q2+0.45*line(mn(hb,depth-0.5),0.8,px+0.3)*f:0.012}}
   else if(s===8){
     // One to three rows of hepatocytes around each central vein
@@ -64,11 +64,12 @@ function sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead){
   else if(s===14)m=0.02+0.04*q;
   else if(s===16){const n=hepNuc;hepNuc=nuc;m=catCell(px,hb,depth,false,grain);hepNuc=n}
   if(dead)m*=s===11||s===12?0.35:0.3;
+  if(px>2.9&&hepLumen(s)){oMarker=stainOpen(m*w+(1-w)*1.36*hepMean(s,zone,v,gap),open);return}
   if(s!==9)m*=solid;
   oMarker=m*w+(1-w)*hepMean(s,zone,v,gap)
 }
 function hepVein(x,y){voro3(x,y,1150,0.55,63);return vF-36.2-26*h2(vI,vJ,64)}
-function hepMean(s,zone,v,gap){return s===1?(hepKind==='mash'?0.24*sstep(215,25,v):0.012):s===2?0.066:s===4?(hepKind==='a1at'?0.03+0.055*sstep(0.40,0.95,zone):0.05):s===8?0.72*sstep(62,36,v)+0.01:s===11?0.64:s===12?0.55:s===13?0.42:s===16?catMean():s===6&&(hepKind==='pbc'||hepKind==='psc')?0.40*sstep(74,12,gap):s===7&&hepKind==='hepatitis-b'?0.02+0.33*glassShare(gX,gY):s===14?0.03:0.006}
+function hepMean(s,zone,v,gap){return s===1?(hepKind==='mash'?0.24*sstep(215,25,v):0.012):s===2?0.066:s===4?(hepKind==='a1at'?0.03+0.055*sstep(0.40,0.95,zone):0.05):s===8?0.72*sstep(62,36,v)+0.01:s===11?0.56+0.16*zone:s===12?0.48+0.14*zone:s===13?0.42:s===16?catMean():s===6&&(hepKind==='pbc'||hepKind==='psc')?0.40*sstep(74,12,gap):s===7&&hepKind==='hepatitis-b'?0.02+0.33*glassShare(gX,gY):s===14?0.03:0.006}
 // ----- the bile ducts and vessels that run through the liver -----
 // They are organs of their own, drawn as elsewhere in the body. What each part takes up follows from its name: the shares of collagen, biliary
 // epithelium and endothelium in it.

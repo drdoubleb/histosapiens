@@ -43,7 +43,9 @@ const HMJ=34;
 function massJoin(depth,rim,x,y){
   const g=massGap(x,y);
   if(!hmOpen(hepMass))return livClose(depth,mn(rim,g),x,y);
-  const d=livClose(depth,rim,x,y);return g>HMJ?d:netJoin(hbPlate(x,y,hepMass),d,sstep(-HMJ,HMJ,g))
+  const d=livClose(depth,rim,x,y);if(g>HMJ)return d;
+  if(!hepBodies)hepTables();if(hepMass==='iha')ihTables();   // (this tile may be the first to be drawn)
+  return netJoin(hbPlate(x,y,hepMass),d,sstep(-HMJ,HMJ,g))
 }
 // The same from inside: D um from the edge, p: the depth in the plates of the mass
 function hmJoined(p,x,y,D){
