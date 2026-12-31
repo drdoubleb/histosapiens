@@ -106,7 +106,7 @@ function ihClosed(x,y,g){const b=mn(ihBed(x,y,g),g+1),f=ihQ=ihFat(x,y);return f<
 function ihPlate(x,y){return hmJoined(ihClosed(x,y,ihTract(x,y)),x,y,massIn(x,y,'iha'))}
 function ihFree(x,y){return mn(mn(ihPlate(x,y),ihFat(x,y)+0.6),massIn(x,y,'iha'))}
 function ihWall(x,y){return ihTract(x,y)<6||massIn(x,y,'iha')<4.4?9:ihPlate(x,y)}
-const IHT={size:23.4,seed:9537,nuc:3.75,ves:0.84,dens:1.55,room:ihFree,bed:ihPlate};
+const IHT={size:23.4,net:33,seed:9537,nuc:3.75,ves:0.84,dens:1.55,room:ihFree,bed:ihPlate};
 // ----- between the plates -----
 const ihCordAt=(x,y)=>{const d=ihTract(x,y);return ihK===1?septalCord(x,y,d,fvG,0.64):-99};
 const ihStrandAt=(x,y)=>{const d=ihTract(x,y);return fnStrand(x,y,d,fvG)};
@@ -147,13 +147,13 @@ function ihTumor(x,y,px,D){
   if(!ihBands){ihBands=hepTable(32,15+4*IHN);ihSpots=hepTable(64,12);retainGeometry('iha',()=>{ihBands=ihSpots=null})}
   gLab='Inflammatory hepatocellular adenoma';
   const s=ihTract(x,y);
-  if(px>=12){ihFar(x,y,px,s);return}
+  if(px>=24){ihFar(x,y,px,s);return}
   if(s<0){ihScar(x,y,px,s);roundCells(x,y,px,ihLoad,ihRoom,9545,ihTint(x,y));return}
-  const c=ihClosed(x,y,s),f=ihQ,d=sheetSharp(x,y,px,hmJoined(c,x,y,D),s<3?ihPlate:(X,Y)=>hmJoined(ihClosed(X,Y,s),X,Y,D)),w=sheetDraw(x,y,px,IHT,d,1.0+0.08*(vnoise(x/500,y/470,9531)-0.5),0.115);
+  const c=ihClosed(x,y,s),f=ihQ,fr=fatR,d=sheetSharp(x,y,px,hmJoined(c,x,y,D),s<3?ihPlate:(X,Y)=>hmJoined(ihClosed(X,Y,s),X,Y,D)),w=sheetDraw(x,y,px,IHT,d,1.0+0.08*(vnoise(x/500,y/470,9531)-0.5),0.115);
   if(hepOpen<0.5)gLab=IHA+'hepatocytes';else{ihPatch(x,y);if(ihW>0.4)gLab=IHA+(ihO>0.5?'pool of blood':'dilated sinusoid')}
   hepE+=0.25*line(D-0.3,0.38,px+0.3)*det(px,0.6,1);
   sheetSinus(x,y,px,d,ihWall,9551,0.62,0,ihRed);
-  if(f<px+0.6){const c=aa(-f,px);hepE=mix(hepE,0.012,c);hepH=mix(hepH,0.004,c);hepNuc*=1-c;if(c>0.5)gLab='Fat droplet'}
+  if(f<px+0.6)hepNuc*=1-fatOver(f,fr,px);
   if(hepOpen>0.02){
     ihPatch(x,y);const q=ihO,o=hepOpen;
     if(q>(px<4?0.02:0.5)){
@@ -173,6 +173,6 @@ function ihTumor(x,y,px,D){
 function ihFar(x,y,px,s){
   const q=aa(-s,1+0.8*px),o=ihTone(x,y,px);let E=ihE,H=ihH,R=ihR;
   if(q){const l=ihLoad(x,y);E=mix(E,ihK===2?0.47:0.60,q);H=mix(H,0.13+ihTint(x,y)*l,q);R*=1-q;if(q>0.5)gLab=IHA+(ihK===2?'focus of inflammation':'fibrous band')}
-  oE+=E;oH+=H;oR+=R;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
-  if(hepStain)oMarker=mix(benignMean(2,s)*(1-o),ihK===2?0:hepStain===1?0.84:hepStain===2?0.32:hepStain===6?0.20:hepStain===9?0.10:0,q)
+  oE+=E+farGrain(x,y,px);oH+=H;oR+=R;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+  if(hepStain)oMarker=mix(benignMean(2,s)*(1-o)*stainGrain(x,y,px),ihK===2?0:hepStain===1?0.84:hepStain===2?0.32:hepStain===6?0.20:hepStain===9?0.10:0,q)
 }

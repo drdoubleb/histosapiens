@@ -31,11 +31,11 @@ function trabecula(x,y,size,wide,seed,stretch=1,turn=0,gaps=0){
   // Across the long islands the measure is that of the slide, at their ends it is squeezed.
   const k=stretch>1?hyp(vNx/stretch,vNy):1;
   pltI=vI;pltJ=vJ;pltB=vB/k;pltX=vDx*stretch*c-vDy*s;pltY=vDx*stretch*s+vDy*c;pltE=(vNx/stretch*c-vNy*s)/k;pltF=(vNx/stretch*s+vNy*c)/k;pltN=0;
-  const K=2*(seed&15);return vBS/k-wide*(1-gaps+(1+2*gaps)*(vnoiseK(K,x/27,y/25,seed+1)-0.5)*1.5+0.8*gaps*(vnoiseK(K+1,x/90,y/85,seed+2)-0.5))
+  const K=2*(seed&15);pltR=vBS/k;return pltK=pltR-wide*(1-gaps+(1+2*gaps)*(vnoiseK(K,x/27,y/25,seed+1)-0.5)*1.5+0.8*gaps*(vnoiseK(K+1,x/90,y/85,seed+2)-0.5))
 }
 // Which island was asked for last, um to its border, open or not, the direction of that (pltE, pltF), and the way from its middle.
-// pltN: 1 for the second of two nets that share a tumor. pltU, pltV: the island of the other one
-let pltI=0,pltJ=0,pltB=0,pltE=1,pltF=0,pltX=0,pltY=0,pltN=0,pltU=0,pltV=0;
+// pltN: 1 for the second of two nets that share a tumor. pltU, pltV: the island of the other one. pltR: um from the middle of the channel, pltK: from its wall
+let pltI=0,pltJ=0,pltB=0,pltE=1,pltF=0,pltX=0,pltY=0,pltN=0,pltU=0,pltV=0,pltR=0,pltK=0;
 // ----- a sheet of hepatocytes on a lattice of its own -----
 // T: what the tissue is like: size (um from cell to cell), seed, room(x,y): um of free plate around a place, nuc: half the size of a nucleus.
 // crowd: how blue the nuclei make it from farther off, grain: how clearly they still show there.
@@ -121,14 +121,60 @@ function sheetSharp(x,y,px,d,plate){
   const i=pltI,j=pltJ,b=pltB,p=pltX,q=pltY,n=pltN,s=pltU,t=pltV,E=pltE,F=pltF,u=(plate(x+0.5*E,y+0.5*F)-d)/0.5,g=abs(u)<l?hyp(u,(plate(x-0.5*F,y+0.5*E)-d)/0.5):1;
   pltI=i;pltJ=j;pltB=b;pltX=p;pltY=q;pltN=n;pltU=s;pltV=t;pltE=E;pltF=F;return g<l?mx(-w,mn(h,d*(near?1:l)/mx(0.16*(near?1:l),g))):d
 }
+// From farther off. A pixel that holds c of one thing (e, h) and the rest of another (E, H) lets the light of both through, so its stain is not the mean of
+// theirs. Leaves it in hepE and hepH. (The numbers are those of cR and cG in 09_api.js.)
+function lightMix(E,H,e,h,c){
+  if(c<=0){hepE=E;hepH=H;return}
+  lightStain((1-c)*exp(-0.65*H-0.045*E)+c*exp(-0.65*h-0.045*e),(1-c)*exp(-0.70*H-0.85*E)+c*exp(-0.70*h-0.85*e))
+}
+// The share of a pixel that a disc with the radius r takes, d um from its middle. Together they make up its area.
+function discShare(d,r,px){
+  const a=r+px/2;return d>=a?0:px<2*r?mn(1,(a-d)/px)*r*r/(r*r+px*px/12):3*(a-d)*r*r/(a*a*a)
+}
+// The share of a pixel that fat droplets take, where they are smaller than it. They stand on a lattice (size S, jitter, seed). drop(i,j): the radius of one,
+// 0 for none. They are kept for a while: the place, the seed, the radius and the middle.
+const dropT=new Float64Array(4096*6).fill(1e9);
+function fatCover(x,y,px,S,jit,seed,drop){
+  const T=dropT,i=floor(x/S-0.5),j=floor(y/S-0.5);let c=0;
+  for(let n=0;n<4;n++){
+    const p=i+(n&1),q=j+(n>>1),k=((p&63)+((q&63)<<6))*6;
+    if(T[k]!==p||T[k+1]!==q||T[k+2]!==seed){T[k]=p;T[k+1]=q;T[k+2]=seed;if((T[k+3]=drop(p,q))>0){hepSeed(p,q,S,jit,seed);T[k+4]=hepX;T[k+5]=hepY}}
+    if(T[k+3]>0)c+=discShare(hyp(x-T[k+4],y-T[k+5]),T[k+3],px)}
+  return mn(1,c)
+}
+// The same for a marker m, where the share c of the pixel holds none
+function stainOpen(m,c){return c>0&&m>0.1?-Math.log((1-c)*exp(-1.6*m)+c)/1.6:m*(1-c)}
+// The unevenness that is left of plates and cells where even the plates are no longer seen, on H&E and in the stains
+function stainGrain(x,y,px){return px<24||px>200||!hepLumen(hepStain)?1:1+(px<48?0.50:0.42*det(px,60,200))*speck(x/27,y/27)}
+function farGrain(x,y,px){return px<24||px>200?0:(px<48?0.30:0.16*det(px,60,200))*speck(x/27,y/27)}
+// The sheets where a pixel is wider than most sinusoids. Each takes its true share of the pixel, and the nuclei of crowded cells (T.grain) are discs in the
+// middle of their cells. So a picture looks like the one from nearer by with its pixels put together. The plates fade where they are hardly wider than a
+// pixel (T.net: how wide they are). T.lumen: the stain of a sinusoid with what it holds, if that is more than plasma.
+function sheetFar(x,y,px,T,d,E0,H0){
+  const open=d<pltK-0.05?aa(-d,px):line(pltR,mx(0,pltR-d),px),grain=T.grain&&px<12;let tone=1;
+  // (Up to 12 um per pixel single cells still count, beyond that their mean. The stains do the same.)
+  shB=99;shX=shY=shI=shJ=shN=shR=0;hepNuc=0;hepOpen=open;let known=false;
+  if((grain||hepStain>5&&px<12)&&d>-2-0.6*px){sheetCell(x,y,T);known=true;tone=1+0.13*(h2(shI,shJ,T.seed+6)-0.5)}
+  // (the light in red and green, as in lightMix)
+  const E=(E0+0.093*speck(x/20,y/20)-0.042)*tone,H=T.grain?H0:H0+0.11*(T.crowd||1);let r=exp(-0.65*H-0.045*E),g=exp(-0.70*H-0.85*E);
+  if(T.grain){
+    const all=PI*T.nuc*T.nuc/T.size/T.size,c=grain?known?mix(all,discShare(hyp(shX,shY),T.nuc,px),det(px,8,24)):0:all*(1+(px<24?0.5*speck(x/19,y/19):0));
+    if(!T.dark){const h=T.dens*T.grain;T.dark=[exp(0.0045-0.65*h)-1,exp(0.085-0.70*h)-1]}
+    r*=1+c*T.dark[0];g*=1+c*T.dark[1]}
+  if(open>0){
+    const l=T.lumen;if(open>0.5)gLab='Hepatic sinusoid';
+    r+=((l?exp(-0.65*l[1]-0.045*l[0]):LUMR)-r)*open;g+=((l?exp(-0.70*l[1]-0.85*l[0]):LUMG)-g)*open}
+  lightStain(r,g);return det(px,0.45*T.net,1.2*T.net)
+}
+const LUMR=exp(-0.65*0.024-0.045*0.135),LUMG=exp(-0.70*0.024-0.85*0.135);   // an empty sinusoid
+function lightStain(r,g){r=-Math.log(r);g=-Math.log(g);hepH=(0.85*r-0.045*g)/0.521;hepE=(g-0.70*hepH)/0.85}   // what lets that much light through
 function sheetDraw(x,y,px,T,d,E0,H0){
+  if(px>2.9)return sheetFar(x,y,px,T,d,E0,H0);
   const w=det(px,3,12),cells=det(px,1.8,3.6),fine=det(px,0.6,1),open=aa(-d*(1+1.3*det(px,1,3)),px+1.3),lining=line(abs(d-0.6),0.44,px+0.84);
   let n=0,tone=1,edge=0,m=0.11*(T.crowd||1);shB=99;shI=shJ=shN=shR=0;
-  if((cells||hepStain>5||T.grain&&px<16)&&d>-2-0.6*px){
+  if((cells||hepStain>5)&&d>-2-0.6*px){
     shBare=0;if(cells)sheetHome(x,y,T,d);else sheetCell(x,y,T);
     if(cells&&!shBare)n=sheetNucleus(x,y,px,T,T.dens||1.55,T.ves||0.85);
-    // Where nuclei are crowded, a soft disc in the middle of each cell stands in for them from farther off. Its mean is that of the nuclei.
-    if(T.grain&&cells<1)m*=1+(aa(shBare?-9:T.nuc-hyp(shX,shY),px)*T.size*T.size/(PI*T.nuc*T.nuc)-1)*T.grain*det(px,5,16);
     tone=1+0.13*(h2(shI,shJ,T.seed+6)-0.5);edge=fine*line(shB,0.40,px+0.3)*sstep(0.4,2.2,d)}
   hepOpen=open;hepNuc=cells?mn(1,shN):0;
   let e=(E0+0.093*speck(x/20,y/20)-0.042*sstep(0.8,2.9,px))*tone+0.27*edge-0.10*hepNuc*cells,h=H0+mix(m,n,cells)+0.1*lining+0.09*edge;
@@ -241,7 +287,7 @@ function septalArtery(x,y,px,u,v,r,R,h){
   if(hepStain)oMarker=hepStain===1?0.18*sstep(R-2,R,r):hepStain===2?0.16:hepStain===9?0.95*bandC(r,0.58*R-1.6,0.58*R+1.4,px+0.3):0
 }
 // ----- cirrhosis as a whole -----
-const CRT={size:CRC,seed:8961,nuc:3.75,ves:0.85,dens:1.6,room:(x,y)=>mn(crNodule(x,y),crBed(x,y))};
+const CRT={size:CRC,net:33,seed:8961,nuc:3.75,ves:0.85,dens:1.6,room:(x,y)=>mn(crNodule(x,y),crBed(x,y))};
 // One direction in each nodule, bent on the way. (cirI and cirJ come from crNodule at the same place.)
 function crBedIn(x,y,i,j){return trabecula(x,y,33,2.9,8971,1.9,PI*h2(i,j,8972),0.34)}
 function crBed(x,y){crNodule(x,y);return crBedIn(x,y,cirI,cirJ)}
@@ -260,16 +306,15 @@ function cirrhosis(x,y,px,dep,sh,o){
     crFar(x,y,px,mix(0.83,t,far));return}
   if(d<0){crSeptum(x,y,px,d,raw);return}
   gLab='Regenerative nodule';
-  const w=px<12?1:0;
-  if(!w){crFar(x,y,px,1);return}
+  if(px>=24){crFar(x,y,px,1);return}
   crParenchyma(x,y,px,d,CRT)
 }
 function crFar(x,y,px,t){
   const b=0.94+0.12*vnoise(x/900,y/850,8916);gLab=t>0.5?'Regenerative nodule':'Fibrous septum';
-  oE+=mix(0.62,0.80*b,t)*(1-0.05*det(px,32,160));oH+=mix(0.13,0.185,t);oY+=0.004;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
-  if(hepStain)oMarker=mix(hepStain===1?0.86:hepStain===2?0.34:hepStain===6?0.17:hepStain===9?0.10:0,sheetMean(),t)
+  oE+=mix(0.62,0.80*b+0.8*farGrain(x,y,px),t)*(1-0.05*det(px,32,160));oH+=mix(0.13,0.185,t);oY+=0.004;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+  if(hepStain)oMarker=mix(hepStain===1?0.86:hepStain===2?0.34:hepStain===6?0.17:hepStain===9?0.10:0,sheetMean(x,y)*stainGrain(x,y,px),t)
 }
-function sheetMean(){return hepStain===1?0.012:hepStain===2?0.075:hepStain===11?0.64:hepStain===12?0.55:hepStain===13?0.42:hepStain===8?0.10:hepStain===9?0.05:0.006}
+function sheetMean(x,y){return hepStain===1?0.012:hepStain===2?0.075:hepStain===11?0.64:hepStain===12?0.55:hepStain===13?0.42:hepStain===8?0.01+0.62*sstep(0.62,0.72,vnoise(x/170,y/160,8992)):hepStain===9?0.05:0.006}
 function crParenchyma(x,y,px,d,T){
   const i=cirI,j=cirJ,b=crBedIn(x,y,i,j),D=mx(-9,b<d+1?sheetSharp(x,y,px,b,(X,Y)=>crBedIn(X,Y,i,j)):d+1),w=sheetDraw(x,y,px,T,D,1.02+0.10*(vnoise(x/900,y/850,8916)-0.5),0.115);
   sheetSinus(x,y,px,D,(X,Y)=>crNodule(X,Y)<6?9:crBedIn(X,Y,cirI,cirJ),8981,0.62);
@@ -279,16 +324,16 @@ function crParenchyma(x,y,px,d,T){
 }
 // Normal reactions of hepatocytes in a sheet. bed: the field of the sinusoids, for the fibers along them.
 function sheetStain(x,y,px,d,w,edge,bed){
-  const s=hepStain,q=h2(shI,shJ,8991),solid=1-hepOpen,grain=secDetail?0.10*secDetail*speck(x/1.7,y/1.8):0,mean=sheetMean();let m=0;
+  const s=hepStain,q=px<12?h2(shI,shJ,8991):0.5,solid=1-hepOpen,grain=secDetail?0.10*secDetail*speck(x/1.7,y/1.8):0,mean=sheetMean(x,y);let m=0;
   if(s===1)m=0.10*line(abs(d),0.3,px+0.2)*det(px,0.6,2);
   else if(s===2){const t=det(px,1.6,6);m=mix(0.075,sheetFiber(x,y,px,d,bed),t)}
   else if(s===6)m=0;
-  else if(s===8){const z=sstep(0.62,0.72,vnoise(x/170,y/160,8992));m=q<0.9*z?0.8*(1+0.5*grain)*(1-0.25*hepNuc):0.012}
+  else if(s===8){const z=sstep(0.62,0.72,vnoise(x/170,y/160,8992));m=px<12?q<0.9*z?0.8*(1+0.5*grain)*(1-0.25*hepNuc):0.012:0.012+0.71*z}
   else if(s===9)m=0.62*sstep(60,10,edge)*line(abs(d-0.2),0.5,px+0.2);
   else if(s===11)m=0.74+0.16*(q-0.5)+grain+0.18*hepNuc;
   else if(s===12)m=(0.62+0.22*(q-0.5)+grain)*(1-0.25*hepNuc);
   else if(s===13)m=albuminDots(x,y,px,0.80+0.2*(q-0.5),hepNuc);
-  if(s>9)m*=solid;
+  if(s>9)m=px>2.9?stainOpen(m,hepOpen):m*solid;
   oMarker=mix(mean,m,w)
 }
 function sheetFiber(x,y,px,d,bed){

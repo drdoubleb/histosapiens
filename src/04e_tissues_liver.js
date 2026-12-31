@@ -269,6 +269,14 @@ function sinusDepth(x,y,lx,ly,r,sep,wx,wy,k=0){
 }
 // The cells of the sinusoids and plates are fitted once each, at their own places. They stay valid for one case, section and anatomy (cellAge).
 const livCells=new Float64Array(16*16*13).fill(1e9);
+// Where a pixel is wider than a sinusoid: the share that the nearest one takes of it. raw: the depth by the course of the sinusoids, depth: with all that
+// closes them. (E, H) is the tone of plates and sinusoids together, (e, h) that of the plate as it is drawn, w how much of that counts. Leaves in hepE and hepH
+// what the pixel shows, as sheetFar does.
+function sinusFar(x,y,px,raw,depth,E,H,e=0,h=0,w=0){
+  const l=sinusWide(x,y),open=line(raw+l,mx(0,raw+l-depth),px);
+  const a=mix(1.30*E*(1+0.09*speck(x/20,y/20)),e,w),b=mix(1.233*H,h,w),r=exp(-0.65*b-0.045*a),g=exp(-0.70*b-0.85*a);
+  lightStain(r+(LUMR-r)*open,g+(LUMG-g)*open);if(open>0.5)gLab='Hepatic sinusoid';return open
+}
 function sinusFit(i,j,k){
   const C=livCells,h=hi(i,j,76);
   C[k]=i;C[k+1]=j;C[k+2]=0;C[k+12]=cellAge;
@@ -460,8 +468,12 @@ function liver(x,y,px,d,o){
   if(px>4&&px<230){
     // Carry the wider portions of the sinusoids into the unresolved
     // plates. The sign and coordinates follow the width in sinusDepth.
-    const width=px<32?0.43*(sinusWide(x,y)-2.25)*det(px,14,32):0;
-    E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)}
+    const width=px>=24&&px<32?0.43*(sinusWide(x,y)-2.25)*det(px,14,32):0;
+    E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)+0.7*farGrain(x,y,px)}
+  if(px>2.9&&px<24){
+    const raw=sinusDepth(x,y,lx,ly,r,sep,wx,wy),depth=hepMass?massJoin(raw,mn(gap,dep-40),x,y):livClose(raw,mn(gap,dep-40),x,y);
+    sinusFar(x,y,px,raw,depth,E,H);oE+=hepE;oH+=hepH;
+    const w=det(px,3,12);if(pathOn('amyloid'))amyLiver(x,y,px,z,w,depth,10,0.222,0);if(histo&&w)hcKup(x,y,px,w,o);return}
   if(px<12){const w=det(px,3,12);
     const raw=sinusDepth(x,y,lx,ly,r,sep,wx,wy),depth=livSharp(x,y,px,hepMass?massJoin(raw,mn(gap,dep-40),x,y):livClose(raw,mn(gap,dep-40),x,y),raw,lx,ly,wx,wy,0),open=aa(-depth*(1+1.3*det(px,1,3)),px+1.32);
     const lining=line(abs(depth-0.59),0.44,px+0.84);

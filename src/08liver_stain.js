@@ -64,6 +64,7 @@ function sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead){
   else if(s===14)m=0.02+0.04*q;
   else if(s===16){const n=hepNuc;hepNuc=nuc;m=catCell(px,hb,depth,false,grain);hepNuc=n}
   if(dead)m*=s===11||s===12?0.35:0.3;
+  if(px>2.9&&hepLumen(s)){oMarker=stainOpen(m*w+(1-w)*1.36*hepMean(s,zone,v,gap),open);return}
   if(s!==9)m*=solid;
   oMarker=m*w+(1-w)*hepMean(s,zone,v,gap)
 }

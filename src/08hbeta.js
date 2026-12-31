@@ -32,15 +32,15 @@ const CATPS={id:'bhca',t:null,bile:0.80,
   clear(X,Y,r){return massIn(X,Y,'bhca')>HMJ+r+PSGH&&catVessel(X,Y)>=r+PSGH+4}};
 function catLumen(x,y){psOf=CATPS;return psLumen(x,y)}
 function catFree(x,y){return mn(mn(mn(catPlate(x,y),unG-3),massIn(x,y,'bhca')),catLumen(x,y)-PSGH-1.6)}
-const CATT={size:20.4,seed:9680,nuc:3.8,ves:0.78,dens:1.6,atypia:0.32,nucleoli:0.35,bile:(x,y)=>0.015+0.33*catBile(x,y),crowd:1.25,room:catFree,bed:catPlate,vary:(x,y)=>1+0.26*catOdd(x,y)};
+const CATT={size:20.4,net:45,seed:9680,nuc:3.8,ves:0.78,dens:1.6,atypia:0.32,nucleoli:0.35,bile:(x,y)=>0.015+0.33*catBile(x,y),crowd:1.25,room:catFree,bed:catPlate,vary:(x,y)=>1+0.26*catOdd(x,y)};
 function catWall(x,y){return catVessel(x,y)<7||massIn(x,y,'bhca')<4.4?9:catPlate(x,y)}
 function catTumor(x,y,px,D){
   psOf=CATPS;gLab='β-catenin-activated adenoma';
   const vs=catVessel(x,y);
-  if(px>=12){catFar(x,y,px,vs);return}
+  if(px>=24){catFar(x,y,px,vs);return}
   if(vs<0){unpairedDraw(x,y,px);return}
   const L=px<9?catLumen(x,y):99,LZ=hcLZ,LR=hcLR,LU=hcLU,LV=hcLV,E0=0.99+0.08*(vnoiseK(48,x/420,y/390,9691)-0.5),H0=0.147,
-    bed=sheetSharp(x,y,px,mn(hmJoined(catBed(x,y),x,y,D),vs+1.5),catPlate),d=mx(bed,mn(9,PSGH+2-L)),w=sheetDraw(x,y,px,CATT,d,E0,H0),plug=px<4&&d>3.4&&L>PSGH+2?sheetPlug(x,y,px,CATT):0,
+    bed=sheetSharp(x,y,px,mn(hmJoined(catBed(x,y),x,y,D),vs+1.5),catPlate),d=mx(bed,mn(9,PSGH+2-L)),w=sheetDraw(x,y,px,CATT,d,E0,H0),plug=px<=2.9&&d>3.4&&L>PSGH+2?sheetPlug(x,y,px,CATT):0,
     ring=L<PSGH+2&&psCells(x,y,px,CATT,E0,H0);
   if(hepOpen<0.5)gLab=CAT+(ring?'pseudogland':'hepatocytes');
   if(ring){shX=LU;shY=LV}
@@ -63,6 +63,6 @@ function catTone(x,y,px,vs){
   ihE=mix(0.770*b,0.30,v);ihH=mix(0.240,0.05,v)
 }
 function catFar(x,y,px,vs){
-  catTone(x,y,px,vs);oE+=ihE;oH+=ihH;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
-  if(hepStain)oMarker=benignMean(3,vs)*(1-aa(-vs,px)*det(px,20,60))
+  catTone(x,y,px,vs);oE+=ihE+farGrain(x,y,px);oH+=ihH;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+  if(hepStain)oMarker=benignMean(3,vs)*(1-aa(-vs,px)*det(px,20,60))*stainGrain(x,y,px)
 }

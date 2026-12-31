@@ -51,7 +51,7 @@ function iccNet(x,y,mid,edge,I,J){
 }
 // Hepatocytes caught at the edge. icH: um inside such an island.
 function iccTrapped(x,y,D){return D>620?-99:83*(0.5+0.30*wave(x/31+7,y/28)+0.19*wave(y/14.5+3,x/15.5)+0.42*sstep(420,20,D)-0.94)-0.02*D+6*(vnoise(x/21,y/19,9532)-0.5)}
-const ICT={id:2,size:21,seed:9541,nuc:3.6,ves:0.8,dens:1.6,room:(x,y)=>{const h=iccTrapped(x,y,massIn(x,y,'icca'));return mn(h,mx(trabecula(x,y,36,2.2,9542,1.7,0.4,0.6),4-h))}};
+const ICT={id:2,size:21,net:36,seed:9541,nuc:3.6,ves:0.8,dens:1.6,room:(x,y)=>{const h=iccTrapped(x,y,massIn(x,y,'icca'));return mn(h,mx(trabecula(x,y,36,2.2,9542,1.7,0.4,0.6),4-h))}};
 // um to whatever closes the glands around a place, and the glands there
 function iccEdge(x,y,D){return mn(iccLobule(x,y),mn(D-3,-iccTrapped(x,y,D)-3))}
 function iccField(x,y){const D=massIn(x,y,'icca'),w=iccEdge(x,y,D);return iccNet(x,y,iccMiddle(x,y),w,icI,icJ)}

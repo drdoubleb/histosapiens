@@ -627,17 +627,25 @@ function sickLiver(x,y,px,dep,sh,o){
   }
   E*=(0.95+0.09*z)*(1-0.06*det(px,32,160));
   if(px>4&&px<230){
-    const width=px<32?0.43*(sinusWide(x,y)-2.25)*det(px,14,32):0;
-    E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)}
+    const width=px>=24&&px<32?0.43*(sinusWide(x,y)-2.25)*det(px,14,32):0;
+    E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)+0.7*farGrain(x,y,px)}
   const w=px<12?det(px,3,12):0;
-  if(!w){oE+=E;oH+=H;sickFar(x,y,px,zone,1,T,v);if(hepStain&&hepStain!==3)oMarker=px<60&&gap<0?oMarker:hepMean(hepStain,zone,v,gap);return}
+  if(!w){
+    let open=0;
+    if(px<24){
+      const c=sinusDepth(x,y,lx,ly,r,sep,wx,wy);let d=hepMass?massJoin(c,mn(gap,dep-40),x,y):livClose(c,mn(gap,dep-40),x,y);if(R)d=sickDepth(d,x,y);
+      open=sinusFar(x,y,px,c,d,E,H);E=hepE;H=hepH}
+    oE+=E;oH+=H;sickFar(x,y,px,zone,1,T,v);
+    if(hepStain&&hepStain!==3)oMarker=px<60&&gap<0?oMarker:hepMean(hepStain,zone,v,gap)*stainGrain(x,y,px);
+    if(px<24&&hepStain!==3&&!(px<60&&gap<0)&&hepLumen(hepStain))oMarker=stainOpen(1.36*oMarker,open);return}
   const course=sinusDepth(x,y,lx,ly,r,sep,wx,wy);let depth=hepMass?massJoin(course,mn(gap,dep-40),x,y):livClose(course,mn(gap,dep-40),x,y);
   if(R)depth=sickDepth(depth,x,y);
   const nec=kind==='acetaminophen'?necAt(x,y,T,v):-99,
     body=boK,bg=R?boG:-99,bu=boU,bv=boV,br=boR,bz=boZ,bi=boN,bj=boM,fg=R?fdG:99,fr=fdR,fu=fdU,fv=fdV,fi=fdI,fj=fdJ,
     wide=nec>0?2.4*sstep(0,40,nec):0;   // dead plates have shrunk
   depth=livSharp(x,y,px,depth,course,lx,ly,wx,wy,wide);
-  const open=aa(-(depth-wide)*(1+1.3*det(px,1,3)),px+1.32),lining=line(abs(depth-0.59),0.44,px+0.84),cells=det(px,1.8,3.6);
+  // (from farther off sinusFar gives a sinusoid its share, with the light)
+  const open=px>2.9?line(course+sinusWide(x,y),mx(0,course+sinusWide(x,y)-depth+wide),px):aa(-(depth-wide)*(1+1.3*det(px,1,3)),px+1.32),lining=line(abs(depth-0.59),0.44,px+0.84),cells=det(px,1.8,3.6);
   let hn=0,clear=10,tone=1,edge=0,duct=0,cell=-1,hb=99,hm=99,hd=99,dead=nec>0?1:0;
   if((cells||hepStain>5&&px<9)&&depth>-2){
     const C=livPlates,k=plateAt(floor((0.8*x+0.6*y)/20),floor((0.8*y-0.6*x)/20)),rr=C[k+2],fine=det(px,0.6,1);
@@ -681,7 +689,7 @@ function sickLiver(x,y,px,dep,sh,o){
   if(kind==='hemochromatosis'&&cell<0)hepIron(x,y,px,ironLoad(zone,0.5,x,y),0.16);
   if(R&&!dead&&body!==1&&body!==4)sickCytoplasm(x,y,px,cell,hb,hm,hd,depth,zone,clear,hn,cells);
   ec=hepE;hc=hepH;yc=hepP;
-  ec=mix(ec,0.135,open);hc=mix(hc,0.024,open);yc*=1-open;
+  if(px<=2.9){ec=mix(ec,0.135,open);hc=mix(hc,0.024,open)}yc*=1-open;
   const m0=oMarker;oMarker=m0*(1-open);
   if(px<4&&depth<7){
     if(nec>0&&open>0.02&&px<3.6){ // packed red cells where the sinusoids have lost their lining
@@ -691,16 +699,17 @@ function sickLiver(x,y,px,dep,sh,o){
   if(kind==='mash'){
     const c=sickMesh(x,y,px,depth,v);
     if(c>0.02){ec=mix(ec,0.66,c);hc=mix(hc,mx(0.06,hc*0.5),c);oMarker=mix(oMarker,0,c);hepMesh=c;if(c>0.55)gLab='Perisinusoidal fibrosis'}}
-  oE+=mix(E,ec,w);oH+=mix(H,hc,w);oY+=yc*w;
+  if(px>2.9){sinusFar(x,y,px,course,depth-wide,E,H,ec,hc,w);oE+=hepE;oH+=hepH;if(nec>0)oR+=0.55*open*w}else{oE+=mix(E,ec,w);oH+=mix(H,hc,w)}oY+=yc*w;
   if(hepStain)sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead);
   if(R){
     if(bg>-2)sickBody(x,y,px,body,bg,bu,bv,br,bz,bi,bj,w);
     if(fg<px+0.6||fr>6.2&&fg<4.5)sickFat(x,y,px,fg,fr,fu,fv,fi,fj,w);
     if(px<3.9)sickCells(x,y,px);
-    const k=1-w*(kind==='hepatitis-b'?cells:1);if(k)sickFar(x,y,px,zone,k,T,v)
+    const k=kind==='mash'&&px>2.9?0:1-w*(kind==='hepatitis-b'?cells:1);if(k)sickFar(x,y,px,zone,k,T,v)
   }
 }
 let hepE=0,hepH=0,hepP=0,hepMesh=0;
+function hepLumen(s){return s!==1&&s!==2&&s!==9}   // does the stain spare the sinusoids?
 function sickNecrosis(x,y){voro3(x,y,1150,0.55,63);const v=vF-36.2-26*h2(vI,vJ,64);sickGap(x,y);return necAt(x,y,sgT,v)>0?1:0}
 // Some nuclei of zone 1 are swollen with glycogen: a clear middle and a thin rim.
 function sickNucleus(i,j,dx,dy,r,px){
@@ -838,7 +847,7 @@ function sickBody(x,y,px,kind,g,u,v,R,z,i,j,w){
   if(c>0.5)gLab=lumen>0.5?'Rosette · lumen':'Hepatocyte rosette'
 }
 function sickFat(x,y,px,g,R,u,v,i,j,w){
-  const c=aa(-g,px)*w;
+  const c=px>2.9?discShare(g+R,R,px):aa(-g,px)*w;   // (its share of the pixel, as in fatCover)
   if(c>0){oE=mix(oE,0.012,c);oH=mix(oH,0.004,c);oR*=1-c;oY*=1-c;if(hepStain)oMarker*=1-c;if(c>0.5){gLab='Fat droplet';return}}
   if(R>6.2&&px<3.6){
     const t=fatNucleus(i,j);if(t<0)return;
