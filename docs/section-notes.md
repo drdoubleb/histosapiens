@@ -23,7 +23,12 @@ The reviews of [#71](https://github.com/drdoubleb/histosapiens/pull/71) and [#72
 
 ## Hepatic plates
 
-In the [coronal and sagittal liver](hepatic-plates.webp), the branching sinusoid defines the space available to a hepatocyte. Keep the vessel open at branch points when placing single or paired nuclei. An endothelial nucleus follows the wall and an occasional probable Kupffer cell bulges into the lumen. The [perisinusoidal deposits](pathology/perisinusoidal-amyloid.webp) make interruptions conspicuous. Inspect (−109.17, 628.617) and (−80.196, 620.009) in H&E, Congo red and polarized light. The sinusoid test also covers the sagittal liver at (−55, 544).
+In the [coronal and sagittal liver](hepatic-plates.webp), the branching sinusoid defines the space available to a hepatocyte. Keep the vessel open at branch points when placing single or paired nuclei. An endothelial nucleus follows the wall and an occasional probable Kupffer cell bulges into the lumen. The [perisinusoidal deposits](pathology/perisinusoidal-amyloid.webp) make interruptions conspicuous. Inspect (−109.133, 628.628) and (−80.193, 620.012) in H&E, Congo red and polarized light. The sinusoid test also covers the sagittal liver at (−55, 544).
+
+- The [edge of a portal tract](portal-tract.webp) is a smooth outline (`tractFrom`), scalloped by the hepatocytes that touch it (`plateScallop`). `livClose` ends each sinusoid behind the limiting plate. Compare the tract at (−91.707, 587.506) with its neighbors, because the profile of a tract varies with the place where the plane cuts it.
+- The medical liver cases, the four masses at (−93.5, 578.5) and the perihilar carcinoma at (−33.3, 639.5) belong to the coronal section. In the sagittal section the liver keeps its lobules in the medical cases and changes with them, and none of the masses appears.
+- `hepaticWiden` opens the intrahepatic ducts above the stricture of the perihilar carcinoma. The wall thins as they widen. It returns 0 for every other case, and `tools/hepatic.js` checks the ducts in Normal.
+- The nerve of the perihilar carcinoma at (−36.42, 641.35) lies in fat that has no nerve in Normal.
 
 ## Hand and wrist
 

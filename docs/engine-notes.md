@@ -86,6 +86,19 @@ White clefts in loose collagen come from `fibTex` in `src/03_tissues_basic.js`. 
 - **Far tone.** At 9 µm per pixel and beyond no layout is made. After any change to walls, cells or matrix, measure `TFE`, `TFH`, `TFM0`, and `far` and `mark` of each rule again over whole tufts.
 - **Cost.** A layout takes 5 to 9 ms, once. An engine keeps 32 of them.
 
+## Liver disease
+
+`src/04e_tissues_liver.js` draws the normal liver. A medical liver disease is an entry in `LIV_RULES` (`src/08liver.js`), and the same plates, sinusoids, tracts and veins are drawn through it. The liver takes this second path (`sickLiver`) for its special stains as well, also in Normal.
+
+- **Two distances.** `sgT` counts from the normal edge of the nearest tract, `sickGap` from the edge as it is in the disease. Zones, septa and necrosis follow the first, so that they lie at the same place in each case. The tract itself, its cells and the interface follow the second.
+- **One thing, one answer.** A droplet, ballooned cell, inflammatory cell, granule or nucleus has a row in a table (`hepAt`). Its search runs once, at its middle. A cell first looks for room among the vessels, then among its neighbors. Tables are as wide as a tile and eight rows deep, because a tile is drawn row by row.
+- **Registers.** Such a search calls the same drawing functions at another place. `regKeep` and `regBack` (`src/08liver_registers.js`) save everything those functions leave behind. Add each new module-level register of the liver to both lists. Otherwise a pixel depends on what was drawn before it, and `tools/tiles.js` finds it.
+- **A lattice keeps its size.** Vary how many of its places are taken, or move the points with a smooth field. A size that changes from place to place shears the lattice into stripes.
+- **Seeds of nets.** `unitBorder` keeps one cell for each value of the last four bits of a seed. Two nets asked about at the same point need seeds that differ there, or every pixel traces both cells again.
+- **Sheets of hepatocytes.** Cirrhosis, focal nodular hyperplasia, adenoma and hepatocellular carcinoma have plates of their own (`trabecula`) and share `sheetDraw`. A sheet gives the size of its cells and nuclei and says how much free plate there is at a point (`room`).
+- **Carcinomas of bile ducts** place nuclei with `epiNuclei`. Each lattice place offers one, `fitInside` moves it into the epithelium, and of two that would cover much of each other one is dropped.
+- **Masses.** `hepaticMass` displaces the liver around a mass by up to `HVMP`. Measure everything at the edge in the older coordinates that it hands on. `massIn` gives the distance inside the edge. Because the point has moved, `cellAsk` needs its `bent` flag there.
+
 ## Electron microscopy
 
 The stain `em` draws the tuft as density, in `src/04c_tissues_tuft_em.js` and `src/08gn_em.js`. `oMarker` carries the density plus one. Tissue that leaves it at zero has no drawing of its own for the electron microscope and gets a gray from its hematoxylin and eosin (`emColor`).

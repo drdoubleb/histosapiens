@@ -52,6 +52,10 @@ At **Spleen** find the eccentric arteriole and the periarteriolar lymphoid sheat
 
 In **Medullary cords and sinuses**, larger pale histiocytes occupy the sinuses and plasma cells lie in the cords. Histiocytes also occur just beneath the capsule. In **Hepatocytes**, the plump cell projecting into a sinusoid contrasts with the elongated endothelial nuclei. Its appearance and position suggest a Kupffer cell. Routine H&E alone does not establish its lineage.
 
+At **Portal triad**, follow the edge of the tract. Whole hepatocytes of the limiting plate bulge into the collagen, so the line is slightly scalloped. The sinusoids stop behind this plate. Collagen bends around the venule, the arteriole and the bile duct, with a few fibroblasts and lymphocytes between its fibers.
+
+![A normal portal tract, its limiting plate and the portal triad](portal-tract.webp)
+
 ## Acini and skin appendages
 
 Compare **Pancreas** with **Centroacinar cell**. The pale cell by the acinar lumen is the start of the intercalated duct. In salivary and lacrimal glands, occasional flattened myoepithelial nuclei sit at the base of the secretory cells. In **Eccrine duct**, compare the two layers of dark cells with the paler secretory coil. In the ear canal, ceruminous glands have broader lumens, pigmented secretion and apical blebs.
@@ -107,7 +111,7 @@ These are centre coordinates in millimetres. Use the tour names above in the bro
 | Central arteriole | Coronal | 130.116 | 628.03 | 365 |
 | Sinus histiocyte | Coronal | 151.6877 | 399.4796 | 120 |
 | Plasma cell in a medullary cord | Coronal | 151.927 | 399.238 | 90 |
-| Probable Kupffer cell | Coronal | −80.196 | 620.009 | 96 |
+| Probable Kupffer cell | Coronal | −80.1835 | 620.0208 | 96 |
 | Centroacinar cell | Coronal | 19.233 | 701.27 | 160 |
 | Myoepithelial cell in submandibular gland | Coronal | 30.910 | 212.871 | 110 |
 | Ceruminous secretory cells | Coronal | 67.925 | 150.754 | 192 |
