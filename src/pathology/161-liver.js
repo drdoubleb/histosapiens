@@ -93,7 +93,7 @@ register([
       {id:'chicken-wire',stain:'masson',t:'Chicken-wire fibrosis',x:-91.511,y:588.152,w:560,pl:0,
         s:'Fine blue strands run along the sinusoids and around single cells, like chicken wire. H&E hardly shows them, so a trichrome stain is part of every such biopsy.'},
       {id:'lobular-fibrosis',stain:'masson',t:'Where the scar begins',x:-91.61,y:587.83,w:1700,pl:0,
-        s:'Collagen builds up around the central vein first. Later it reaches the portal tracts, forms septa and ends in cirrhosis.'}
+        s:'Collagen builds up around the central vein first. Later it can reach the portal tracts, form septa and end in cirrhosis.'}
     ]},
   {...lobular,id:'hepatitis-b',name:'Chronic hepatitis B',short:'Hepatitis B',compareLabel:'HBV',stains:['hbsag',...routine],
     aliases:'chronic viral hepatitis B HBV ground-glass hepatocyte ground glass surface antigen HBsAg Shikata orcein lymphocytes interface hepatocellular carcinoma risk',
@@ -160,7 +160,7 @@ register([
     ]},
   {type:'Conditions',system:'Digestive',detail:'Liver',id:'cirrhosis',name:'Cirrhosis',short:'Cirrhosis',stains:['masson','reticulin','ck7','iron','pasd'],
     aliases:'cirrhosis liver end-stage chronic liver disease regenerative nodule micronodular macronodular fibrous septa bridging fibrosis stage 4 portal hypertension Laennec ductular reaction alcohol',
-    summary:'The common end of all chronic liver diseases. Scar divides the whole liver into nodules of regenerating hepatocytes. Blood passes them in the septa, which causes portal hypertension.',
+    summary:'The common end of all chronic liver diseases. Scar divides the whole liver into nodules of regenerating hepatocytes. Blood meets more resistance, so the pressure in the portal vein rises, and part of it bypasses the hepatocytes.',
     quiz:{ask:['nodules','trichrome'],wrong:['fnh','hcc','Congenital hepatic fibrosis','Nodular regenerative hyperplasia'],core:true,
       history:'A 59-year-old man has a swollen abdomen and has vomited blood. He has drunk heavily for 30 years.',
       click:[{at:'nodules',find:'a fibrous septum',parts:['Fibrous septum'],xy:[-91.6187,587.8350],clue:'Look for a pink band between two groups of hepatocytes.',core:true}]},
@@ -168,7 +168,7 @@ register([
       {id:'nodules',t:'Nodules and septa',site:'Cirrhosis',x:-91.61,y:587.83,w:9000,pl:0,
         s:'Bands of scar surround rounded nodules of hepatocytes throughout the liver. Switch to Normal for the regular pattern of tracts and central veins that has been lost.'},
       {id:'trichrome',stain:'masson',t:'Collagen on trichrome',x:-91.61,y:587.83,w:9000,pl:0,
-        s:'Blue septa link up around every nodule. This is what makes it cirrhosis. Septa that end blindly would be bridging fibrosis.'},
+        s:'Blue septa link up and close around the nodules. This is what makes it cirrhosis. Septa between tracts and veins without closed nodules are bridging fibrosis.'},
       {id:'septum',t:'Inside a septum',x:-91.61,y:587.83,w:900,pl:0,
         s:'Collagen holds lymphocytes, small arteries and wide, thin-walled veins. These veins carry blood past the nodules without passing any sinusoids.'},
       {id:'plates',t:'Regenerating plates',x:-91.4,y:587.6,w:300,pl:0,

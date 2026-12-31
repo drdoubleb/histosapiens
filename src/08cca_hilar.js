@@ -76,10 +76,10 @@ function hilarNuclei(x,y,px,at,seed){ // tall, crowded nuclei that stand on the 
 }
 const ECNS=7.3;
 function hilarEpithelium(x,y,px,e,w,at,seed,lab){
-  const f=det(px,1.3,6),lum=aa(e-w,px),apex=sstep(0.45,0.95,e/w);
+  const f=det(px,1.3,3.9),lum=aa(e-w,px),apex=sstep(0.45,0.95,e/w);
   gLab=lum>0.5?ECC+'gland lumen':lab;
   let H=0.15-0.05*apex,E=0.40-0.07*apex+0.09*speck(x/2.1,y/2.3)*secFibre+0.15*line(e,0.5,px+0.2);
-  if(px<5)H+=mix(0.40,hilarNuclei(x,y,px,at,seed),f);else{H+=0.40;hepNuc=0.3}
+  if(f)H+=mix(0.40*stipple(x,y,px),hilarNuclei(x,y,px,at,seed),f);else{H+=0.40*stipple(x,y,px);hepNuc=0.3}
   const mu=0.20*sstep(0.42,0.70,vnoise(x/52,y/47,9621));
   oE+=mix(E,0.04+0.5*mu,lum);oH+=mix(H,0.02+0.25*mu,lum);oY+=0.02*(1-f);
   if(hepStain)oMarker=(1-lum)*(hepStain===6?(0.88+0.2*(vnoise(x/60,y/55,9622)-0.5))*(1-0.35*hepNuc):hepStain===13?0.012:0.004)

@@ -66,7 +66,7 @@ function sheetNucleus(x,y,px,T,dens,ves){
 let hepSheets=null;
 // The cytoplasm, borders and sinusoids of such a sheet. d: um inside the island, w: how much of the fine detail is drawn. Leaves hepE and hepH.
 function sheetDraw(x,y,px,T,d,E0,H0){
-  const w=det(px,3,12),cells=det(px,1.8,3.6),fine=det(px,0.7,2),open=aa(-d*(1+1.3*det(px,1,3)),px+1.3),lining=line(abs(d-0.6),0.44,px+0.84);
+  const w=det(px,3,12),cells=det(px,1.8,3.6),fine=det(px,0.6,1),open=aa(-d*(1+1.3*det(px,1,3)),px+1.3),lining=line(abs(d-0.6),0.44,px+0.84);
   let n=0,tone=1,edge=0;shB=99;shI=shJ=shN=shR=0;
   if((cells||hepStain>5)&&d>-2-0.6*px){
     sheetCell(x,y,T);
@@ -142,8 +142,8 @@ function septalCord(x,y,d,near,share){
 const crCordAt=(x,y)=>{const d=crNodule(x,y);crProfile(x,y);return septalCord(x,y,d,cirG,0.36)};
 // Lymphocytes on a lattice of their own. load(X,Y): the share of places that hold one, free(X,Y): um of room.
 function roundCells(x,y,px,load,free,seed){
-  const w=det(px,1.4,4.6);
-  if(w<1)oH+=(1-w)*0.42*load(x,y);
+  const w=det(px,1.4,3.9);
+  if(w<1)oH+=(1-w)*0.42*load(x,y)*stipple(x,y,px);
   if(!w)return 0;
   const S=6.2,i0=floor(x/S),j0=floor(y/S),A=hepCells.a;let n=0;
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){

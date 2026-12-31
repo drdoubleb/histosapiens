@@ -144,8 +144,8 @@ function fibroF(x,y,px,amt,f,along,few=1,cleft=1){
   if(px<20){
     const d=det(px,4,20),wv=3*vnoise(x/70,y/70,904),n=0.6*vnoise(f/5,wv,905)+0.4*vnoise(f/3.1+17.3,9.1-wv,906);
     E*=1+d*((n-0.5)*0.95+(vnoise(x/11,y/11,908)-0.5)*0.25);if(n<0.25)E*=1-d*0.6*cleft*sstep(0.25,0.13,n);
-    if(px<5){
-      voro(x,y,31,0.9,909);const w=det(px,2,5);
+    if(px<3.9){
+      voro(x,y,31,0.9,909);const w=det(px,2,3.9);
       if(h2(vI,vJ,910)<0.5*few){let h=0;
         if(vF<8.5){const dx=vDx,dy=vDy,i=vI,j=vJ,X=x-dx,Y=y-dy,u=along(X+3,Y)-along(X-3,Y),v=along(X,Y+3)-along(X,Y-3),l=hyp(u,v)||1;
           h=nucl(dx,dy,6.5,1.25,-v/l,u/l,px,1.9,0.15);
@@ -205,10 +205,27 @@ function wave(x,y){
   a=a*a*(3-2*a);b=b*b*(3-2*b);
   return ((u+(secTable[r+t]-u)*a)*(1-b)+(w+(secTable[r+d]-w)*a)*b)/128
 }
+// The same for the eight fields that the liver asks for at every point. A tile is drawn row by row, and the points of a row share one coordinate.
+// What depends on that one alone is kept, in four numbers for each field k. waveX: x runs along the row, waveY: y does.
+const WVK=new Float64Array(32).fill(1e9);
+function waveX(k,x,y){
+  const i=floor(x),c=4*k;
+  if(WVK[c]!==i||WVK[c+1]!==y){
+    const j=floor(y),e=y-j,b=e*e*(3-2*e),l=i&127,r=(i+1)&127,t=(j&127)<<7,d=((j+1)&127)<<7,u=secTable[l+t],v=secTable[r+t],p=(u+(secTable[l+d]-u)*b)/128;
+    WVK[c]=i;WVK[c+1]=y;WVK[c+2]=p;WVK[c+3]=(v+(secTable[r+d]-v)*b)/128-p}
+  const a=x-i;return WVK[c+2]+WVK[c+3]*a*a*(3-2*a)
+}
+function waveY(k,x,y){
+  const j=floor(y),c=4*k;
+  if(WVK[c]!==j||WVK[c+1]!==x){
+    const i=floor(x),e=x-i,a=e*e*(3-2*e),l=i&127,r=(i+1)&127,t=(j&127)<<7,d=((j+1)&127)<<7,u=secTable[l+t],v=secTable[l+d],p=(u+(secTable[r+t]-u)*a)/128;
+    WVK[c]=j;WVK[c+1]=x;WVK[c+2]=p;WVK[c+3]=(v+(secTable[r+d]-v)*a)/128-p}
+  const b=y-j;return WVK[c+2]+WVK[c+3]*b*b*(3-2*b)
+}
 // Half the width of a sinusoid here. Where it falls below zero the section shows none, so that the plates join.
-function sinusWide(x,y){return 2.25+2.9*wave(x*0.047+63,y*0.047)+1.5*wave(y*0.0173+5,x*0.0173+40)}
+function sinusWide(x,y){return 2.25+2.9*waveX(0,x*0.047+63,y*0.047)+1.5*waveY(1,y*0.0173+5,x*0.0173+40)}
 function sinusDepth(x,y,lx,ly,r,sep,wx,wy){
-  const bend=14*wave(x*0.0213,y*0.0213)+7.8*wave(y*0.046+32,x*0.046);
+  const bend=14*waveX(2,x*0.0213,y*0.0213)+7.8*waveY(3,y*0.046+32,x*0.046);
   const w=sinusWide(x,y);
   let depth=sinusRun(lx,ly,r,bend)-w;
   // Each lobule's channels can cross the divide a few microns. On either side the
@@ -218,8 +235,9 @@ function sinusDepth(x,y,lx,ly,r,sep,wx,wy){
     const m=mx(0,1-abs(peer-depth)*0.4);
     depth=mn(depth,peer)-0.625*m*m;
   }
-  const link=abs(wave(x*0.026+27,y*0.026))*32+5.5*wave(y*0.019+8,x*0.019)+0.6*(2.6-w);
-  const c=mx(0,1-abs(link-depth)/3.6);
+  const a=abs(waveX(4,x*0.026+27,y*0.026))*32+0.6*(2.6-w);
+  if(a-5.5>depth+3.6)return depth;   // no link in reach, whatever the last term is
+  const link=a+5.5*waveY(5,y*0.019+8,x*0.019),c=mx(0,1-abs(link-depth)/3.6);
   return mn(depth,link)-0.9*c*c;
 }
 // The cells of the sinusoids and plates are fitted once each, at their own places. They stay valid for one case, section and anatomy (cellAge).
@@ -364,17 +382,19 @@ function plateAt(i,j){
 // The hepatocyte whose middle is nearest: its slot (hepK, -1 for none), the distance to that middle (hepD), to the border with the next cell (hepB)
 // and to the middle of that border (hepM). Successive points mostly share a square, so the cells in and around it are gathered once.
 const hepN=new Int32Array(9),hepXY=new Float64Array(18);
-let hepK=0,hepD=0,hepB=0,hepM=0,hepI=1e9,hepJ=1e9,hepAge=-1,hepC=0;
+let hepK=0,hepD=0,hepB=0,hepM=0,hepQ=0,hepI=1e9,hepJ=1e9,hepAge=-1,hepC=0;
 function hepNear(i,j){
   hepI=i;hepJ=j;hepAge=cellAge;hepC=0;
   for(let t=-1;t<=1;t++)for(let s=-1;s<=1;s++){
     const k=plateAt(i+s,j+t);if(!livPlates[k+2])continue;
     hepN[hepC]=k;hepXY[2*hepC]=livPlates[k+3];hepXY[2*hepC+1]=livPlates[k+4];hepC++}
 }
-function hepCell(x,y){
+// reach: also find how far around the point the same cell is nearest and no border comes within 1.9 um (hepQ). The bend of the borders stretches a step
+// by up to 1.81.
+function hepCell(x,y,reach){
   // The borders bend a little.
-  const X=x+1.7*wave(x*0.079+11,y*0.079),Y=y+1.7*wave(y*0.079+57,x*0.079);x=X;y=Y;
-  const C=hepXY,i=floor((0.8*x+0.6*y)/20),j=floor((0.8*y-0.6*x)/20);let d=1e9,e=1e9,m=-1,n=-1;
+  const X=x+1.7*waveX(6,x*0.079+11,y*0.079),Y=y+1.7*waveY(7,y*0.079+57,x*0.079);x=X;y=Y;
+  const C=hepXY,p=(0.8*x+0.6*y)/20,q=(0.8*y-0.6*x)/20,i=floor(p),j=floor(q);let d=1e9,e=1e9,m=-1,n=-1;
   if(i!==hepI||j!==hepJ||hepAge!==cellAge)hepNear(i,j);
   for(let k=0;k<hepC;k++){
     const u=x-C[2*k],v=y-C[2*k+1],c=u*u+v*v;
@@ -384,6 +404,10 @@ function hepCell(x,y){
     const u=C[2*m]-C[2*n],v=C[2*m+1]-C[2*n+1];
     hepB=0.5*(e-d)/sqrt(u*u+v*v);
     if(hepB<2)hepM=hyp(x-0.5*(C[2*m]+C[2*n]),y-0.5*(C[2*m+1]+C[2*n+1]))}
+  if(reach){
+    let s=20*mn(mn(p-i,1-p+i),mn(q-j,1-q+j));   // beyond this square other cells are near
+    for(let k=0;k<hepC;k++)if(k!==m){const a=C[2*k],b=C[2*k+1],u=x-a,v=y-b;s=mn(s,0.5*(u*u+v*v-d)/hyp(a-C[2*m],b-C[2*m+1])-1.9)}
+    hepQ=m<0?0:mx(0,s)/1.85}
 }
 // Whole hepatocytes bulge into the collagen beside them, so the edge of a tract or of the capsule is scalloped cell by cell. The result is added to
 // the distance from that edge.
@@ -392,6 +416,8 @@ function plateScallop(x,y,px){
   return det(px,1,3)*(2.9-3.1*mn(1.7,hepD*hepD/121))
 }
 let hepHisto=false;
+// The last hepatocyte looked up while drawing: where, how far that holds (squared), and its shade (9: none).
+let sameX=0,sameY=0,sameR=0,sameAge=-1,sameT=9;
 function liver(x,y,px,d,o){
   const dep=-d*1000,sh=o&&o.sheath?o.sheath(x,y):1e9;   // (o.sheath: um outside the connective tissue that carries the large ducts in from the porta)
   hepO=o;
@@ -453,13 +479,20 @@ function liver(x,y,px,d,o){
         if(ox&&(!ask||cellAsk(i,j,72,hx+ox,hy+oy,rr,rr,1,0)))hn=mx(hn,nucl(hx+ox,hy+oy,rr,rr*0.94,1,0,px,1.55,0.85))
       }
       // The membranes between neighbors, and here and there a bile canaliculus halfway along one.
-      const fine=det(px,0.7,2);
+      const fine=det(px,0.6,1);
       if(fine&&depth>0){
-        hepCell(x,y);
-        if(hepK>=0){
-          tone=1+0.10*fine*(h2(C[hepK],C[hepK+1],77)-0.5);
-          edge=fine*mx(line(hepB,0.40,px+0.3)*sstep(0.4,2.2,depth),line(mn(gap,dep-40)-0.3,0.38,px+0.3));
-          if(px<0.9&&hepM<2.2&&depth>3.4)duct=det(px,0.35,0.9)*aa(0.62-hyp(hepM*0.8,hepB*0.7),px+0.12)}}
+        // Well inside a cell and its square the last look still holds, because no border and no other neighbor has come into reach.
+        const u=x-sameX,v=y-sameY,again=sameAge!==cellAge||u*u+v*v>=sameR;
+        if(again){
+          hepCell(x,y,true);
+          sameX=x;sameY=y;sameR=hepQ*hepQ;sameAge=cellAge;sameT=hepK<0?9:h2(C[hepK],C[hepK+1],77)-0.5}
+        if(sameT<9){
+          const rim=mn(gap,dep-40);
+          tone=1+0.10*fine*sameT;
+          if(again&&hepB<2)edge=line(hepB,0.40,px+0.3)*sstep(0.4,2.2,depth);
+          if(rim<2)edge=mx(edge,line(rim-0.3,0.38,px+0.3));
+          edge*=fine;
+          if(again&&px<0.9&&hepM<2.2&&depth>3.4)duct=det(px,0.35,0.9)*aa(0.62-hyp(hepM*0.8,hepB*0.7),px+0.12)}}
     }
     let ec=((1.032-0.042*sstep(0.8,2.9,px)+0.093*speck(x/20,y/20))*(0.95+0.09*z)-0.135*sstep(1.8,-1.6,clear)*cells)*tone+0.27*edge;
     let hc=0.112+mix(0.11,hn,cells)+0.1*lining+0.09*edge;

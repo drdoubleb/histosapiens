@@ -43,7 +43,7 @@ function sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead){
       m=g?(0.16+(0.45+0.55*q2)*glassBody(x,y,px,hb-0.3,depth-0.3)+grain)*(1-0.9*nuc):q<0.20?0.05+0.10*q2+0.45*line(mn(hb,depth-0.5),0.8,px+0.3)*f:0.012}}
   else if(s===8){
     // One to three rows of hepatocytes around each central vein
-    const d=cell>=0?hyp(X-(x-0),Y-(y-0)):0,V=v+(cell>=0?hepVein(X,Y)-v:0);
+    const V=cell>=0?hepVein(X,Y):v;
     m=(V<34+22*q?0.86:0)*(1+0.5*grain+0.10*(q2-0.5));if(!m)m=0.012;m*=1-0.25*nuc}
   else if(s===9){m=0.55*sstep(26,4,gap)*line(abs(depth-0.2),0.5,px+0.2)}
   else if(s===11){m=(0.70+0.20*zone+0.16*(q-0.5)+grain)+0.18*nuc}

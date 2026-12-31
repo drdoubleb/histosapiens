@@ -43,16 +43,16 @@ function iccTumor(x,y,px,D){
   if(h>0){
     const b=mx(trabecula(x,y,36,2.2,9542,1.7,0.4,0.6),4-h),d=mn(b,h+2),w=sheetDraw(x,y,px,ICT,d,1.05,0.13);
     if(hepOpen<0.5)gLab=ICC+'trapped hepatocytes';
-    oE+=mix(0.8,hepE+0.2*line(h-0.3,0.38,px+0.3)*det(px,0.7,2),w);oH+=mix(0.19,hepH,w);
+    oE+=mix(0.8,hepE+0.2*line(h-0.3,0.38,px+0.3)*det(px,0.6,1),w);oH+=mix(0.19,hepH,w);
     if(hepStain)sheetStain(x,y,px,d,w,40,(X,Y)=>mx(trabecula(X,Y,36,2.2,9542,1.7,0.4,0.6),4-iccTrapped(X,Y,massIn(X,Y,'icca'))));return}
-  const e=mn(iccNet(x,y,mid,vnoise(x/780,y/730,9503)),mn(D-3,-h-3)),l=icL,e0=icE,w=det(px,1.3,6),lab=ICC+(mid>0.5?'hyaline center':'tumor');
+  const e=mn(iccNet(x,y,mid,vnoise(x/780,y/730,9503)),mn(D-3,-h-3)),l=icL,e0=icE,w=det(px,1.3,3.9),lab=ICC+(mid>0.5?'hyaline center':'tumor');
   if(e>0){
     gLab=ICC+'cords and tubules';
     const lum=aa(l,px)*(l>-3?1:0);
     let H=0.17,E=0.50+0.10*speck(x/2.2,y/2.4)*secFibre+0.16*line(e,0.5,px+0.2);
-    if(px<5){
+    if(w){
       if(!icN){icN=hepTable(192,11);retainGeometry('icca',()=>{icN=null})}
-      H+=mix(0.38,epiNuclei(x,y,px,icN,ICS,iccOffer,1.7,0.55,0.55),w);E-=0.12*hepNuc*w}else{H+=0.38;hepNuc=0.3}
+      H+=mix(0.38*stipple(x,y,px),epiNuclei(x,y,px,icN,ICS,iccOffer,1.7,0.55,0.55),w);E-=0.12*hepNuc*w}else{H+=0.38*stipple(x,y,px);hepNuc=0.3}
     oE+=mix(E,0.05,lum);oH+=mix(H,0.02,lum);if(lum>0.5)gLab=ICC+'lumen';
     if(hepStain)iccStain(x,y,px,1-lum);return}
   gLab=lab+(mid>0.5?'':' stroma');if(px<CELL_PX)cellEdge=true;

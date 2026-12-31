@@ -24,7 +24,7 @@ register([
       {id:'vein-invasion',t:'Tumor in a portal vein',x:-100.7,y:585.5,w:1500,pl:0,
         s:'A branch of the portal vein outside the capsule holds a plug of tumor with blood around it. Vascular invasion raises the stage and the risk of recurrence.'},
       fibers('Lost framework','In a normal liver black fibers outline plates one or two cells wide. Here only scraps are left around broad sheets of cells. Compare HCA and FNH, where the framework is kept.'),
-      lining('CD34 along the plates','Endothelium stains around all the plates. Normal sinusoids are negative. Staining is patchy in HCA and stays close to the septa in FNH.'),
+      lining('CD34 along the plates','Endothelium stains around all the plates. Normal sinusoids stain only beside the portal tracts. Staining is patchy in HCA and stays close to the septa in FNH.'),
       {id:'glypican-3',stain:'glypican-3',t:'Glypican-3',x:-91.5,y:582,w:700,pl:0,
         s:'Many tumor cells stain in the cytoplasm, unevenly from one to the next. Benign hepatocytes are negative. A well-differentiated carcinoma can be negative too.'},
       lineage('Hepatocytic differentiation','Arginase-1 stains the tumor and the hepatocytes outside. Compare iCCA, where only the liver around the tumor stains.')
@@ -55,7 +55,7 @@ register([
   {...mass,id:'fnh',name:'Focal nodular hyperplasia',short:'FNH',compareLabel:'FNH',type:'Conditions',
     stains:['glutamine-synthetase','ck7','masson','reticulin','cd34','lfabp','glypican-3'],
     aliases:'focal nodular hyperplasia FNH central scar stellate scar ductular reaction thick-walled arteries dystrophic vessels map-like glutamine synthetase benign liver nodule',
-    summary:'A reaction of the liver to an abnormal artery, not a tumor. Normal hepatocytes form nodules around a central scar with thick-walled arteries. It needs no treatment.',
+    summary:'A reaction of the liver to an abnormal artery, not a tumor. Normal hepatocytes form nodules around a central scar with thick-walled arteries. It seldom needs treatment.',
     quiz:{ask:['central-scar','glutamine-synthetase'],wrong:['cirrhosis','Fibrolamellar carcinoma'],core:true,
       history:'A 36-year-old woman has a mass in a normal liver, found by chance on ultrasound. She has no complaints and her blood tests are normal.',
       click:[{at:'thick-artery',find:'a thick-walled artery',parts:['Focal nodular hyperplasia · thick-walled artery'],clue:'Look for a round vessel with a wall as wide as its lumen.',core:true},

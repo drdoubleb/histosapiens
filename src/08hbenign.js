@@ -44,7 +44,7 @@ function hcaTumor(x,y,px,D){
   const vs=unG,f=hcaFat(x,y),d=mn(sMax(hbEdge(hcaBed(x,y),D),1.6-f,2.5),vs+1.5),
     w=sheetDraw(x,y,px,HCAT,d,0.83+0.10*(vnoise(x/300,y/280,9332)-0.5),0.10);
   if(hepOpen<0.5)gLab=HCA+'hepatocytes';
-  hepE+=0.25*line(D-0.3,0.38,px+0.3)*det(px,0.7,2);
+  hepE+=0.25*line(D-0.3,0.38,px+0.3)*det(px,0.6,1);
   sheetSinus(x,y,px,d,(X,Y)=>{if(hcaBleed(X,Y)>-7)return 9;const p=hcaPlate(X,Y);if(abs(p)<8){unpaired(X,Y,560,9321,0.62,9,27,0.55);if(unG<7)return 9}return p},9341,0.60);
   // Sinusoids run full of blood beside the hemorrhage
   if(bl>-420&&hepOpen>0.02&&px<4)oR+=1.0*hepOpen*rbcM(x,y,px,9342,0.55*sstep(-420,-40,bl));
@@ -113,7 +113,7 @@ function fnTumor(x,y,px,D){
     roundCells(x,y,px,(X,Y)=>0.05+0.55*cloud(X,Y,105,-0.05)*sstep(-150,-15,fnScar(X,Y)),(X,Y)=>{const e=-fnScar(X,Y);fnVessel(X,Y);return mn(mn(e,fvG),-fnCordAt(X,Y))},9462);return}
   const d=mn(hbEdge(fnBedIn(x,y,i,j),D),s+1),w=sheetDraw(x,y,px,FNT,d,1.0+0.08*(vnoise(x/500,y/470,9443)-0.5),0.115);
   if(hepOpen<0.5)gLab=FNH+'hepatocytes';
-  hepE+=0.25*line(D-0.3,0.38,px+0.3)*det(px,0.7,2);
+  hepE+=0.25*line(D-0.3,0.38,px+0.3)*det(px,0.6,1);
   const bed=(X,Y)=>{const b=fnBed(X,Y);return fnS<6?9:mx(b,10-massIn(X,Y,'fnh'))};
   sheetSinus(x,y,px,d,bed,9471,0.62);
   oE+=mix(0.78,hepE,w);oH+=mix(0.185,hepH,w);

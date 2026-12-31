@@ -19,8 +19,8 @@ function hccBedIn(x,y,k,i,j){
   return k===0?trabecula(x,y,74,3.3,9122,2.1,t,0.12):k===1?trabecula(x,y,118,2.8,9123,1.4,t,0.34):k===2?trabecula(x,y,150,1.7,9124,1.5,t,0.75):trabecula(x,y,86,2.4,9126,1.6,t,0.34)
 }
 function hccBed(x,y){hccRegion(x,y);return hccBedIn(x,y,hcK,hcI,hcJ)}
-// Lumens in the plates. hcL: um outside the nearest, hcLR its radius, hcLZ what it holds.
-let hcL=0,hcLR=0,hcLZ=0;
+// Lumens in the plates. hcL: um outside the nearest, hcLZ what it holds.
+let hcL=0,hcLZ=0;
 function hccLumen(x,y,k){
   hcL=99;if(k>1&&k!==2)return 99;
   const S=k===1?52:88,p=k===1?0.72:k===0?0.16:0.10,i0=floor(x/S),j0=floor(y/S);
@@ -29,7 +29,7 @@ function hccLumen(x,y,k){
     hepSeed(i,j,S,0.62,9134+k);const u=x-hepX,v=y-hepY,z=h2(i,j,9137),R=(k===1?5.5+13*z*z:3.5+4*z),r=hyp(u,v);
     if(r>R+30)continue;
     const g=r-R*(1+0.34*(vnoise(1.6*u/(r+0.1)+i,1.6*v/(r+0.1)+j,9138)-0.5));
-    if(g<hcL){hcL=g;hcLR=R;hcLZ=h2(j,i,9139)}}
+    if(g<hcL){hcL=g;hcLZ=h2(j,i,9139)}}
   return hcL
 }
 function hccFat(x,y){ // um outside a fat droplet
@@ -91,8 +91,8 @@ function hccFar(x,y,px,t,k){
 function hccMean(k){const s=hepStain;return s===1?0.02:s===2?0.022:s===8?0.70:s===9?0.115:s===10?0.42:s===11?0.50:s===12?0.34:s===13?0.45:0.004}
 function hccCells(x,y,px,k,bed,free,line2){
   gLab=HCC+['thick plates','pseudoglands','solid growth','fatty change'][k];
-  const lab=gLab,T=HCT[k],L=px<9?hccLumen(x,y,k):99,F=px<9?hccFat(x,y):99,LR=hcLR,LZ=hcLZ,far=0;
-  const d=mn(bed,99),tint=vnoise(x/330,y/300,9182),w=sheetDraw(x,y,px,T,d,0.90+0.16*(tint-0.5)-(k===3?0.12:0),0.165);
+  const lab=gLab,T=HCT[k],L=px<9?hccLumen(x,y,k):99,F=px<9?hccFat(x,y):99,LZ=hcLZ,
+    d=bed,tint=vnoise(x/330,y/300,9182),w=sheetDraw(x,y,px,T,d,0.90+0.16*(tint-0.5)-(k===3?0.12:0),0.165);
   if(hepOpen<0.5)gLab=lab;
   // Prominent nucleoli, a few inclusions of cytoplasm in the nucleus, and mitoses
   if(px<1.3&&shR){
@@ -155,19 +155,16 @@ const HVW=15;
 const HVTUM={id:3,size:17.4,seed:9231,nuc:4.7,ves:0.62,dens:1.9,atypia:0.6,crowd:1.25,room:(x,y)=>{hccVein(x,y);return mn(mn(hvG-HVW-4,hvQ),hvBed(x,y))}};
 function hvBed(x,y){return trabecula(x,y,80,3.0,9248,1.7,1.9,0.2)}
 function hccVeinDraw(x,y,px){
-  const g=hvG,q=mn(hvQ,g-HVW-4),w=det(px,1.4,5);
+  const g=hvG,q=mn(hvQ,g-HVW-4);
   if(!hepBodies)hepTables();sheetTables();
   if(g<HVW){
-    gLab='Portal vein · wall';const k=sstep(HVW-2.6,HVW-1.4,g);
-    fibroF(x,y,px,0.72,1.3*g,(X,Y)=>1.3*hccVein(X,Y),1.2);hepCollagen(0.85);
-    if(k>0.4&&w){voro(x,y,17,0.8,9242);oH+=0}
-    return}
+    gLab='Portal vein · wall';
+    fibroF(x,y,px,0.72,1.3*g,(X,Y)=>1.3*hccVein(X,Y),1.2);hepCollagen(0.85);return}
   if(q<=0){
-    if(q>-2.2){gLab='Endothelium over the tumor';oE+=0.48;oH+=0.10;if(px<4){voro(x,y,15,0.7,9243);const X=x-vDx,Y=y-vDy;if(h2(vI,vJ,9244)<0.8){const e=nucl(vF<9?vDx:99,q+1.1,4,1,1,0,px,1.8,0.25);oH+=0*e}}
-      if(hepStain===9)oMarker=0.95;return}
+    if(q>-2.2){gLab='Endothelium over the tumor';oE+=0.48;oH+=0.10;if(hepStain===9)oMarker=0.95;return}
     blood(x,y,px);gLab='Portal vein · blood';if(hepStain)oMarker=0;return}
   gLab=HCC+'tumor in a portal vein';
-  const lab=gLab,d=mn(hvBed(x,y),99),W=px<12?sheetDraw(x,y,px,HVTUM,d,0.92,0.165):0;
+  const lab=gLab,d=hvBed(x,y),W=px<12?sheetDraw(x,y,px,HVTUM,d,0.92,0.165):0;
   if(!W){oE+=0.74;oH+=0.30;if(hepStain)oMarker=hccMean(0);return}
   if(px<1.3&&hepNuc>0.3&&shR){const p=hepAt(hepSheets,shI+3000009,shJ,()=>{}),A=hepSheets.a;hepH+=1.5*aa(1.0-hyp(x-A[p+4]-0.4,y-A[p+5]+0.6),px)*det(px,0.5,1.3)}
   sheetSinus(x,y,px,d,hvBed,9251,0.8,true);if(hepOpen<0.5)gLab=lab;

@@ -293,9 +293,12 @@ function imRoom(i,j,a,k){
   bodyAt(X,Y);if(boK&&boK!==3&&boG>-r+0.6)return false;
   fatAt(X,Y);return fdG>=r-0.4
 }
-// Draws the cells over what is there. Returns the share of the pixel that they cover.
+// Draws the cells over what is there. Returns the share of the pixel that they cover. The fades of cells end below 4 um per pixel, one of the levels
+// at which the viewer draws, because a cell costs as much at a tenth of its strength as at full strength.
+// Where cells have faded into a tint, their nuclei still stipple it: a factor around 1.
+function stipple(x,y,px){return px>1.4&&px<13?1+1.9*(vnoise(x/4.6,y/4.8,8580)-0.5)*sstep(1.4,3.2,px)*det(px,4.5,13):1}
 function sickCells(x,y,px){
-  const w=det(px,1.4,4.6);if(!w)return 0;
+  const w=det(px,1.4,3.9);if(!w)return 0;
   const i=floor(x/IMS),j=floor(y/IMS),a=hepCells.a;let n=0;
   for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++){
     const k=hepAt(hepCells,i+p,j+q,cellFind);if(!a[k+3]||hyp(x-a[k+5],y-a[k+6])>a[k+4]+1.5+px||imStands(i+p,j+q)<0)continue;
@@ -417,7 +420,7 @@ function ductCordAt(x,y){
 // Draws such a cord. at(X,Y): um inside one at another place, with drM and drL.
 let hepDucts=null;
 function cordDraw(x,y,px,g,at,seed){
-  const w=det(px,1.4,5),lumen=aa(mn(drL-drM,g-2.9),px+0.2);gLab='Bile ductule';let h=0;
+  const w=det(px,1.4,3.9),lumen=aa(mn(drL-drM,g-2.9),px+0.2);gLab='Bile ductule';let h=0;
   if(w){
     if(!hepDucts)hepDucts=hepTable(256,11);
     h=epiNuclei(x,y,px,hepDucts,5.4,(i,j,A,p)=>{
@@ -425,11 +428,11 @@ function cordDraw(x,y,px,g,at,seed){
       const r=2.15+0.5*h2(i,j,seed+1),k=0.78+0.18*h2(j,i,seed+1),t=PI*h2(i,j,seed+2);
       fitInside(X,Y,r,k,cos(t),sin(t),(P,Q)=>{const f=at(P,Q);return f>0.45&&(drM>drL+0.35||f<2.6)},3,1.7);if(!fitR)return;
       A[p+3]=fitR;A[p+4]=X+fitX;A[p+5]=Y+fitY;A[p+6]=cos(t);A[p+7]=sin(t);A[p+8]=k;A[p+9]=h2(j,i,seed+2)},1.7,0.45,0)}
-  oE+=mix(0.50,0.05,lumen)+0.18*line(g,0.4,px)*w;oH+=mix(0.15,0.01,lumen)+mix(0.42,h,w)
+  oE+=mix(0.50,0.05,lumen)+0.18*line(g,0.4,px)*w;oH+=mix(0.15,0.01,lumen)+mix(0.42*stipple(x,y,px),h,w)
 }
 // ----- a portal tract in disease -----
 function sickPortal(x,y,px,dep,sh,o,gap,raw){ // raw: the gap before the hepatocytes along the edge have scalloped it
-  const kind=hepKind,s0=oMarker;
+  const kind=hepKind;
   gLab=sgV?'Perivenular fibrosis':'Portal tract';
   if(px<CELL_PX)cellEdge=true;
   if(sgV){
@@ -446,7 +449,7 @@ function sickPortal(x,y,px,dep,sh,o,gap,raw){ // raw: the gap before the hepatoc
   if(kind==='psc'||kind==='pbc'||kind==='hepatitis-c'){voro3(x,y,1150,0.55,63);les=kind==='psc'?-onionAt(x,y):kind==='pbc'?-granAt(x,y):-aggAt(x,y)}
   const dr=les<7?-99:ductCord(x,y,raw,G);
   if(dr>0){cordDraw(x,y,px,dr,ductCordAt,8576);if(hepStain)hepBiliary(0.94);return}
-  let amt=0.74,f=0,along=strandAt;
+  let amt=0.74;
   if(kind==='psc'&&les<0){
     // Rings of collagen around the duct, with pale gaps between them and thin nuclei along them
     const at=(X,Y)=>{voro3(X,Y,1150,0.55,63);onionAt(X,Y);return onC+7*vnoise(X/21,Y/22,8583)+2*vnoise(X/8,Y/9,8584)},c=at(x,y),
@@ -464,12 +467,12 @@ function sickPortal(x,y,px,dep,sh,o,gap,raw){ // raw: the gap before the hepatoc
   if(kind==='aih'||kind==='hepatitis-c'||kind==='pbc')amt=0.62;
   if(kind==='ecca')amt=0.50;
   voro3(x,y,1150,0.55,63);
-  fibroF(x,y,px,amt,tractStrand(x,y,gap,G),along,kind?0.8:1);
+  fibroF(x,y,px,amt,tractStrand(x,y,gap,G),strandAt,kind?0.8:1);
   hepCollagen(1);
   if(kind){
-    const c=sickCells(x,y,px),w=det(px,1.4,4.6);
+    sickCells(x,y,px);const w=det(px,1.4,3.9);
     // From far off the cells are a tint.
-    if(w<1){voro3(x,y,1150,0.55,63);const p=mn(1,hepLoad(x,y,floor(x/IMS),floor(y/IMS)));oH+=(1-w)*(hepRule.tint||0.50)*p;oE-=(1-w)*0.10*p}
+    if(w<1){voro3(x,y,1150,0.55,63);const p=mn(1,hepLoad(x,y,floor(x/IMS),floor(y/IMS)));oH+=(1-w)*(hepRule.tint||0.50)*p*stipple(x,y,px);oE-=(1-w)*0.10*p}
   }else if(px<5&&voro(x,y,11,0.75,70)<3&&h2(vI,vJ,71)<0.12){
     const m=nucl(vDx,vDy,2.3,2.15,1,0,px,2.1,0.05);if((m>0||cellTry)&&(px>=CELL_PX||cellAsk(vI,vJ,70,vDx,vDy,2.3,2.15,1,0)))oH+=det(px,1.4,5)*m}
 }
@@ -563,7 +566,7 @@ function sickLiver(x,y,px,dep,sh,o){
     lining=line(abs(depth-0.59),0.44,px+0.84),cells=det(px,1.8,3.6);
   let hn=0,clear=10,tone=1,edge=0,duct=0,cell=-1,hb=99,hm=99,hd=99,dead=nec>0?1:0;
   if((cells||hepStain>5&&px<9)&&depth>-2){
-    const C=livPlates,k=plateAt(floor((0.8*x+0.6*y)/20),floor((0.8*y-0.6*x)/20)),rr=C[k+2],fine=det(px,0.7,2);
+    const C=livPlates,k=plateAt(floor((0.8*x+0.6*y)/20),floor((0.8*y-0.6*x)/20)),rr=C[k+2],fine=det(px,0.6,1);
     if(rr&&cells){
       const i=C[k],j=C[k+1],hx=x-C[k+3],hy=y-C[k+4],ox=C[k+5],oy=C[k+6];
       clear=(ox?mn(hyp(hx-ox,hy-oy),hyp(hx+ox,hy+oy)):hyp(hx,hy))-rr;
@@ -609,7 +612,7 @@ function sickLiver(x,y,px,dep,sh,o){
   if(R){
     if(bg>-2)sickBody(x,y,px,body,bg,bu,bv,br,bz,bi,bj,w);
     if(fg<px+0.6||fr>6.2&&fg<4.5)sickFat(x,y,px,fg,fr,fu,fv,fi,fj,w);
-    if(px<4.6)sickCells(x,y,px);
+    if(px<3.9)sickCells(x,y,px);
     const k=1-w*(kind==='hepatitis-b'?cells:1);if(k)sickFar(x,y,px,zone,k,T,v)
   }
 }
@@ -654,7 +657,7 @@ function sickCytoplasm(x,y,px,k,hb,hm,hd,depth,zone,clear,hn,cells){
         if(hepStain===4)oMarker=mx(oMarker,q);if(c>0.5)gLab='Alpha-1 antitrypsin globule'}}}
   else if(kind==='ecca'||kind==='pbc'||kind==='psc'){
     // Bile: plugs in widened canaliculi and fine pigment in the cytoplasm
-    const q=kind==='ecca'?sstep(0.75,0.15,zone):0,h=h2(floor((x+Y)/900),0,3);
+    const q=kind==='ecca'?sstep(0.75,0.15,zone):0;
     if(q>0){
       const u=h2(i+j,j-i,8625)<0.62*q;
       if(px<3&&hm<7&&u&&depth>2.2){

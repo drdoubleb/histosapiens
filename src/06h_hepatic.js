@@ -86,7 +86,7 @@ function hepaticGap(b,X,Y){
   return portalMargin(b,X,Y,hepaticDistance(b,X,Y))}
 function portalMargin(b,X,Y,f){
   if(f>1.6)return 1e9;
-  const gap=f*1000-55-1425*sstep(0.015,1.4,brR)-hepaticWiden(brR)*mix(1,0.25,sstep(0.1,1.2,brR));
+  const gap=f*1000-55-1425*sstep(0.015,1.4,brR)-(hepWide?hepaticWiden(brR)*mix(1,0.25,sstep(0.1,1.2,brR)):0);
   if(brR>0.055)return gap;
   const t=b.tips[floor((Y-b.y0)/b.step)*b.cols+floor((X-b.x0)/b.step)];
   return t?sMin(gap,sMin(1000*hyp(X-t.x,Y-t.y)-82,1000*hyp(X-t.u,Y-t.v)-51,28),48):gap}
