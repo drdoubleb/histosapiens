@@ -142,7 +142,7 @@ function hccFat(x,y){ // um outside a fat droplet
 function hccDrop(i,j){return h2(i,j,9141)<0.40*sstep(0.2,0.55,vnoise(i*25/260,j*25/240,9142))?mn(cellInr(i,j,25,0.7,9143)-0.5,2.5+10*h2(i,j,9144)**1.4):0}
 // The same for the lumens of the pseudoglands
 function hccGlands(x,y,px){return px<48?fatCover(x,y,px,PSGS,0.62,9134,hccLumenDrop):0.027}
-function hccLumenDrop(i,j){return h2(i,j,9131)<0.42?3.4+10*h2(i,j,9137)**1.5:0}
+function hccLumenDrop(i,j){return h2(i,j,9131)<0.38?3.4+10*h2(i,j,9137)**1.5:0}
 function hccFatMean(x,y,px){return px<24?fatCover(x,y,px,25,0.7,9143,hccDrop):0.107*sstep(0.2,0.55,vnoise(x/260,y/240,9142))}
 function hccFatFind(i,j,A,s){
   const S=25,z=h2(i,j,9141);if(z>=0.80)return;
@@ -218,7 +218,7 @@ function hccCells(x,y,px,k,bed,free,line2){
   let Y=plug?plugDraw(x,y,px,plug):0;   // bile between the tumor cells
   if(L<px+0.6)Y=psFill(x,y,px,L,LZ,LR,LU,LV,Y,HCC+'pseudogland lumen');
   if(F<px+0.6){const c=fatOver(F,FR,px);hepNuc*=1-c;Y*=1-c}
-  else if(px>=9&&(k===1||k===3&&px>=12)){const c=k===3?hccFatMean(x,y,px):hccGlands(x,y,px);lightMix(hepE,hepH,0.012,0.004,c);hepOpen=1-(1-hepOpen)*(1-c)}
+  else if(px>=9&&(k===1||k===3&&px>=12)){const c=k===3?hccFatMean(x,y,px):hccGlands(x,y,px);if(k===3)lightMix(hepE,hepH,0.012,0.004,c);else lightMix(hepE,hepH,0.12,0.02,c);hepOpen=1-(1-hepOpen)*(1-c)}
   oE+=mix(0.71,hepE,w);oH+=mix(k===2?0.46:0.34,hepH,w);oY+=Y*w;
   if(hepStain)hccStain(x,y,px,d,w,k,mn(L,F),line2)
 }
