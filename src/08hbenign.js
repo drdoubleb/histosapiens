@@ -6,8 +6,8 @@ const HCA='Hepatocellular adenoma · ',FNH='Focal nodular hyperplasia · ';
 function hbPlate(x,y,path){return path==='fnh'?mn(fnBed(x,y),fnS+1):path==='iha'?ihClosed(x,y,ihTract(x,y)):path==='bhca'?catBed(x,y):sMax(hcaBed(x,y),1.6-hcaFat(x,y),2.5)}
 // ----- adenoma -----
 function hcaBed(x,y){
-  const u=x+900*wave(x/1500,y/1400)+190*wave(y/520+3,x/560)+30*wave(y/118+5,x/131),v=y+900*wave(y/1450+7,x/1550)+190*wave(x/540+21,y/510)+30*wave(x/126+11,y/113);
-  return trabecula(u,v,32,2.8,9301,1.2,0.7,0.42)
+  const u=x+300*wave(x/1500,y/1400)+90*wave(y/520+3,x/560)+22*wave(y/118+5,x/131),v=y+300*wave(y/1450+7,x/1550)+90*wave(x/540+21,y/510)+22*wave(x/126+11,y/113);
+  return trabecula(u,v,33,2.8,9301,1.35,0.7,0.27)
 }
 // Fresh bleeding in the middle of the nodule: um inside the pool of blood
 function hcaBleed(x,y){
@@ -33,7 +33,7 @@ function hcaFatFind(i,j,A,s){
 function hcaPlate(x,y){return hmJoined(sMax(hcaBed(x,y),1.6-hcaFat(x,y),2.5),x,y,massIn(x,y,'hca'))}
 function hcaSheet(x,y){const p=hcaPlate(x,y);unpaired(x,y,560,9321,0.62,9,27,0.55);return mn(p,unG+1.5)}
 function hcaFree(x,y){const f=hcaFat(x,y),d=mn(mn(hcaPlate(x,y),f+0.6),massIn(x,y,'hca'));unpaired(x,y,560,9321,0.62,9,27,0.55);return mn(mn(d,unG-3),-hcaBleed(x,y)-2)}
-const HCAT={size:23.4,seed:9331,nuc:3.55,ves:0.80,dens:1.5,room:hcaFree};
+const HCAT={size:23.4,seed:9331,nuc:3.55,ves:0.80,dens:1.5,room:hcaFree,bed:hcaSheet};
 function hcaTumor(x,y,px,D){
   const fat=hcaFatty(x,y),bl=hcaBleed(x,y),farE=0.72*(1-0.36*fat),farH=0.165*(1-0.30*fat);
   gLab='Hepatocellular adenoma';
@@ -94,7 +94,7 @@ function fnBedIn(x,y,i,j){return trabecula(x,y,33,2.9,9424,1.7,PI*h2(i,j,9422),0
 function fnBed(x,y){fnScar(x,y);return fnBedIn(x,y,fnI,fnJ)}
 function fnPlate(x,y){const b=fnBed(x,y),s=fnS,D=massIn(x,y,'fnh');return D>HMJ?mn(b,s+1):hmJoined(mn(b,s+1),x,y,D)}
 function fnFree(x,y){const p=fnPlate(x,y);fnScar(x,y);return mn(mn(p,fnS),massIn(x,y,'fnh'))}
-const FNT={size:23.2,seed:9431,nuc:3.7,ves:0.85,dens:1.55,room:fnFree};
+const FNT={size:23.2,seed:9431,nuc:3.7,ves:0.85,dens:1.55,room:fnFree,bed:fnPlate};
 // The artery that fnVessel or ihTract has found. Its lumen lies off the middle, so the coat is thicker on one side. It is drawn as an even one, stretched.
 function thickArtery(x,y,px,lab){
   const r=fvG+fvR,W=fvR*0.52,wall=fvR*(0.52+0.14*cos(atan2(fvV,fvU)-fvH)),q=r<fvR-wall?r*(fvR-W)/(fvR-wall):fvR-(fvR-r)*W/wall,m=q/(r+1e-6);

@@ -366,8 +366,8 @@ function sinusCells(x,y,px,gap,histo){
 // ----- hepatocytes -----
 // Each square of a lattice, 20 um wide and turned by 37 degrees, holds one cell. Its nucleus, or the pair, is fitted into the plate that already
 // exists, once, in section coordinates, so stains and zooms agree. Slots: i, j, radius (0: no nucleus in this section), the middle, half the way
-// between two nuclei, cellAge.
-const HEPN=8,livPlates=new Float64Array(32*32*HEPN).fill(1e9);
+// between two nuclei, cellAge, what 04e_tissues_liver_cells.js knows of the cell, 0 nothing yet, and hepGlass.
+const HEPN=10,livPlates=new Float64Array(32*32*HEPN).fill(1e9);
 function plateRoom(x,y,r){
   // Check the centre, then sample around the nucleus. A narrow
   // connecting sinusoid can cut through an otherwise roomy plate.
@@ -386,7 +386,7 @@ function plateFree(x,y,need){
 }
 function plateFit(i,j,k){
   const C=livPlates;
-  C[k]=i;C[k+1]=j;C[k+2]=0;C[k+7]=cellAge;
+  C[k]=i;C[k+1]=j;C[k+2]=0;C[k+7]=cellAge;C[k+8]=C[k+9]=0;
   const a=(i+0.5)*20,b=(j+0.5)*20,x=0.8*a-0.6*b,y=0.6*a+0.8*b;
   const paired=h2(i,j,73)<0.17,single=3.26+0.9*h2(i,j,74);
   // Try several positions within each oblique square. A pair has
@@ -403,39 +403,10 @@ function plateFit(i,j,k){
 }
 function plateAt(i,j){
   const k=((i&31)+((j&31)<<5))*HEPN;
-  if(livPlates[k]!==i||livPlates[k+1]!==j||livPlates[k+7]!==cellAge){regKeep();plateFit(i,j,k);regBack()}
+  if(livPlates[k]!==i||livPlates[k+1]!==j||livPlates[k+7]!==cellAge){if(livPlates[k+7]===cellAge)plateGen++;regKeep();plateFit(i,j,k);regBack()}
   return k
 }
-// The hepatocyte whose middle is nearest: its slot (hepK, -1 for none), the distance to that middle (hepD), to the border with the next cell (hepB)
-// and to the middle of that border (hepM). Successive points mostly share a square, so the cells in and around it are gathered once.
-const hepN=new Int32Array(9),hepXY=new Float64Array(18);
-let hepK=0,hepD=0,hepB=0,hepM=0,hepQ=0,hepI=1e9,hepJ=1e9,hepAge=-1,hepC=0;
-function hepNear(i,j){
-  hepI=i;hepJ=j;hepAge=cellAge;hepC=0;
-  for(let t=-1;t<=1;t++)for(let s=-1;s<=1;s++){
-    const k=plateAt(i+s,j+t);if(!livPlates[k+2])continue;
-    hepN[hepC]=k;hepXY[2*hepC]=livPlates[k+3];hepXY[2*hepC+1]=livPlates[k+4];hepC++}
-}
-// reach: also find how far around the point the same cell is nearest and no border comes within 1.9 um (hepQ). The bend of the borders stretches a step
-// by up to 1.81.
-function hepCell(x,y,reach){
-  // The borders bend a little.
-  const X=x+1.7*waveX(6,x*0.079+11,y*0.079),Y=y+1.7*waveY(7,y*0.079+57,x*0.079);x=X;y=Y;
-  const C=hepXY,p=(0.8*x+0.6*y)/20,q=(0.8*y-0.6*x)/20,i=floor(p),j=floor(q);let d=1e9,e=1e9,m=-1,n=-1;
-  if(i!==hepI||j!==hepJ||hepAge!==cellAge)hepNear(i,j);
-  for(let k=0;k<hepC;k++){
-    const u=x-C[2*k],v=y-C[2*k+1],c=u*u+v*v;
-    if(c<d){e=d;n=m;d=c;m=k}else if(c<e){e=c;n=k}}
-  hepK=m<0?-1:hepN[m];hepD=sqrt(d);hepB=hepM=99;
-  if(n>=0){
-    const u=C[2*m]-C[2*n],v=C[2*m+1]-C[2*n+1];
-    hepB=0.5*(e-d)/sqrt(u*u+v*v);
-    if(hepB<2)hepM=hyp(x-0.5*(C[2*m]+C[2*n]),y-0.5*(C[2*m+1]+C[2*n+1]))}
-  if(reach){
-    let s=20*mn(mn(p-i,1-p+i),mn(q-j,1-q+j));   // beyond this square other cells are near
-    for(let k=0;k<hepC;k++)if(k!==m){const a=C[2*k],b=C[2*k+1],u=x-a,v=y-b;s=mn(s,0.5*(u*u+v*v-d)/hyp(a-C[2*m],b-C[2*m+1])-1.9)}
-    hepQ=m<0?0:mx(0,s)/1.85}
-}
+let plateGen=0;   // counts the cells that had to make room for others far away
 // Whole hepatocytes bulge into the collagen beside them, so the edge of a tract or of the capsule is scalloped cell by cell. The result is added to
 // the distance from that edge.
 function plateScallop(x,y,px){
@@ -511,7 +482,7 @@ function liver(x,y,px,d,o){
         // Well inside a cell and its square the last look still holds, because no border and no other neighbor has come into reach.
         const u=x-sameX,v=y-sameY,again=sameAge!==cellAge||u*u+v*v>=sameR;
         if(again){
-          hepCell(x,y,true);
+          hepOwn(x,y,mx(0.57+px/2,0.99+px/1.4),depth);   // (no farther off is a border or the middle of one drawn)
           sameX=x;sameY=y;sameR=hepQ*hepQ;sameAge=cellAge;sameT=hepK<0?9:h2(C[hepK],C[hepK+1],77)-0.5}
         if(sameT<9){
           const rim=mn(gap,dep-40);

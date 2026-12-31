@@ -366,18 +366,30 @@ let siteI=1e9,siteJ=1e9,siteSeed=0,siteJit=0;
 function voro3(x,y,size,jit,seed){
 const qx=x/size,qy=y/size,ix=floor(qx),iy=floor(qy),fx=qx-ix,fy=qy-iy;
 if(ix!==siteI||iy!==siteJ||seed!==siteSeed||jit!==siteJit){
-siteI=ix;siteJ=iy;siteSeed=seed;siteJit=jit;
+siteI=ix;siteJ=iy;siteSeed=seed;siteJit=jit;siteB=-1;
 for(let j=-1,p=0;j<=1;j++)for(let i=-1;i<=1;i++){
 const h=hi(ix+i,iy+j,seed);
 lobSites[p++]=i+0.5+((h&65535)/65536-0.5)*jit;
 lobSites[p++]=j+0.5+((h>>>16)/65536-0.5)*jit}}
 let a=1e9,b=1e9,c=1e9,bx=0,by=0,bi=0,bj=0,sx=0,sy=0;
-for(let j=-1,p=0;j<=1;j++)for(let i=-1;i<=1;i++){
+if(size>500){
+const q=floor(fx*16)+16*floor(fy*16);if(q!==siteB)siteNear(q);
+for(let n=0;n<siteN;n++){
+const p=siteK[n],cx=lobSites[2*p]-fx,cy=lobSites[2*p+1]-fy,d=cx*cx+cy*cy;
+if(d<a){c=b;b=a;sx=bx;sy=by;a=d;bx=cx;by=cy;bi=p}else if(d<b){c=b;b=d;sx=cx;sy=cy}else if(d<c)c=d}
+bj=iy+(bi/3|0)-1;bi=ix+bi%3-1
+}else for(let j=-1,p=0;j<=1;j++)for(let i=-1;i<=1;i++){
 const cx=lobSites[p++]-fx,cy=lobSites[p++]-fy;
 const d=cx*cx+cy*cy;
 if(d<a){c=b;b=a;sx=bx;sy=by;a=d;bx=cx;by=cy;bi=ix+i;bj=iy+j}else if(d<b){c=b;b=d;sx=cx;sy=cy}else if(d<c)c=d;
 }
 vF=sqrt(a)*size;vF2=sqrt(b)*size;vF3=sqrt(c)*size;vDx=-bx*size;vDy=-by*size;vI=bi;vJ=bj;wDx=-sx*size;wDy=-sy*size;return vF;
+}
+let siteB=-1,siteN=0;const siteK=new Uint8Array(9),siteD=new Float64Array(9);
+function siteNear(q){
+const x=((q&15)+0.5)/16,y=((q>>4)+0.5)/16;let a=1e9,b=1e9,c=1e9;siteB=q;siteN=0;
+for(let p=0;p<9;p++){const d=siteD[p]=hyp(lobSites[2*p]-x,lobSites[2*p+1]-y);if(d<a){c=b;b=a;a=d}else if(d<b){c=b;b=d}else if(d<c)c=d}
+for(let p=0;p<9;p++)if(siteD[p]<c+0.0885)siteK[siteN++]=p;
 }
 const nearI=new Int32Array(8),nearJ=new Int32Array(8);
 function voroNear(x,y,size,r){

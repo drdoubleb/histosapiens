@@ -19,9 +19,11 @@ function catBile(x,y){
 // um inside the plates. Where there are pseudoglands a second, wider net takes the place of the first.
 function catBed(x,y){
   const p=catGlandy(x,y),u=x+310*wave(x/1700+41,y/1500)+92*wave(y/520+33,x/560)+22*wave(y/121+35,x/127),v=y+310*wave(y/1600+47,x/1650)+92*wave(x/540+51,y/500)+22*wave(x/123+31,y/117),
-    a=p<1?trabecula(u,v,43,2.5,9669,1.35,0.9,0.24):0;
+    a=p<1?trabecula(u,v,43,2.5,9669,1.35,0.9,0.24):0,I=pltI,J=pltJ,B=pltB,X=pltX,Y=pltY;
   if(p<=0)return a;
-  const b=trabecula(u,v,57,2.6,9674,1.30,2.3,0.10);return p<1?netJoin(a,b,p):b
+  const b=trabecula(u,v,57,2.6,9674,1.30,2.3,0.10);
+  if(p<0.5){pltU=pltI;pltV=pltJ;pltI=I;pltJ=J;pltB=B;pltX=X;pltY=Y}else{pltN=1;pltU=I;pltV=J}
+  return p<1?netJoin(a,b,p):b
 }
 function catVessel(x,y){unpaired(x,y,640,9685,0.60,9,30,0.6);return unG}
 function catPlate(x,y){const v=catVessel(x,y);return mn(hmJoined(catBed(x,y),x,y,massIn(x,y,'bhca')),v+1.5)}
@@ -30,7 +32,7 @@ const CATPS={id:'bhca',t:null,bile:0.80,
   clear(X,Y,r){return massIn(X,Y,'bhca')>HMJ+r+PSGH&&catVessel(X,Y)>=r+PSGH+4}};
 function catLumen(x,y){psOf=CATPS;return psLumen(x,y)}
 function catFree(x,y){return mn(mn(mn(catPlate(x,y),unG-3),massIn(x,y,'bhca')),catLumen(x,y)-PSGH-1.6)}
-const CATT={size:20.4,seed:9680,nuc:3.8,ves:0.78,dens:1.6,atypia:0.32,nucleoli:0.35,bile:(x,y)=>0.015+0.33*catBile(x,y),crowd:1.25,room:catFree,vary:(x,y)=>1+0.26*catOdd(x,y)};
+const CATT={size:20.4,seed:9680,nuc:3.8,ves:0.78,dens:1.6,atypia:0.32,nucleoli:0.35,bile:(x,y)=>0.015+0.33*catBile(x,y),crowd:1.25,room:catFree,bed:catPlate,vary:(x,y)=>1+0.26*catOdd(x,y)};
 function catWall(x,y){return catVessel(x,y)<7||massIn(x,y,'bhca')<4.4?9:catPlate(x,y)}
 function catTumor(x,y,px,D){
   psOf=CATPS;gLab='β-catenin-activated adenoma';

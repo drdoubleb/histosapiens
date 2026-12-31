@@ -288,7 +288,7 @@ function imRoom(i,j,a,k){
     if(ductuleShare())for(let n=0;n<7;n++){const t=n*TAU/6,l=n<6?r+0.3:0;if(ductCordAt(X+l*cos(t),Y+l*sin(t))>-0.2)return false}}
   if(gap>0&&hepKind!=='acetaminophen'){ // not over the nucleus of a hepatocyte. One that has entered the cell lies wholly inside it.
     hepCell(X,Y);const k7=a[k+3]===7,C=livPlates,h=hepK;
-    if(k7&&(h<0||hepB<2.4||livDepth(X,Y)<4.4))return false;
+    if(k7){if(h<0||livDepth(X,Y)<4.4)return false;hepOwn(X,Y,3);if(hepB<2.4)return false}
     if(h>=0){const u=X-C[h+3],v=Y-C[h+4];if(mn(hyp(u-C[h+5],v-C[h+6]),hyp(u+C[h+5],v+C[h+6]))<C[h+2]+(k7?4.7:0.8*r))return false}}
   if(-1000*sdf(hepO.sh,X/1000,Y/1000)-40<r+0.5||hepO.sheath&&hepO.sheath(X,Y)<r)return false;
   bodyAt(X,Y);if(boK&&boK!==3&&boG>-r+0.6)return false;
@@ -653,7 +653,16 @@ function sickLiver(x,y,px,dep,sh,o){
           const q=h2(i,j,8602);if(q<0.24)hn=nucl(hx,hy,1.9,1.7,1,0,px,2.6,0.02);else if(q<0.5)hn=0.30*nucl(hx,hy,rr*0.92,rr*0.86,1,0,px,1.5,0.6);clear=6}
       }}
     if(hepByCell||fine||hepStain){
-      hepCell(x,y);cell=hepK;
+      if(px<1.4){
+        // The last answer holds around the point where it was given, as in liver(). An inclusion follows the whole outline of its cell.
+        const u=x-sameX,v=y-sameY;
+        if(sameAge===cellAge&&u*u+v*v<sameR){hepK=sameT;hepB=hepM=99;hepPlain=samePlain?hepK:plainCell(x,y)}
+        else{
+          const last=sameAge===cellAge?sameT:-1,far=kind==='hepatitis-b'&&last>=0&&hepGlass(last)?9:kind==='hemochromatosis'||kind==='ecca'?4.5:1.65;   // (no border is drawn wider)
+          hepOwn(x,y,far,mn(depth,course));sameX=x;sameY=y;sameR=hepQ*hepQ;sameAge=cellAge;sameT=hepK;samePlain=hepPlain===hepK;
+          if(kind==='hepatitis-b'&&hepK>=0&&hepGlass(hepK)){sameR=0;if(far<9)hepOwn(x,y,9)}}
+      }else hepCell(x,y);
+      cell=hepK;
       if(cell>=0){
         hb=hepB;hm=hepM;hd=hepD;
         tone=1+0.10*fine*(h2(C[cell],C[cell+1],77)-0.5);
@@ -709,13 +718,14 @@ function sickCytoplasm(x,y,px,k,hb,hm,hd,depth,zone,clear,hn,cells){
   if(k<0)return;
   const C=livPlates,i=C[k],j=C[k+1],X=C[k+3],Y=C[k+4],z=h2(i,j,8621),kind=hepKind,nuc=mn(1,hn);
   if(kind==='mash'){
-    // Small droplets in some of the cells
-    if(px<4&&h2(i,j,8622)<0.34){
+    // Small droplets in some of the cells. They belong to the nearest nucleus, whatever lies between, and cover the borders that they touch.
+    const n=px<1.4?hepPlain:k;
+    if(px<4&&h2(C[n],C[n+1],8622)<0.34){
       voro(x,y,6.4,0.7,8623);const r=mn(0.7+1.7*h2(vI,vJ,8624),cellInr(vI,vJ,6.4,0.7,8623)-0.2),c=aa(r-vF,px)*det(px,1.2,4);
       if(c>0&&hepOnce(vI,vJ,8623,x-vDx,y-vDy,(a,b)=>smallFat(a,b,r))){hepE=mix(hepE,0.03,c);hepH=mix(hepH,0.01,c)}}
     hepE*=1-0.10*sstep(0.6,0.2,zone)}
   else if(kind==='hepatitis-b'){
-    const g=groundGlass(i,j,X,Y);
+    const g=hepGlass(k);
     if(g){
       // An even, pale gray-pink inclusion fills the cell and leaves a clear rim. The nucleus is pushed aside.
       const m=glassBody(x,y,px,hb,depth)*(1-nuc)*cells*g,rim=(1-m)*sstep(0.35,1.1,mn(hb,depth-0.3))*cells*(1-nuc)*g;
@@ -723,7 +733,7 @@ function sickCytoplasm(x,y,px,k,hb,hm,hd,depth,zone,clear,hn,cells){
       if(m>0.5)gLab='Ground-glass hepatocyte'}}
   else if(kind==='hemochromatosis')hepIron(x,y,px,ironLoad(zone,z,X,Y)*(1-nuc)*sstep(0.2,1.6,depth),sstep(4.4,0.5,hb)*sstep(13,3,hm),true);
   else if(kind==='a1at'){
-    const p=globuleShare(zone,z,X,Y);
+    const n=px<1.4?hepPlain:k,p=globuleShare(zone,h2(C[n],C[n+1],8621),C[n+3],C[n+4]);   // (as the droplets)
     if(p>0&&px<5){
       const c=globule(x,y,px,p,depth,hb,clear);
       if(c>0){
@@ -741,6 +751,8 @@ function sickCytoplasm(x,y,px,k,hb,hm,hd,depth,zone,clear,hn,cells){
     // Pale, feathery cells beside the tract
     if(kind==='ecca'&&zone>0.7&&z<0.4){const f=0.45*cells*(1-nuc);hepE*=1-f*(0.6+0.5*speck(x/2.2,y/2.6))}}
 }
+let samePlain=false;   // whether the cell of the last answer (sameT) also has the nearest nucleus
+function plainCell(x,y){const k=hepK;hepCell(x,y);const n=hepK;hepK=k;hepB=hepM=99;return n}
 // A small droplet has to lie in one such cell, clear of its nucleus and of the large ones.
 function smallFat(a,b,r){
   if(livDepth(a,b)<r+0.6)return 0;
@@ -751,7 +763,8 @@ function smallFat(a,b,r){
 // The inclusion follows the outline of its cell, with rounded corners.
 function glassBody(x,y,px,hb,depth){return aa(sMin(hb,depth-0.3,7)-2.3+0.7*wave(x*0.21,y*0.21),px+0.9)}
 function glassShare(x,y){return 0.05+0.62*cloud(x,y,205,0.02)}
-function groundGlass(i,j,X,Y){return h2(i,j,8631)<glassShare(X,Y)?1:0}
+// Is the cell in slot k full of surface antigen? Kept with the cell.
+function hepGlass(k){const C=livPlates;if(!C[k+9])C[k+9]=h2(C[k],C[k+1],8631)<glassShare(C[k+3],C[k+4])?1:2;return C[k+9]===1?1:0}
 function ironLoad(zone,z,X,Y){return c01((0.06+1.05*sstep(0.10,1.0,zone)**1.5)*(0.50+0.8*z)*(0.7+0.6*vnoise(X/140,Y/130,8633)))}
 // Coarse brown granules, most of them along the canaliculi. near: 1 there, 0 far away.
 // Close up a granule is there or not as a whole (whole): its middle decides.
@@ -760,7 +773,7 @@ function ironMean(load,near){return (1-exp(-2.8*load))*(0.11+0.43*near)}
 function ironClump(x,y,near){return (0.75+5.2*near)*(0.35+1.3*vnoise(x/3.7,y/3.5,8637))}
 function ironAt(X,Y){
   if(livDepth(X,Y)<1.1)return 0;
-  hepCell(X,Y);if(hepK<0)return 0;
+  hepOwn(X,Y,5);if(hepK<0)return 0;
   const C=livPlates,k=hepK,b=hepB,m=hepM,u=C[k+5],v=C[k+6],p=X-C[k+3],q=Y-C[k+4],z=h2(C[k],C[k+1],8621);
   if(mn(hyp(p-u,q-v),hyp(p+u,q+v))<C[k+2]+1.1)return 0;
   voro3(X,Y,1150,0.55,63);sickGap(X,Y);

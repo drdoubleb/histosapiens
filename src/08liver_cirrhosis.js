@@ -30,8 +30,12 @@ function trabecula(x,y,size,wide,seed,stretch=1,turn=0,gaps=0){
   unitBorder(u,v,size,0.92,seed,size*0.13,1);
   // Across the long islands the measure is that of the slide, at their ends it is squeezed.
   const k=stretch>1?hyp(vNx/stretch,vNy):1;
+  pltI=vI;pltJ=vJ;pltB=vB/k;pltX=vDx*stretch*c-vDy*s;pltY=vDx*stretch*s+vDy*c;pltN=0;
   const K=2*(seed&15);return vBS/k-wide*(1-gaps+(1+2*gaps)*(vnoiseK(K,x/27,y/25,seed+1)-0.5)*1.5+0.8*gaps*(vnoiseK(K+1,x/90,y/85,seed+2)-0.5))
 }
+// Which island was asked for last, um to its border, open or not, and the way from its middle. pltN: 1 for the second of two nets that share a tumor.
+// pltU, pltV: the island of the other one
+let pltI=0,pltJ=0,pltB=0,pltX=0,pltY=0,pltN=0,pltU=0,pltV=0;
 // ----- a sheet of hepatocytes on a lattice of its own -----
 // T: what the tissue is like: size (um from cell to cell), seed, room(x,y): um of free plate around a place, nuc: half the size of a nucleus.
 // crowd: how blue the nuclei make it from farther off, grain: how clearly they still show there.
@@ -44,18 +48,55 @@ function sheetCell(x,y,T){
   shI=vI;shJ=vJ;shB=vB;shX=vDx;shY=vDy
 }
 let shT=null;   // whose cells are drawn
+// The sinusoids run between the cells, so a cell belongs to one island and ends at its border, where that is open as well as where it is closed. What
+// reaches beyond goes to the nearest cell there. An island without a cell of its own is one, and so is the end of a long island, more than homeFar sizes from
+// any other. shBare: 1 in such a cell. T.bed: the plates, T.room if not given.
+// Slots: 3 is 1 if the cell has a nucleus or its middle in a plate, 4 and 5 its site, 6 and 7 its island, 8 and 9 that of the second net
+const homeFar=1.6;
+let shHome=null,shBare=0,soI=1e9,soJ=1e9,soT=null,soAge=-1,soN=0;const soK=new Int32Array(25),soD=new Float64Array(25);
+function homeFind(a,b,A,p){
+  const T=shT,i=a-T.seed*HEPOWN,j=b,h=hi(i,j,T.seed),X=(i+0.5+((h&65535)/65536-0.5)*0.72)*T.size,Y=(j+0.5+((h>>>16)/65536-0.5)*0.72)*T.size,k=hepAt(hepSheets,a,b,sheetPlace),N=hepSheets.a,z=N[k+3];
+  let u=N[k+4],v=N[k+5];
+  if(!z){u=X;v=Y;for(let n=0;n<4;n++){const U=u+1.5*wave(u*0.079+11,v*0.079),V=v+1.5*wave(v*0.079+57,u*0.079);u+=X-U;v+=Y-V}}
+  if((T.bed||T.room)(u,v)<2.4&&!z)return;
+  A[p+3]=1;A[p+4]=X;A[p+5]=Y;A[p+6]=pltN?pltU:pltI;A[p+7]=pltN?pltV:pltJ;A[p+8]=pltN?pltI:pltU;A[p+9]=pltN?pltJ:pltV
+}
+// Call it when the plates have just been asked for at this place. d: the depth there
+function sheetHome(x,y,T,d){
+  const X=x+1.5*wave(x*0.079+11,y*0.079),Y=y+1.5*wave(y*0.079+57,x*0.079),S=T.size,i=floor(X/S),j=floor(Y/S),I=pltI,J=pltJ,s=pltN?8:6,D=soD,own=T.seed*HEPOWN;
+  if(!shHome)shHome=hepTable(256,10);
+  const A=shHome.a;shT=T;
+  if(i!==soI||j!==soJ||T!==soT||soAge!==cellAge){
+    for(let c=0;c<9;c++)soK[c]=hepAt(shHome,i+c%3-1+own,j+floor(c/3)-1,homeFind);
+    soI=i;soJ=j;soT=T;soAge=cellAge;soN=9}
+  let m=-1,e=1e9,b=pltB;
+  for(;;){
+    for(let c=0;c<soN;c++){
+      const k=soK[c];D[c]=1e9;if(!A[k+3]||A[k+s]!==I||A[k+s+1]!==J)continue;
+      const u=X-A[k+4],v=Y-A[k+5],f=D[c]=u*u+v*v;if(f<e){e=f;m=c}}
+    if(soN>9||e<1.29*S*S)break;
+    // The nearest may lie beyond the squares around this one.
+    for(let c=0;c<25;c++){const g=c%5-2,h=floor(c/5)-2;if(g*g>1||h*h>1)soK[soN++]=hepAt(shHome,i+g+own,j+h,homeFind)}}
+  // Across a closed border the way in um, as in sheetSharp
+  if(b<1.8&&d>0.3){const bed=T.bed||T.room,f=(P,Q)=>{bed(P,Q);return pltI===I&&pltJ===J?pltB:-pltB};regKeep();const g=hyp(f(x+0.5,y)-b,f(x,y+0.5)-b)/0.5;regBack();b/=mx(0.3,g)}
+  const far=m<0?99:sqrt(e)-homeFar*S;b=mn(b,abs(far));
+  if(far>0){shI=3e5+(I&4095);shJ=J;shB=b;shX=pltX;shY=pltY;shBare=1;return}
+  const M=soK[m];
+  for(let c=0;c<soN;c++)if(c!==m&&D[c]<1e8){const k=soK[c],u=A[k+4]-A[M+4],v=A[k+5]-A[M+5],f=0.5*(D[c]-e),g=u*u+v*v;if(f*f<b*b*g)b=f/sqrt(g)}
+  shBare=0;shI=A[M]-own;shJ=A[M+1];shB=b;shX=X-A[M+4];shY=Y-A[M+5]
+}
 function sheetPlace(a,b,A,p){
   const T=shT,i=a-T.seed*HEPOWN,j=b,h=hi(i,j,T.seed),X=(i+0.5+((h&65535)/65536-0.5)*0.72)*T.size,Y=(j+0.5+((h>>>16)/65536-0.5)*0.72)*T.size;
   // back through the bend of the borders
   let u=X,v=Y;for(let n=0;n<4;n++){const U=u+1.5*wave(u*0.079+11,v*0.079),V=v+1.5*wave(v*0.079+57,u*0.079);u+=X-U;v+=Y-V}
   const r=T.nuc*(T.vary?T.vary(u,v):1)*(0.86+0.30*h2(i,j,T.seed+3));
   // Most nuclei have plenty of room where they are.
-  const free=T.room(u,v);sheetCell(u,v,T);
+  const free=mn(T.room(u,v),pltB),I=pltI,J=pltJ;sheetCell(u,v,T);
   if(free>1.4*r+1.5&&shI===i&&shJ===j&&shB>r+0.5){A[p+3]=r;A[p+4]=u;A[p+5]=v;return}
   // The others start a step away from the wall.
   const need=mx(0,mn(6,1.2*r+1-free));
-  if(need){const p=T.room(u+1.5,v)-T.room(u-1.5,v),q=T.room(u,v+1.5)-T.room(u,v-1.5),l=hyp(p,q);if(l>0.3){u+=need*p/l;v+=need*q/l}}
-  fitInside(u,v,r,0.94,1,0,(P,Q)=>{if(T.room(P,Q)<=0.9)return false;sheetCell(P,Q,T);return shI===i&&shJ===j&&shB>0.35},4,0.70*r);
+  if(need){const f=(P,Q)=>{const e=T.room(P,Q);return mn(e,pltI===I&&pltJ===J?pltB:-pltB)},p=f(u+1.5,v)-f(u-1.5,v),q=f(u,v+1.5)-f(u,v-1.5),l=hyp(p,q);if(l>0.3){u+=need*p/l;v+=need*q/l}}
+  fitInside(u,v,r,0.94,1,0,(P,Q)=>{if(T.room(P,Q)<=0.9||pltB<=0.9||pltI!==I||pltJ!==J)return false;sheetCell(P,Q,T);return shI===i&&shJ===j&&shB>0.35},4,0.70*r);
   A[p+3]=fitR;A[p+4]=u+fitX;A[p+5]=v+fitY
 }
 function sheetNucleus(x,y,px,T,dens,ves){
@@ -75,16 +116,17 @@ let hepSheets=null;
 // plate(x,y): the depth d as a function of the place
 function sheetSharp(x,y,px,d,plate){
   if(d>1.6||d<-0.6||px>1.9)return d;
-  const u=(plate(x+0.5,y)-d)/0.5,v=(plate(x,y+0.5)-d)/0.5,g=hyp(u,v);return g<0.8?mx(-0.6,mn(1.6,d/mx(0.16,g))):d
+  const i=pltI,j=pltJ,b=pltB,p=pltX,q=pltY,n=pltN,s=pltU,t=pltV,u=(plate(x+0.5,y)-d)/0.5,v=(plate(x,y+0.5)-d)/0.5,g=hyp(u,v);
+  pltI=i;pltJ=j;pltB=b;pltX=p;pltY=q;pltN=n;pltU=s;pltV=t;return g<0.8?mx(-0.6,mn(1.6,d/mx(0.16,g))):d
 }
 function sheetDraw(x,y,px,T,d,E0,H0){
   const w=det(px,3,12),cells=det(px,1.8,3.6),fine=det(px,0.6,1),open=aa(-d*(1+1.3*det(px,1,3)),px+1.3),lining=line(abs(d-0.6),0.44,px+0.84);
   let n=0,tone=1,edge=0,m=0.11*(T.crowd||1);shB=99;shI=shJ=shN=shR=0;
   if((cells||hepStain>5||T.grain&&px<16)&&d>-2-0.6*px){
-    sheetCell(x,y,T);
-    if(cells)n=sheetNucleus(x,y,px,T,T.dens||1.55,T.ves||0.85);
+    shBare=0;if(cells)sheetHome(x,y,T,d);else sheetCell(x,y,T);
+    if(cells&&!shBare)n=sheetNucleus(x,y,px,T,T.dens||1.55,T.ves||0.85);
     // Where nuclei are crowded, a soft disc in the middle of each cell stands in for them from farther off. Its mean is that of the nuclei.
-    if(T.grain&&cells<1)m*=1+(aa(T.nuc-hyp(shX,shY),px)*T.size*T.size/(PI*T.nuc*T.nuc)-1)*T.grain*det(px,5,16);
+    if(T.grain&&cells<1)m*=1+(aa(shBare?-9:T.nuc-hyp(shX,shY),px)*T.size*T.size/(PI*T.nuc*T.nuc)-1)*T.grain*det(px,5,16);
     tone=1+0.13*(h2(shI,shJ,T.seed+6)-0.5);edge=fine*line(shB,0.40,px+0.3)*sstep(0.4,2.2,d)}
   hepOpen=open;hepNuc=cells?mn(1,shN):0;
   let e=(E0+0.093*speck(x/20,y/20)-0.042*sstep(0.8,2.9,px))*tone+0.27*edge-0.10*hepNuc*cells,h=H0+mix(m,n,cells)+0.1*lining+0.09*edge;

@@ -91,8 +91,8 @@ function ihNet(x,y){ihPatch(x,y);return trabecula(x,y,66,12+32*ihO,9503,1.5,0.9,
 function ihBed(x,y,g){
   ihPatch(x,y);
   const t=ihW,u=x+240*wave(x/1400+31,y/1300)+85*wave(y/500+13,x/540)+26*wave(y/118+15,x/131),v=y+240*wave(y/1350+27,x/1450)+85*wave(x/520+41,y/490)+26*wave(x/126+21,y/113);
-  const a=trabecula(u,v,32,2.6,9541,1.3,2.2,0.38)+2.2*t-1.7*sstep(70,4,g);
-  return t>0?sMin(a,ihNet(x,y),9):a
+  const b=t>0?ihNet(x,y):0,a=trabecula(u,v,32,2.6,9541,1.3,2.2,0.38)+2.2*t-1.7*sstep(70,4,g);   // (last, for its islands are those of the cells)
+  return t>0?sMin(a,b,9):a
 }
 function ihFat(x,y){ihPatch(x,y);return ihN>0.50?benignFat(x,y,ihFatFind):99}
 function ihFatFind(i,j,A,s){
@@ -106,7 +106,7 @@ function ihClosed(x,y,g){const b=mn(ihBed(x,y,g),g+1),f=ihQ=ihFat(x,y);return f<
 function ihPlate(x,y){return hmJoined(ihClosed(x,y,ihTract(x,y)),x,y,massIn(x,y,'iha'))}
 function ihFree(x,y){return mn(mn(ihPlate(x,y),ihFat(x,y)+0.6),massIn(x,y,'iha'))}
 function ihWall(x,y){return ihTract(x,y)<6||massIn(x,y,'iha')<4.4?9:ihPlate(x,y)}
-const IHT={size:23.4,seed:9537,nuc:3.75,ves:0.84,dens:1.55,room:ihFree};
+const IHT={size:23.4,seed:9537,nuc:3.75,ves:0.84,dens:1.55,room:ihFree,bed:ihPlate};
 // ----- between the plates -----
 const ihCordAt=(x,y)=>{const d=ihTract(x,y);return ihK===1?septalCord(x,y,d,fvG,0.64):-99};
 const ihStrandAt=(x,y)=>{const d=ihTract(x,y);return fnStrand(x,y,d,fvG)};

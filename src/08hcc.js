@@ -112,7 +112,9 @@ function plugFind(a,b,A,p){
   const I=i+m%3-1,J=j+floor(m/3)-1,first=j<J||j===J&&i<I,e=first?i:I,f=first?j:J,q=h2(e,f,9193);if(q>=0.36)return;
   let x=(X+U)/2,y=(Y+V)/2;const P=x,Q=y,z=h2(f,e,9193),l=1+0.9*h2(e,f,9194);
   for(let n=0;n<4;n++){const u=x+1.5*wave(x*0.079+11,y*0.079),v=y+1.5*wave(y*0.079+57,x*0.079);x+=P-u;y+=Q-v}   // back through the bend of the walls
-  if(q>=T.bile(x,y))return;
+  if(q>=T.bile(x,y)||(T.bed||T.room)(x,y)<1.1+2.2)return;
+  // Both lie in the island of this place, or there is no wall between them here.
+  const H=shHome.a,h=pltN?8:6;for(const k of [hepAt(shHome,a,b,homeFind),hepAt(shHome,I+o,J,homeFind)])if(!H[k+3]||H[k+h]!==pltI||H[k+h+1]!==pltJ)return;
   const c=(Y-V)/g,s=(U-X)/g,N=hepSheets.a;let r=mn(1.3+1.8*z*z,T.room(x,y)-2.2);
   // clear of both nuclei
   for(const k of [hepAt(hepSheets,a,b,sheetPlace),hepAt(hepSheets,I+o,J,sheetPlace)])if(N[k+3]){const u=N[k+4]-x,v=N[k+5]-y,d=hyp(u,v)+1e-6;r=mn(r,(d-1.04*N[k+3]-0.4)/(1+(l-1)*abs(u*c+v*s)/d))}
