@@ -56,6 +56,10 @@ At **Portal triad**, follow the edge of the tract. Whole hepatocytes of the limi
 
 ![A normal portal tract, its limiting plate and the portal triad](portal-tract.webp)
 
+**Before and after the revision.** The tract used to be a polygon with the corners of the lattice behind it, its collagen ran straight, and the sinusoids went up to it in parallel. Now the outline is smooth, the collagen bends around the triad and the sinusoids branch.
+
+![A portal tract, its edge and a lobule before the revision above and after it below](portal-tract-before.webp)
+
 ## Acini and skin appendages
 
 Compare **Pancreas** with **Centroacinar cell**. The pale cell by the acinar lumen is the start of the intercalated duct. In salivary and lacrimal glands, occasional flattened myoepithelial nuclei sit at the base of the secretory cells. In **Eccrine duct**, compare the two layers of dark cells with the paler secretory coil. In the ear canal, ceruminous glands have broader lumens, pigmented secretion and apical blebs.
