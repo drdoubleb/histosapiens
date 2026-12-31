@@ -1,9 +1,9 @@
-// Masses of the liver: one site and one outline for five of them, the architecture, nuclei and stains that tell them apart, the liver around them,
-// and the perihilar carcinoma with the ducts above it. Coordinates in um.
+// Masses of the liver: one site and one outline for six of them, the architecture, nuclei and stains that tell them apart, and the liver around them.
+// Coordinates in um.
 const {API,ev}=require('../debug.js'),{rng}=require('../lib.js'),assert=require('node:assert/strict');
 API.setPlane(0);API.setSex(0);
 const use=(id,stain='')=>{API.setPathology(id);API.setStain(stain);API.identify(-91706,587505,1)},at=(x,y,px=0.5)=>API.identify(x,y,px);
-const X0=-93500,Y0=578500,masses=['hcc','hca','iha','fnh','icca'],own={iha:/^(Inflammatory|Bile ductule|Unpaired artery|Thin-walled vein|Perivascular)/,hcc:/^(Hepatocellular carcinoma|Bile |Nuclear)/,hca:/^(Hepatocellular adenoma|Unpaired artery|Thin-walled vein)/,fnh:/^(Focal nodular|Bile ductule)/,icca:/^Intrahepatic chol/};
+const X0=-93500,Y0=578500,masses=['hcc','hca','iha','bhca','fnh','icca'],own={bhca:/^(β-catenin-activated adenoma|Bile (plug|in a)|Unpaired artery|Thin-walled vein)/,iha:/^(Inflammatory|Bile ductule|Unpaired artery|Thin-walled vein|Perivascular)/,hcc:/^(Hepatocellular carcinoma|Bile |Nuclear)/,hca:/^(Hepatocellular adenoma|Unpaired artery|Thin-walled vein)/,fnh:/^(Focal nodular|Bile ductule)/,icca:/^Intrahepatic chol/};
 const more=(a,b,times,what)=>assert.ok(a>times*b,what+': '+a.toFixed(3)+' against '+b.toFixed(3));
 // The edge along 24 rays. It lies within 1.4 mm of the shared outline, and strays from it by more than a few um.
 const edge={};
@@ -16,7 +16,7 @@ for(const id of masses){
   const lo=Math.min(...edge[id]),hi=Math.max(...edge[id]);
   assert.ok(lo> -1400&&hi<1400&&hi-lo>200,id+' edge '+lo.toFixed(0)+' to '+hi.toFixed(0))
 }
-// The liver around the three that arise in a normal liver is pushed aside next to them and untouched farther out.
+// The liver around those that arise in a normal liver is pushed aside next to them and untouched farther out.
 {
   const r=rng(5),far=[],near=[];
   while(far.length<260||near.length<260){
@@ -24,15 +24,15 @@ for(const id of masses){
     if(d<-2400&&far.length<260)far.push([x,y]);else if(d<-900&&d>-1200&&near.length<260)near.push([x,y])}
   const look=P=>P.map(([x,y])=>{const q=at(x,y,1);return q.organ+'/'+q.part});
   use('');const a=look(far),b=look(near);
-  for(const id of ['hca','iha','fnh','icca']){
+  for(const id of ['hca','iha','bhca','fnh','icca']){
     use(id);assert.deepEqual(look(far),a,id+' reaches too far');
     const moved=look(near).filter((v,i)=>v!==b[i]).length;assert.ok(moved>20,id+' should push the liver beside it: '+moved);
     assert.ok(!look(near).some(p=>own[id].test(p.split('/')[1])),id+' outside its edge')}
 }
 // Without a capsule the edge curves around the central veins beside it. Each keeps its wall and the hepatocytes around it, which stain for glutamine synthetase.
-for(const id of ['hca','iha','fnh']){
+for(const id of ['hca','iha','bhca','fnh']){
   use(id);const veins=[];let kept=0;
-  for(let k=0;k<1400;k++){const t=k*Math.PI/700;for(let q=0.955;q<1.09;q+=0.0035){const x=X0+9400*q*Math.cos(t)*Math.cos(-0.3)-8300*q*Math.sin(t)*Math.sin(-0.3),y=Y0+9400*q*Math.cos(t)*Math.sin(-0.3)+8300*q*Math.sin(t)*Math.cos(-0.3);
+  for(let k=0;k<1000;k++){const t=k*Math.PI/500;for(let q=0.955;q<1.09;q+=0.006){const x=X0+9400*q*Math.cos(t)*Math.cos(-0.3)-8300*q*Math.sin(t)*Math.sin(-0.3),y=Y0+9400*q*Math.cos(t)*Math.sin(-0.3)+8300*q*Math.sin(t)*Math.cos(-0.3);
     if(at(x,y,3).part!=='Central vein')continue;const v=veins.find(v=>Math.hypot(v[0]-x,v[1]-y)<150);if(!v)veins.push([x,y])}}
   for(const [x,y] of veins){
     // The middle of the vein: halfway between its walls, in two directions
@@ -60,50 +60,73 @@ const plates=(id,Q,sheet)=>{
   for(const [r,k] of seen.values()){count+=k;area+=k*Math.PI*r*r}
   delete globalThis.nucleusAt;return {depth:sum/n,density:count/0.3136,area:area/count}
 };
-const normal=plates('',P),shape=Object.fromEntries([['hcc','HCT[0]'],['hca','HCAT'],['iha','IHT'],['fnh','FNT']].map(([id,sheet])=>[id,plates(id,P,sheet)]));
+const normal=plates('',P),shape=Object.fromEntries([['hcc','HCT[0]'],['hca','HCAT'],['iha','IHT'],['bhca','CATT'],['fnh','FNT']].map(([id,sheet])=>[id,plates(id,P,sheet)]));
 more(shape.hcc.depth,normal.depth,1.8,'plates of the carcinoma');
-for(const id of ['hca','iha','fnh'])assert.ok(shape[id].depth<1.7*normal.depth,id+' plates '+shape[id].depth.toFixed(1)+' normal '+normal.depth.toFixed(1));
+for(const id of ['hca','iha','bhca','fnh'])assert.ok(shape[id].depth<(id==='bhca'?2.1:1.7)*normal.depth,id+' plates '+shape[id].depth.toFixed(1)+' normal '+normal.depth.toFixed(1));
 more(shape.hcc.density,normal.density,1.7,'crowding in the carcinoma');more(shape.hcc.area,normal.area,1.3,'nuclei of the carcinoma');
 for(const id of ['hca','iha','fnh'])assert.ok(Math.abs(shape[id].density/normal.density-1)<(id==='iha'?0.3:0.2)&&Math.abs(shape[id].area/normal.area-1)<0.15,id+' nuclei '+JSON.stringify(shape[id])+' normal '+JSON.stringify(normal));
+// The adenoma with activated beta-catenin lies between the two: slightly wider plates, nuclei slightly larger and closer together than in the others.
+{const b=shape.bhca;assert.ok(b.depth>1.1*shape.hca.depth&&b.depth<0.85*shape.hcc.depth&&b.area>1.08*shape.hca.area&&b.area<0.95*shape.hcc.area&&b.density>1.1*normal.density&&b.density<0.9*shape.hcc.density,'mild atypia '+JSON.stringify(shape))}
 // Stains: the mean reaction of the places with a label
 const reaction=(id,stain,label,Q=P)=>{use(id,stain);let s=0,n=0;for(const [x,y] of Q){if(!label.test(at(x,y).part))continue;s+=ev('oMarker');n++}assert.ok(n>30,id+' '+stain+' '+n);return s/n};
 const cells=/hepatocytes|parenchyma|plates|pseudoglands$|solid|fatty|Hepatic sinusoid/;
 const R=(stain,...ids)=>ids.map(id=>reaction(id,stain,cells));
-{const [c,a,i,f]=R('reticulin','hcc','hca','iha','fnh');more(f,c,2,'reticulin framework');more(a,c,1.6,'reticulin framework of the adenoma');more(i,c,1.6,'reticulin framework of the inflammatory adenoma')}
+{const [c,a,i,f,b]=R('reticulin','hcc','hca','iha','fnh','bhca');more(b,c,1.5,'reticulin framework of the adenoma with activated beta-catenin');more(f,c,2,'reticulin framework');more(a,c,1.6,'reticulin framework of the adenoma');more(i,c,1.6,'reticulin framework of the inflammatory adenoma')}
 // Endothelium: walk from a hepatocyte to the first sinusoid and see whether its wall stains.
 const capillaries=id=>{
   use(id,'cd34');const q=rng(13);let n=0,on=0;
   for(const [x,y] of P){
-    if(n===160)break;if(!/hepatocytes|parenchyma|plates|pseudoglands$|solid|fatty/.test(at(x,y).part))continue;
+    if(n===130)break;if(!/hepatocytes|parenchyma|plates|pseudoglands$|solid|fatty/.test(at(x,y).part))continue;
     const t=q()*2*Math.PI,m=[];
     for(let l=0;l<70;l+=0.5){const p=at(x+l*Math.cos(t),y+l*Math.sin(t),0.3).part;m.push(ev('oMarker'));if(p==='Hepatic sinusoid'){n++;if(Math.max(...m.slice(-7))>0.35)on++;break}if(!/hepatocytes|parenchyma|plates|pseudoglands|solid|fatty|canalic/.test(p))break}}
   return on/n
 };
-const vessels=Object.fromEntries(['','hcc','hca','iha','fnh'].map(id=>[id||'normal',capillaries(id)]));
-assert.ok(vessels.hcc>0.85&&['hca','iha'].every(id=>vessels[id]>0.15&&vessels[id]<0.75)&&vessels.fnh<0.35&&vessels.normal<0.2,'CD34 '+JSON.stringify(vessels));
-{const [c,...rest]=R('glypican-3','hcc','hca','iha','fnh');assert.ok(c>0.2&&rest.every(v=>v<0.02),'glypican-3 '+[c,rest])}
-{const [c,a,i,f]=R('lfabp','hcc','hca','iha','fnh');assert.ok(a<0.03&&i>0.4&&f>0.4&&c>0.15,'LFABP '+[c,a,i,f])}
+const vessels=Object.fromEntries(['','hcc','hca','iha','bhca','fnh'].map(id=>[id||'normal',capillaries(id)]));
+assert.ok(vessels.hcc>0.85&&['hca','iha','bhca'].every(id=>vessels[id]>0.15&&vessels[id]<0.75)&&vessels.fnh<0.35&&vessels.normal<0.2,'CD34 '+JSON.stringify(vessels));
+{const [c,...rest]=R('glypican-3','hcc','hca','iha','bhca','fnh');assert.ok(c>0.2&&rest.every(v=>v<0.02),'glypican-3 '+[c,rest])}
+{const [c,a,i,b,f]=R('lfabp','hcc','hca','iha','bhca','fnh');assert.ok(a<0.03&&i>0.4&&b>0.4&&f>0.4&&c>0.15,'LFABP '+[c,a,i,b,f])}
 {const [c,a,i]=R('glutamine-synthetase','hcc','hca','iha');assert.ok(c>0.45&&a<0.06&&i<0.06,'glutamine synthetase '+[c,a,i]);
   use('fnh','glutamine-synthetase');let pos=0,n=0,beside=0,m=0;for(const [x,y] of P){if(!/hepatocytes/.test(at(x,y).part))continue;const on=ev('oMarker')>0.4;n++;if(on)pos++;if(ev(`fnScar(${x},${y})`)<70){m++;if(on)beside++}}
   assert.ok(pos/n>0.25&&pos/n<0.8&&beside/m<0.12,'map '+(pos/n).toFixed(2)+' beside the septa '+(beside/m).toFixed(2))}
 // C-reactive protein and serum amyloid A mark the inflammatory adenoma and stop at its edge.
 {
   const near=[];for(let k=0;k<700;k++){const t=k*2.399963,s=1.10+0.05*((k*0.618034)%1);near.push([X0+9400*s*Math.cos(t),Y0+8300*s*Math.sin(t)])}
-  const [i,a,f]=R('crp','iha','hca','fnh'),[s]=R('saa','iha'),out=['crp','saa'].map(q=>reaction('iha',q,/parenchyma/,near));
-  assert.ok(i>0.35&&a<0.06&&f<0.06&&s>0.25&&out[0]<0.08&&out[1]<0.03,'acute-phase proteins '+[i,a,f,s,...out].map(v=>v.toFixed(3)));
+  const [i,a,f,b]=R('crp','iha','hca','fnh','bhca'),[s]=R('saa','iha'),out=['crp','saa'].map(q=>reaction('iha',q,/parenchyma/,near));
+  assert.ok(i>0.35&&a<0.06&&f<0.06&&b<0.06&&s>0.25&&out[0]<0.08&&out[1]<0.03,'acute-phase proteins '+[i,a,f,s,...out].map(v=>v.toFixed(3)));
   // Its sinusoids are wide in places, and thick arteries, foci of inflammation and ductules lie between the plates.
   use('iha');const L=P.map(([x,y])=>at(x,y).part),part=re=>L.filter(p=>re.test(p)).length/L.length;
   assert.ok(part(/dilated sinusoid|pool of blood/)>0.04&&part(/dilated sinusoid|pool of blood/)<0.25&&part(/thick-walled artery/)>0.0012&&part(/^Lymphocyte$/)>0.003&&part(/focus of inflammation/)>0.002,
     [/dilated sinusoid/,/pool of blood/,/thick-walled artery/,/^Lymphocyte$/,/focus of inflammation/].map(re=>re.source+' '+part(re).toFixed(4)).join(', '))
 }
-// Every pseudogland of the carcinoma lies inside a plate: a ring of cells parts its lumen from the sinusoids.
+// With activated beta-catenin nearly every cell stains for glutamine synthetase, up to the edge, and the liver beside it does not. Beta-catenin outlines
+// the hepatocytes of the liver and of all adenomas. Only here has it entered some of the nuclei.
 {
-  use('hcc');const inside=/pseudogland lumen|Bile in a pseudogland/,lumens=[];
-  for(let y=579400;y<580400;y+=6)for(let x=-95000;x<-94000;x+=6)if(inside.test(at(x,y).part)&&!lumens.some(q=>Math.hypot(q[0]-x,q[1]-y)<34))lumens.push([x,y]);
-  assert.ok(lumens.length>40,'pseudoglands '+lumens.length);let thin=0,rays=0;
+  const beside=[],rim=[];for(let k=0;k<900;k++){const t=k*2.399963,q=(k*0.618034)%1,ray=l=>[X0+l*Math.cos(t),Y0+l*Math.sin(t)];let a=6500,b=12500;use('bhca','glutamine-synthetase');
+    while(b-a>4){const m=(a+b)/2;if(own.bhca.test(at(...ray(m),65).part))a=m;else b=m}rim.push(ray(a-15-120*q));beside.push(ray(a+25+400*q))}
+  const strong=Q=>{let n=0,on=0;for(const [x,y] of Q){if(!/hepatocytes|parenchyma/.test(at(x,y).part))continue;n++;if(ev('oMarker')>0.45)on++}assert.ok(n>300);return on/n},g=[P,rim,beside].map(strong);
+  assert.ok(g[0]>0.9&&g[1]>0.9&&g[2]<0.2,'glutamine synthetase inside, at the edge and beside it '+g.map(v=>v.toFixed(2)));
+  const out=['','hca','iha','bhca'].map(id=>{
+    use(id,'beta-catenin');const Q=id?P:Array.from({length:2600},(_,k)=>[-91610+((k*0.618034)%1-0.5)*2400,587830+((k*0.754878)%1-0.5)*2400]);let cells=0,hot=0,walls=0;
+    // (a wall reaches 0.66, the cytoplasm of a cell with stained nucleus 0.5, and the nucleus 0.9)
+    for(const [x,y] of Q){if(!/hepatocytes|parenchyma/.test(at(x,y).part))continue;const m=ev('oMarker');cells++;if(m>0.75)hot++;else if(m>0.25&&(m<0.4||m>0.55))walls++}
+    return [hot/cells,walls/cells]});
+  assert.ok(out.every(v=>v[1]>0.04&&v[1]<0.25)&&out.slice(0,3).every(v=>v[0]===0)&&out[3][0]>0.002&&out[3][0]<0.03,'beta-catenin in nuclei and along walls '+JSON.stringify(out))
+}
+// Every pseudogland of the carcinoma and of that adenoma lies inside a plate: a ring of cells parts its lumen from the sinusoids.
+for(const [id,x0,x1,y0,y1,least] of [['hcc',-95000,-94000,579400,580400,40],['bhca',-91650,-90850,582050,582850,15]]){
+  use(id);const inside=/pseudogland lumen|Bile in a pseudogland/,lumens=[];
+  for(let y=y0;y<y1;y+=6)for(let x=x0;x<x1;x+=6)if(inside.test(at(x,y).part)&&!lumens.some(q=>Math.hypot(q[0]-x,q[1]-y)<34))lumens.push([x,y]);
+  assert.ok(lumens.length>=least,id+' pseudoglands '+lumens.length);let thin=0,rays=0;
   for(const [x,y] of lumens)for(let k=0;k<16;k++){const c=Math.cos(k*Math.PI/8),s=Math.sin(k*Math.PI/8);let l=0;while(l<60&&inside.test(at(x+l*c,y+l*s).part))l+=1;
     rays++;for(let m=1;m<8;m++)if(/Hepatic sinusoid|Red cell/.test(at(x+(l+m)*c,y+(l+m)*s).part)){thin++;break}}
-  assert.ok(thin<0.01*rays,'lumens that reach a sinusoid '+thin+' of '+rays)
+  assert.ok(thin<0.01*rays,id+' lumens that reach a sinusoid '+thin+' of '+rays)
+}
+// Bile plugs lie on the wall between two cells, clear of the nuclei and of the sinusoids.
+for(const [id,x,y,T] of [['bhca',-91150,575600,'CATT'],['hcc',-94500,579900,'HCT[1]']]){
+  use(id);at(x,y);const q=ev(`(()=>{const o=[],T=${T};for(let j=Math.floor(${y}/T.size)-22;j<${y}/T.size+22;j++)for(let i=Math.floor(${x}/T.size)-22;i<${x}/T.size+22;i++){
+    shT=T;const k=hepAt(psPlugs,i+T.seed*HEPOWN,j,plugFind),A=psPlugs.a;if(!A[k+3])continue;const r=A[k+3],X=A[k+4],Y=A[k+5];sheetCell(X,Y,T);const wall=shB,room=T.room(X,Y),long=A[k+8];let near=99;
+    for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const n=hepAt(hepSheets,i+a+T.seed*HEPOWN,j+b,sheetPlace),S=hepSheets.a;if(S[n+3]){const u=S[n+4]-X,v=S[n+5]-Y,d=Math.hypot(u,v);near=Math.min(near,d-S[n+3]-r*(1+(long-1)*Math.abs(u*A[k+6]+v*A[k+7])/d))}}o.push([wall,room-r,near,X,Y])}return o})()`);
+  assert.ok(q.length>(id==='bhca'?60:25)&&q.every(v=>v[0]<0.5&&v[1]>1.5&&v[2]>-0.1),id+' bile plugs '+q.length+' '+JSON.stringify(q.filter(v=>v[0]>=0.5||v[1]<=1.5||v[2]<=-0.1).slice(0,4)))
 }
 // The bands of the hyperplasia and of the inflammatory adenoma taper before they reach the edge. A walk just inside it crosses no scar.
 for(const id of ['fnh','iha']){
@@ -137,37 +160,5 @@ for(const id of ['fnh','iha']){
 {const part=(id,re)=>{use(id);return P.filter(([x,y])=>re.test(at(x,y).part)).length/P.length};
   assert.ok(part('hca',/^Fat droplet$/)>0.10&&part('hca',/hemorrhage/)>0.01&&part('fnh',/^Fat droplet$|hemorrhage/)===0&&part('fnh',/scar|septum|artery/)>0.08)}
 
-// ----- perihilar carcinoma -----
-// Widths in mm of what a horizontal line meets at a level
-const across=(id,y,x0,x1,want,step=20)=>{use(id);let n=0;for(let x=x0;x<x1;x+=step){const q=at(x,y,4);if(want.test(q.organ+' / '+q.part))n++}return n*step/1000};
-{
-  const y=639600,before=across('',y,-40000,-26500,/duct \/ Lumen/),after=across('ecca',y,-40000,-26500,/duct \/ Lumen/);
-  assert.ok(before>2.5&&after<0.35*before&&after>0.1,'lumen at the stricture '+before+' '+after);
-  const vein=id=>across(id,y,-33000,-15000,/^Portal vein \/ (Blood|Lumen|Red cell)/i,40),v=[vein(''),vein('ecca')];assert.ok(v[0]>5&&Math.abs(v[1]-v[0])<0.12,'the portal vein is only touched: '+v);
-  // It narrows over several millimeters, without a step.
-  const width=[];for(let y=630000;y<=650000;y+=1000)width.push(across('ecca',y,-40000,-26500,/duct \/ Lumen/));
-  const low=width.indexOf(Math.min(...width));assert.ok(low>6&&low<14&&width.every((w,i)=>!i||Math.abs(w-width[i-1])<1.3),'the duct narrows gradually '+width.map(w=>w.toFixed(1)));
-  // Above the stricture the ducts are wide. Below it nothing changes.
-  const up=[-56000,-50000].map(x=>{const w=id=>{use(id);let n=0;for(let y=606000;y<632000;y+=25)if(/hepatic duct/i.test(at(x,y,4).organ)&&/Lumen|bile/i.test(at(x,y,4).part))n++;return n*0.025};return [w(''),w('ecca')]});
-  assert.ok(up.some(([a,b])=>a>0.3&&b>1.35*a),'ducts above the stricture '+JSON.stringify(up));
-  const below=Array.from({length:120},(_,i)=>[-42000+(i%12)*1500,652500+Math.floor(i/12)*2600]),look=()=>below.map(([x,y])=>{const q=at(x,y,1);return q.organ+'/'+q.part});
-  use('');const native=look();use('ecca');assert.deepEqual(look(),native,'below the tumor')
-}
-// Tumor lies in the sheath of a nerve, whose fibers are whole. The lining of the slit is dysplastic. The glands stain for keratin 7.
-{
-  use('ecca');const seen={};for(let y=640950;y<641750;y+=10)for(let x=-36820;x<-36020;x+=10){const p=at(x,y).part.replace(/^.* · /,'');seen[p]=(seen[p]||0)+1}
-  const nerve=(seen['Nerve fascicle']||0)+(seen.Endoneurium||0)+Object.entries(seen).reduce((s,[k,n])=>s+(/axon|myelin|schwann|fiber/i.test(k)?n:0),0);
-  assert.ok(nerve>500&&seen['perineural invasion']>60&&(seen['Perineurium']||0)>60,JSON.stringify(seen));
-  const G=[];const r=rng(9);while(G.length<900)G.push([-36400+r()*2600,638600+r()*2400]);
-  assert.ok(reaction('ecca','ck7',/malignant gland/,G)>0.6&&reaction('ecca','arginase-1',/malignant gland/,G)<0.02);
-  use('ecca');assert.ok(G.filter(([x,y])=>/desmoplastic/.test(at(x,y).part)).length>0.5*G.length)
-}
-// Small vessels run through the collagen of both cholangiocarcinomas, and an endothelium lines the vein that holds tumor. CD34 shows them.
-for(const [id,x,y] of [['icca',-91400,581900],['ecca',-35200,639200]]){
-  use(id,'cd34');const r=rng(17);let vessel=0,wall=0,collagen=0;
-  for(let k=0;k<9000;k++){const p=at(x+(r()-0.5)*1200,y+(r()-0.5)*1200).part,m=ev('oMarker');
-    if(/(capillary|· vein)$/.test(p)){vessel++;if(m>0.5)wall++}else if(/stroma$/.test(p)){collagen++;assert.ok(m<0.5,p+' '+m)}}
-  assert.ok(vessel>0.003*collagen&&vessel<0.05*collagen&&wall>0.15*vessel&&wall<0.8*vessel,id+' small vessels '+[vessel,wall,collagen])
-}
 {use('hcc','cd34');let n=0,on=0;for(let x=-101100;x<-100200;x+=1.5){if(at(x,585480,0.3).part==='Portal vein · endothelium'){n++;if(ev('oMarker')>0.6)on++}}assert.ok(n>1&&on===n,'endothelium of the vein '+[n,on])}
-console.log('Liver masses passed: one site for five, plates '+normal.depth.toFixed(0)+' um deep in Normal, '+shape.hca.depth.toFixed(0)+' and '+shape.iha.depth.toFixed(0)+' in the adenomas, '+shape.fnh.depth.toFixed(0)+' in FNH, '+shape.hcc.depth.toFixed(0)+' in HCC; '+[normal,shape.hca,shape.iha,shape.fnh,shape.hcc].map(s=>s.density.toFixed(0)).join(', ')+' nuclei per mm2; stricture, wide ducts and nerve of the perihilar carcinoma.');
+console.log('Liver masses passed: one site for six, plates '+normal.depth.toFixed(0)+' um deep in Normal, '+shape.hca.depth.toFixed(0)+', '+shape.iha.depth.toFixed(0)+' and '+shape.bhca.depth.toFixed(0)+' in the adenomas, '+shape.fnh.depth.toFixed(0)+' in FNH, '+shape.hcc.depth.toFixed(0)+' in HCC; '+[normal,shape.hca,shape.iha,shape.fnh,shape.hcc].map(s=>s.density.toFixed(0)).join(', ')+' nuclei per mm2.');

@@ -683,10 +683,11 @@ module.exports=[
   ...[['ati',''],['ati','pas'],['ain',''],['ain','pas']].map(([path,stain])=>({name:path+(stain&&'-'+stain),path,stain,about:'tubules and interstitium, '+(stain||'H&E'),tiles:1,
     px:[0.25,0.5,1,1.4,1.6,3,4.9,5.1,8,15.9,16.1,40,128,300],
     points:both(0,[[-103.08,753.72,'tubules'],[-103.0515,753.771,'casts'],[-103.0935,753.76,'urinary pole'],[-103.4,754,'edge of a patch'],[-99.98,752.1,'medullary ray'],[110.8,752,'under the capsule']])})),
-  // Five masses at one site, and the perihilar carcinoma. The pixel sizes straddle the fades of the plates (3 to 12), of the cells and of the far tones (12, 60).
+  // Six masses at one site, and the perihilar carcinoma. The pixel sizes straddle the fades of the plates (3 to 12), of the cells and of the far tones (12, 60).
   ...[['hcc',[[-85.82,582.58,'capsule'],[-91.5,582,'thick plates'],[-94.5,579.9,'pseudoglands'],[-100.7,585.5,'tumor in a vein'],[-86.5,582,'septum']]],
     ['hca',[[-85.82,582.58,'edge'],[-91.7355,581.4165,'artery'],[-94.6,578.9,'edge of the hemorrhage'],[-91.5,582,'plates and fat']]],
     ['iha',[[-85.82,582.58,'edge'],[-91.4938,582.1637,'artery in a cuff of lymphocytes'],[-92.25,583.4,'wide sinusoids and pools of blood'],[-92.6162,583.1378,'ductules']]],
+    ['bhca',[[-85.82,582.58,'edge'],[-91.1612,582.592,'pseudoglands with bile'],[-93.8299,577.0947,'bile plugs'],[-96.931,574.55,'artery']]],
     ['fnh',[[-85.82,582.58,'edge'],[-93.28,578.69,'thick artery'],[-91.4039,581.7655,'ductules'],[-93.35,578.7,'scar']]],
     ['icca',[[-85.82,582.58,'edge and trapped hepatocytes'],[-91.052,582.116,'glands'],[-93.46,578.48,'hyaline center']]],
     ['ecca',[[-33.3,639.5,'stricture'],[-34.0482,638.6014,'gland'],[-36.27,641.44,'nerve'],[-33.3,640.749,'lining'],[-37.9,640.4,'front in the fat'],[-31.25,634.53,'upper end'],[-30.6,640.2,'tumor and portal vein'],[-55,622,'wide duct'],[-91.7068,587.5058,'tract']]]
@@ -694,7 +695,7 @@ module.exports=[
   ...['hepatitis-c','aih','pbc','psc','mash','hepatitis-b','hemochromatosis','a1at','acetaminophen','cirrhosis'].map(path=>({name:path,path,about:'portal tract, its edge, the lobule and the central vein',tiles:1,
     px:[0.2,0.5,0.7,1.2,1.6,2.9,3.1,4.5,5,11.9,12.1,20,59.9,60.1,128,300,499,501],
     points:both(0,[[-91.7068,587.5058,'tract'],[-91.605,587.47,'edge'],[-91.61,587.83,'lobule'],[-91.511,588.152,'central vein'],[-92.16,588.02,'second tract'],[-80.9,621.2,'capsule']])})),
-  ...[['masson','hepatitis-c'],['reticulin','acetaminophen'],['iron','hemochromatosis'],['pasd','a1at'],['rhodanine','pbc'],['ck7','psc'],['hbsag','hepatitis-b'],['masson','cirrhosis'],['reticulin','hcc'],['glutamine-synthetase','fnh'],['crp','iha'],['saa','iha']]
+  ...[['masson','hepatitis-c'],['reticulin','acetaminophen'],['iron','hemochromatosis'],['pasd','a1at'],['rhodanine','pbc'],['ck7','psc'],['hbsag','hepatitis-b'],['masson','cirrhosis'],['reticulin','hcc'],['glutamine-synthetase','fnh'],['crp','iha'],['saa','iha'],['glutamine-synthetase','bhca'],['beta-catenin','bhca']]
     .map(([stain,path])=>({name:path+'-'+stain,path,stain,about:'the liver in '+stain,tiles:1,px:[0.25,0.7,1.6,3.1,5,12.1,60.1,300,501],points:both(0,[[-91.7068,587.5058,'tract'],[-91.511,588.152,'central vein'],[-91.5,582,'plates']])})),
   {name:'earlycolon',path:'earlycolon',about:'malignant polyp and depth of invasion',tiles:1,
     px:[0.25,0.5,1,2,4,8,16,32,64,128],

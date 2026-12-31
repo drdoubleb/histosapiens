@@ -70,7 +70,7 @@ function hilarEpi(x,y){
 function hilarRoom(){return mn(ecD-(ec0>ECWALL-60?330:6),ecG-mix(ECM+40,58,sstep(0.2,0.6,ecK)))}
 const ECN={};
 function hilarNuclei(x,y,px,at,seed){ // tall, crowded nuclei that stand on the base; at(X,Y): um inside the epithelium. One table for each such field.
-  if(!ECN[seed]){ECN[seed]=hepTable(192,11);retainGeometry('ecca',()=>{ECN[seed]=null})}
+  if(!ECN[seed]){ECN[seed]=hepTable(256,11);retainGeometry('ecca',()=>{ECN[seed]=null})}
   return epiNuclei(x,y,px,ECN[seed],ECNS,(i,j,A,p)=>{
     hepSeed(i,j,ECNS,0.62,seed);const X=hepX,Y=hepY,e=at(X,Y),w=egW;if(e<1.2||e>0.84*w)return;
     const r=3.4+1.8*h2(i,j,seed+1),k=0.56+0.26*h2(i,j,seed+3),u=at(X+3,Y)-at(X-3,Y),v=at(X,Y+3)-at(X,Y-3),l=hyp(u,v)+1e-6,t=atan2(v,u)+0.9*(h2(i,j,seed+2)-0.5),
@@ -137,9 +137,15 @@ function hilarField(x,y,px,d,o){
     return}
   const front=z>ECWALL?mx(D,1):D;
   if(far){
-    const den=sstep(-40,700,front)*0.115*sstep(40,260,g)*(0.45+1.1*vnoise(x/1150,y/1050,9618));gLab='Perihilar cholangiocarcinoma';
-    oE+=mix(0.59,0.49,den);oH+=mix(0.016,0.052,sstep(0,260,front))+0.33*den+0.05*(vnoise(x/300,y/280,9651)-0.3)*sstep(0,260,front);if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
-    if(hepStain)oMarker=hepStain===1?0.92-den:hepStain===2?0.3:hepStain===6?0.8*den:0.004;return}
+    // The glands are looked up as long as a pixel can still show them. After that their share stands in.
+    const k=det(px,14,56);let q=sstep(-40,700,front)*0.115*sstep(40,260,g)*(0.45+1.1*vnoise(x/1150,y/1050,9618)),l=0.34*q;gLab='Perihilar cholangiocarcinoma';q*=1.18;
+    if(k>0){
+      hilarNerve(x,y);const nr=ecR,nq=ecQ;hilarGlands(x,y);const e=mn(mn(egE,hilarRoom()),nr-nq-12);
+      l=mix(l,aa(e-egW,px),k);q=mix(q,aa(e,px),k);
+      if(nr<nq){const n=aa(nq-nr,px)*k;q*=1-n;l*=1-n;gLab='Nerve fascicle'}}
+    const p=mx(0,q-l),c=0.42*(0.03+0.42*cloud(x,y,115,0.12)*det(px,14,90)+0.05*(1-det(px,14,90)))*sstep(0,300,front);
+    oE+=mix(mix(0.645,0.42,p),0.06,l);oH+=mix(mix(0.020+c,0.54,p),0.03,l);if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+    if(hepStain)oMarker=(1-l)*(hepStain===1?0.92*(1-p):hepStain===2?0.3*(1-p):hepStain===6?0.86*p:0.004);return}
   // the nerve
   hilarNerve(x,y);const nr=ecR,nq=ecQ,nt=ecT;
   if(nr<0){
