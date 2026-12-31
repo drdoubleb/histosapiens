@@ -21,6 +21,14 @@ function hi(ix,iy,s){let h=Math.imul(ix,0x27d4eb2d)^Math.imul(iy,0x165667b1)^Mat
 function h2(ix,iy,s){return hi(ix,iy,s)/4294967296}
 function vnoise(x,y,s){const ix=floor(x),iy=floor(y);let fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
   const a=h2(ix,iy,s),b=h2(ix+1,iy,s),c=h2(ix,iy+1,s),d=h2(ix+1,iy+1,s);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
+// The same number for a broad field that is asked for point after point. The corners of the last lattice cell are kept, in slot k (0 to 63).
+const nsK=new Float64Array(64*7).fill(NaN);
+function vnoiseK(k,x,y,s){
+  const ix=floor(x),iy=floor(y),K=nsK;let fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);k*=7;
+  if(K[k]!==ix||K[k+1]!==iy||K[k+2]!==s){
+    const a=h2(ix,iy,s),b=h2(ix+1,iy,s),c=h2(ix,iy+1,s),d=h2(ix+1,iy+1,s);K[k]=ix;K[k+1]=iy;K[k+2]=s;K[k+3]=a;K[k+4]=b-a;K[k+5]=c-a;K[k+6]=a-b-c+d}
+  return K[k+3]+K[k+4]*fx+K[k+5]*fy+K[k+6]*fx*fy
+}
 // periodic 1D value noise (period n lattice cells)
 function vn1p(t,n,s){const i=floor(t);let f=t-i;f=f*f*(3-2*f);const a=h2(((i%n)+n)%n,0,s),b=h2((((i+1)%n)+n)%n,0,s);return a+(b-a)*f}
 let vnD=0;   // the same, also leaving its slope in vnD

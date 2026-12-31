@@ -180,15 +180,16 @@ At the [infiltrating margin](https://www.drdoubleb.com/histosapiens/#case=pdac&f
 
 ## Masses of the liver
 
-Five masses take the same place in the right lobe. Press **HCC**, **H-HCA** or **I-HCA** (the fatty and the inflammatory adenoma), **FNH**, **iCCA** or **Normal** to change the diagnosis while the field stays in view. Start at [the edge](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=margin), then compare [the plates](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=architecture) and [the cells](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cells).
+Six masses take the same place in the right lobe. Press **HCC**, one of the adenomas (**H-HCA** is fatty, **I-HCA** inflammatory and **b-HCA** has activated β-catenin), **FNH**, **iCCA** or **Normal** to change the diagnosis while the field stays in view. Start at [the edge](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=margin), then compare [the plates](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=architecture) and [the cells](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cells).
 
-![Normal liver, hepatocellular carcinoma, the fatty and the inflammatory adenoma, focal nodular hyperplasia and intrahepatic cholangiocarcinoma at the same four places: outline, edge, plates and cells](liver-masses.webp)
+![Normal liver, hepatocellular carcinoma, the fatty adenoma, the inflammatory adenoma, the adenoma with activated β-catenin, focal nodular hyperplasia and intrahepatic cholangiocarcinoma at the same four places: outline, edge, plates and cells](liver-masses.webp)
 
 | Case | Edge | Architecture | What to look for |
 | --- | --- | --- | --- |
 | [Hepatocellular carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc) | Fibrous capsule in a cirrhotic liver | Plates four to eight cells wide | Lost reticulin, pseudoglands, tumor in a vein |
 | [HNF1A-inactivated adenoma](https://www.drdoubleb.com/histosapiens/#case=hca) | Tumor against normal plates | Plates of one or two cells and fat | Unpaired arteries, no portal tracts, LFABP loss |
 | [Inflammatory adenoma](https://www.drdoubleb.com/histosapiens/#case=iha) | Easy to miss on H&E, sharp on CRP | Near-normal plates, wide sinusoids in patches | Thick arteries in cuffs of lymphocytes, ductules, CRP and SAA |
+| [β-catenin-activated adenoma](https://www.drdoubleb.com/histosapiens/#case=bhca) | Tumor against normal plates | Plates of one to three cells, pseudoglands | Mild atypia, bile plugs, strong glutamine synthetase throughout, a few nuclei with β-catenin |
 | [Focal nodular hyperplasia](https://www.drdoubleb.com/histosapiens/#case=fnh) | Nodules against normal plates | Normal plates between septa | Central scar, thick arteries, ductules |
 | [Intrahepatic cholangiocarcinoma](https://www.drdoubleb.com/histosapiens/#case=icca) | Glands that replace the plates | Small glands in collagen | CK7, albumin RNA, no arginase-1 |
 
@@ -200,12 +201,12 @@ Five masses take the same place in the right lobe. Press **HCC**, **H-HCA** or *
 
 ### Is it malignant?
 
-![Reticulin, CD34, glypican-3, glutamine synthetase, arginase-1 and CK7 in normal liver and the five masses](liver-mass-stains.webp)
+![Reticulin, CD34, glypican-3, glutamine synthetase, arginase-1 and CK7 in normal liver and the six masses](liver-mass-stains.webp)
 
-- **Reticulin** outlines plates one or two cells wide in both adenomas ([fatty](https://www.drdoubleb.com/histosapiens/#case=hca&finding=reticulin), [inflammatory](https://www.drdoubleb.com/histosapiens/#case=iha&finding=reticulin)) and in [focal nodular hyperplasia](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=reticulin). In [the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=reticulin) broad plates have lost most of it.
+- **Reticulin** outlines the plates of all three adenomas ([fatty](https://www.drdoubleb.com/histosapiens/#case=hca&finding=reticulin), [inflammatory](https://www.drdoubleb.com/histosapiens/#case=iha&finding=reticulin), [β-catenin-activated](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=reticulin)) and [focal nodular hyperplasia](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=reticulin). In [the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=reticulin) broad plates have lost most of it.
 - **CD34** lines [every plate of the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cd34). It is patchy in the adenomas and stays near the septa in focal nodular hyperplasia. Arteries and veins stain in every liver and serve as the control.
 - **Glypican-3** stains [many of the carcinoma cells](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=glypican-3) and none of the benign lesions.
-- **Glutamine synthetase** forms [a map](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=glutamine-synthetase) in focal nodular hyperplasia. In [the adenomas](https://www.drdoubleb.com/histosapiens/#case=hca&finding=synthetase-margin) only a few cells beside vessels stain. The normal liver next to it is the control, with a ring around each central vein.
+- **Glutamine synthetase** forms [a map](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=glutamine-synthetase) in focal nodular hyperplasia. In the [fatty](https://www.drdoubleb.com/histosapiens/#case=hca&finding=synthetase-margin) and the [inflammatory adenoma](https://www.drdoubleb.com/histosapiens/#case=iha&finding=synthetase-margin) only a few cells beside vessels stain. With [activated β-catenin](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=synthetase-margin) nearly every cell does, as in many carcinomas. The normal liver next to it is the control, with a ring around each central vein.
 
 The H&E of the carcinoma has one more answer. [Follow a branch of the portal vein](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=vein-invasion) just outside the capsule. A plug of tumor lies in it, with blood on one side.
 
@@ -221,18 +222,31 @@ The inflammatory adenoma is harder. [Thick arteries in cuffs of lymphocytes](htt
 2. Find [the edge](https://www.drdoubleb.com/histosapiens/#case=iha&finding=margin) on H&E, then turn on [CRP](https://www.drdoubleb.com/histosapiens/#case=iha&finding=crp) and [SAA](https://www.drdoubleb.com/histosapiens/#case=iha&finding=saa). Both stop where the tumor does.
 3. Check [glutamine synthetase](https://www.drdoubleb.com/histosapiens/#case=iha&finding=synthetase-margin). There is no map.
 
-About [half of adenomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC3590632/) are inflammatory. One in ten of these also has activated β-catenin, which raises the risk of carcinoma. Strong staining for glutamine synthetase throughout the tumor would suggest it. Around an inflammatory adenoma [the liver can stain for CRP and SAA too](https://pmc.ncbi.nlm.nih.gov/articles/PMC8141970/), so compare both sides of the edge.
+About [half of adenomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC3590632/) are inflammatory. One in ten of these also has activated β-catenin, which raises the risk of carcinoma. Around an inflammatory adenoma [the liver can stain for CRP and SAA too](https://pmc.ncbi.nlm.nih.gov/articles/PMC8141970/), so compare both sides of the edge.
+
+### Adenoma with activated β-catenin or carcinoma?
+
+About [one adenoma in ten](https://synapse.koreamed.org/articles/1152510) has activated β-catenin. More of these patients are men, and some have taken androgens. The tumor matters because it can [turn into carcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC6095435/), and because the two look alike. [Pseudoglands](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=pseudoglands), [bile plugs](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=cholestasis) and [unpaired arteries](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=vessels) occur in both.
+
+![Adenoma with activated β-catenin: pseudoglands, bile plugs, an unpaired artery and mild atypia, then glutamine synthetase at the edge, β-catenin and reticulin](beta-catenin-adenoma.webp)
+
+1. Compare [the plates](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=architecture) and [the cells](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=cells) with **HCC**. The plates are thinner, and the nuclei are smaller and more even.
+2. Turn on [glutamine synthetase](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=synthetase-margin). Staining is strong right up to the edge.
+3. Look for brown nuclei on [β-catenin](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=nuclear-beta-catenin). All other hepatocytes show their outlines only. Switch to **H-HCA**, where no nucleus stains.
+4. Check that the [reticulin](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=reticulin) is complete. In the carcinoma most of it is lost.
+
+In [a study of 63 adenomas with this kind of mutation](https://pubmed.ncbi.nlm.nih.gov/33560657/), strong and even glutamine synthetase recognized 17 of 21 tumors with a high-risk mutation in exon 3. Weaker mutations stained unevenly, often with a stronger rim. [Nuclear β-catenin](https://pmc.ncbi.nlm.nih.gov/articles/PMC6095435/) can be hard to find, so its absence does not exclude the mutation. About [half of the adenomas with activated β-catenin](https://pmc.ncbi.nlm.nih.gov/articles/PMC6168043/) are inflammatory as well. This one is not, and [CRP](https://www.drdoubleb.com/histosapiens/#case=bhca&finding=crp) is negative.
 
 ### What the sections leave out
 
-- Each case shows one example. The carcinoma is moderately differentiated. The macrotrabecular-massive, steatohepatitic and fibrolamellar subtypes are not included, and neither are adenomas with activated β-catenin.
+- Each case shows one example. The carcinoma is moderately differentiated. The macrotrabecular-massive, steatohepatitic and fibrolamellar subtypes are not included. The adenoma with activated β-catenin has the staining pattern of a strong mutation and no focus of carcinoma.
 - The cholangiocarcinoma is of the small duct type. It probably arises from the smallest ducts and ductules, and [its precursors are unknown](https://pmc.ncbi.nlm.nih.gov/articles/PMC11048541/). The section therefore shows no duct of origin. Some small duct carcinomas grow mainly in branching cords, a pattern called cholangiolocarcinoma. This one forms glands.
-- All five measure just under 2 cm, so that one outline serves for the comparison. Adenomas that bleed are usually larger than 5 cm.
+- All six measure just under 2 cm, so that one outline serves for the comparison. Adenomas that bleed are usually larger than 5 cm.
 - A single section cannot count nodules, exclude metastases or prove that a mass is solitary.
 
-[Compare ten fields of the liver cases before and after a revision](liver-revision.webp), in the tumors, PBC, PSC and acetaminophen toxicity.
+[Compare ten fields of the liver cases before and after a revision](liver-revision.webp), in the tumors, PBC, PSC and acetaminophen toxicity. [A second revision](liver-revision-2.webp) lets both cholangiocarcinomas keep their glands at low power, centers the views of the injured ducts in PBC and PSC, and gives the sinusoids of the tumors sharp walls and a smoother join with those of the liver.
 
-Compare the models with micrographs of [well-differentiated hepatocellular lesions](https://pmc.ncbi.nlm.nih.gov/articles/PMC11812079/), [hepatocellular carcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC12093535/), [adenoma and focal nodular hyperplasia](https://pmc.ncbi.nlm.nih.gov/articles/PMC4946404/), [inflammatory adenoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC3590632/) and [intrahepatic cholangiocarcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC11048541/).
+Compare the models with micrographs of [well-differentiated hepatocellular lesions](https://pmc.ncbi.nlm.nih.gov/articles/PMC11812079/), [hepatocellular carcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC12093535/), [adenoma and focal nodular hyperplasia](https://pmc.ncbi.nlm.nih.gov/articles/PMC4946404/), [inflammatory adenoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC3590632/), adenoma with activated β-catenin ([one case](https://pmc.ncbi.nlm.nih.gov/articles/PMC3701852/), [its stains](https://pmc.ncbi.nlm.nih.gov/articles/PMC6168043/)) and [intrahepatic cholangiocarcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC11048541/).
 
 ## Extrahepatic cholangiocarcinoma
 

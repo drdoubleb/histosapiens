@@ -19,55 +19,65 @@ function hccBedIn(x,y,k,i,j){
   return k===0?trabecula(x,y,74,3.3,9122,2.1,t,0.12):k===1?trabecula(x,y,92,2.8,9123,1.5,t,0.30):k===2?trabecula(x,y,150,1.7,9124,1.5,t,0.75):trabecula(x,y,86,2.4,9126,1.6,t,0.34)
 }
 function hccBed(x,y){hccRegion(x,y);return hccBedIn(x,y,hcK,hcI,hcJ)}
+function hccPlates(x,y){return mn(hccBed(x,y),hcS)}
 // ----- pseudoglands -----
-// A lumen in the middle of a plate, with a ring of tumor cells of its own. Each place of a lattice climbs to where its plate is widest. The lumen is as
-// large as the plate allows with a whole cell on every side, so it never meets a sinusoid. Of two rings that would overlap one is left out.
+// A lumen in the middle of a plate, with a ring of tumor cells of its own, in the carcinoma and in the adenoma of 08hbeta.js. Each place of a lattice
+// climbs to where its plate is widest. The lumen is as large as the plate allows with a whole cell on every side, so it never meets a sinusoid. Of two
+// rings that would overlap one is left out. psOf tells whose they are. wish(X,Y,i,j): the largest radius wanted at a place, or 0. It leaves the plates
+// there in psBed. clear(X,Y,r): is nothing else in the way? bile: the share of lumens without any.
 // Slots: 3 radius, 4 and 5 the middle, 6 what it holds, 7 its number, 8: 1 it stands, 2 it does not, 9 the direction in which it is longer.
 const PSGS=58,PSGH=15.2;        // from place to place, and the height of the cells around a lumen
-let hccGlands=null;
-function hccGlandFind(i,j,A,s){
+let psOf=null,psBed=null;
+const HCPS={id:'hcc',t:null,bile:0.66,
+  wish(X,Y,i,j){
+    if(hccRegion(X,Y)<30)return 0;
+    const k=hcK,p=hcI,q=hcJ;if(h2(i,j,9131)>=[0.13,0.93,0.10,0][k])return 0;
+    psBed=(a,b)=>hccBedIn(a,b,k,p,q);return k===1?3.4+13*h2(i,j,9137)**1.5:2.8+3*h2(i,j,9137)},
+  clear(X,Y,r){
+    if(hccRegion(X,Y)<r+PSGH+6||massIn(X,Y,'hcc')-hccCapsule(X,Y)<r+PSGH+4||hcK===2&&hccDead(X,Y,hcS)>0.02)return false;
+    unpaired(X,Y,760,9151,0.62,13,38,0.7);return unG>=r+PSGH+6}};
+function psFind(i,j,A,s){
   hepSeed(i,j,PSGS,0.62,9134);let X=hepX,Y=hepY;
-  if(hccRegion(X,Y)<30)return;
-  const k=hcK,p=hcI,q=hcJ,z=h2(i,j,9131);if(z>=[0.13,0.93,0.10,0][k])return;
-  const bed=(a,b)=>hccBedIn(a,b,k,p,q),X0=X,Y0=Y;let d=bed(X,Y);
+  const most=psOf.wish(X,Y,i,j);if(!most)return;
+  const bed=psBed,X0=X,Y0=Y;let d=bed(X,Y);
   for(let n=0;n<8;n++){
     const u=bed(X+2,Y)-bed(X-2,Y),v=bed(X,Y+2)-bed(X,Y-2),l=hyp(u,v);if(l<0.5)break;
     const a=X+2.8*u/l,b=Y+2.8*v/l,e=bed(a,b);if(e<d+0.2||hyp(a-X0,b-Y0)>15)break;X=a;Y=b;d=e}
-  let r=mn(d-PSGH+1,k===1?3.4+13*h2(i,j,9137)**1.5:2.8+3*h2(i,j,9137));
+  let r=mn(d-PSGH+1,most);
   for(let n=0;n<8&&r>=2.8;n++){const l=r+PSGH-1.5,a=X+l*cos(n*PI/4),b=Y+l*sin(n*PI/4);if(bed(a,b)<1.6){r-=1.6;n=-1}}
-  if(r<2.8||hccRegion(X,Y)<r+PSGH+6||massIn(X,Y,'hcc')-hccCapsule(X,Y)<r+PSGH+4||k===2&&hccDead(X,Y,hcS)>0.02)return;
-  unpaired(X,Y,760,9151,0.62,13,38,0.7);if(unG<r+PSGH+6)return;
+  if(r<2.8||!psOf.clear(X,Y,r))return;
   A[s+3]=r;A[s+4]=X;A[s+5]=Y;A[s+6]=h2(j,i,9139);A[s+7]=h2(i,j,9133);A[s+9]=PI*h2(i,j,9136)
 }
-function hccGlandStands(i,j){
-  const k=hepAt(hccGlands,i,j,hccGlandFind),A=hccGlands.a;if(!A[k+3])return -1;
+function psStands(T,i,j){
+  const k=hepAt(T,i,j,psFind),A=T.a;if(!A[k+3])return -1;
   if(!A[k+8]){
     const r=A[k+3],X=A[k+4],Y=A[k+5],own=A[k+7];let ok=1;
-    for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a||b){const l=hepAt(hccGlands,i+a,j+b,hccGlandFind);if(A[l+3]&&A[l+7]<own&&hyp(A[l+4]-X,A[l+5]-Y)<r+A[l+3]+2*PSGH+1)ok=2}
-    A[hepAt(hccGlands,i,j,hccGlandFind)+8]=ok}
+    for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(a||b){const l=hepAt(T,i+a,j+b,psFind);if(A[l+3]&&A[l+7]<own&&hyp(A[l+4]-X,A[l+5]-Y)<r+A[l+3]+2*PSGH+1)ok=2}
+    A[hepAt(T,i,j,psFind)+8]=ok}
   return A[k+8]===1?k:-1
 }
 // The distance from the middle of a lumen to its edge in the direction t
-function hccGlandEdge(R,t,a,i,j){const c=cos(t-a),s=sin(t-a);return R*(1+0.26*(vnoise(1.7*cos(t)+i%91,1.7*sin(t)+j%87,9138)-0.5))/hyp(c/1.18,s*1.10)}
+function psEdge(R,t,a,i,j){const c=cos(t-a),s=sin(t-a);return R*(1+0.26*(vnoise(1.7*cos(t)+i%91,1.7*sin(t)+j%87,9138)-0.5))/hyp(c/1.18,s*1.10)}
 // hcL: um outside the nearest lumen, hcLZ: what it holds. Its middle (from the point), radius, direction and place follow.
 let hcL=0,hcLZ=0,hcLU=0,hcLV=0,hcLR=0,hcLA=0,hcLI=0,hcLJ=0;
-function hccLumen(x,y,k){
-  hcL=99;if(k===3)return 99;
-  if(!hccGlands){hccGlands=hepTable(64,11);retainGeometry('hcc',()=>{hccGlands=null})}
-  const i0=floor(x/PSGS),j0=floor(y/PSGS),A=hccGlands.a;
+function hccLumen(x,y,k){hcL=99;if(k===3)return 99;psOf=HCPS;return psLumen(x,y)}
+function psLumen(x,y){
+  hcL=99;
+  if(!psOf.t){const o=psOf;o.t=hepTable(64,11);retainGeometry(o.id,()=>{o.t=null})}
+  const T=psOf.t,i0=floor(x/PSGS),j0=floor(y/PSGS),A=T.a;
   // Slot 10 of a place keeps which of the nine around it hold a gland, a bit for each above the lowest. Most hold none.
-  let m=A[hepAt(hccGlands,i0,j0,hccGlandFind)+10];
-  if(!m){m=1;for(let n=0;n<9;n++)if(hccGlandStands(i0+n%3-1,j0+floor(n/3)-1)>=0)m+=2<<n;A[hepAt(hccGlands,i0,j0,hccGlandFind)+10]=m}
+  let m=A[hepAt(T,i0,j0,psFind)+10];
+  if(!m){m=1;for(let n=0;n<9;n++)if(psStands(T,i0+n%3-1,j0+floor(n/3)-1)>=0)m+=2<<n;A[hepAt(T,i0,j0,psFind)+10]=m}
   for(let n=0;m>1;n++){
     m>>=1;if(!(m&1))continue;
-    const i=i0+n%3-1,j=j0+floor(n/3)-1,q=hccGlandStands(i,j);
+    const i=i0+n%3-1,j=j0+floor(n/3)-1,q=psStands(T,i,j);
     const u=x-A[q+4],v=y-A[q+5],r=hyp(u,v),R=A[q+3];if(r>1.35*R+PSGH+14)continue;
-    const g=r-hccGlandEdge(R,atan2(v,u),A[q+9],i,j);
+    const g=r-psEdge(R,atan2(v,u),A[q+9],i,j);
     if(g<hcL){hcL=g;hcLZ=A[q+6];hcLU=u;hcLV=v;hcLR=R;hcLA=A[q+9];hcLI=i;hcLJ=j}}
   return hcL
 }
 // The cells around a lumen, in place of those of the sheet: wedges with the nucleus away from the lumen. Leaves the registers of sheetDraw.
-function hccGlandCells(x,y,px,T,E0,H0){
+function psCells(x,y,px,T,E0,H0){
   const cells=det(px,1.8,3.6),fine=det(px,0.6,1),L=hcL,R=hcLR,I=hcLI,J=hcLJ,t=atan2(hcLV,hcLU),r=hyp(hcLU,hcLV),n=mx(5,Math.round(TAU*(R+8)/12.8)),q=(t/TAU+0.5)*n,
     k=floor(q)%n,z=h2(k+I*31,J,9140),high=PSGH+2.2*(z-0.5);
   if(L>high)return false;
@@ -75,18 +85,54 @@ function hccGlandCells(x,y,px,T,E0,H0){
   shI=I*64+k+7e5;shJ=J;shB=mn(side,high-L);
   let m=0;hepNuc=0;
   if(cells){
-    const w=h2(J,k+I*31,9140),t1=((k+0.5+0.16*(w-0.5))/n-0.5)*TAU,rn=T.nuc*(0.88+0.24*z),d=hccGlandEdge(R,t1,hcLA,I,J)+high-rn-1.9-1.3*w,c=cos(t1),s=sin(t1),dx=hcLU-d*c,dy=hcLV-d*s,
+    const w=h2(J,k+I*31,9140),t1=((k+0.5+0.16*(w-0.5))/n-0.5)*TAU,rn=T.nuc*(0.88+0.24*z),d=psEdge(R,t1,hcLA,I,J)+high-rn-1.9-1.3*w,c=cos(t1),s=sin(t1),dx=hcLU-d*c,dy=hcLV-d*s,
       a=dx*c+dy*s,b=dy*c-dx*s;
     if(px>=CELL_PX||!cellEdge||cellAsk(I*64+k,J,9140,dx,dy,rn,rn,1,0)){m=nucl(a,b,rn,rn*(0.90+0.08*w),1,0,px,T.dens*(1+T.atypia*(z-0.5)),T.ves);hepNuc=mn(1,nM)}
-    if(px<1.3&&w<0.6)m+=1.5*hepNuc*aa(0.75+0.5*w-hyp(a-0.6,b+0.7*(w-0.3)),px)*det(px,0.5,1.3)}
+    if(px<1.3&&w<T.nucleoli)m+=1.5*hepNuc*aa(0.75+0.5*w-hyp(a-0.6,b+0.7*(w-0.3)),px)*det(px,0.5,1.3)}
   const tone=1+0.12*(z-0.5),edge=fine*mx(line(side,0.40,px+0.3)*sstep(0,3,L),line(high-L,0.40,px+0.3));
   hepOpen=0;hepE=(E0+0.093*speck(x/20,y/20)-0.042*sstep(0.8,2.9,px))*tone+0.27*edge+0.20*line(L-0.5,0.55,px+0.2)*det(px,1,3)-0.10*hepNuc*cells;
   hepH=H0+mix(0.11*T.crowd,m,cells)+0.09*edge;return true
 }
+// What a lumen holds: pale pink fluid that has drawn back a little from the cells, a clump of bile in a clear space, or nothing. The registers of the
+// lumen are given as they were found. Y: the bile there so far.
+function psFill(x,y,px,L,LZ,LR,LU,LV,Y,lab){
+  const c=aa(-L,px),fluid=LZ<0.42?aa(-L-0.5-1.6*vnoise(x/4.6,y/4.8,9195),px+0.4):0,b=LZ>psOf.bile?aa(LR*(0.62+0.24*vnoise(x/5.2,y/5.6,9197))-hyp(LU+0.12*LR,LV-0.1*LR)+0.5*speck(x*0.6,y*0.6),px+0.2):0;
+  hepE=mix(mix(hepE,0.04+0.27*fluid*(0.8+0.4*vnoise(x/6,y/6,9195)),c),0.26+0.10*speck(x/1.6,y/1.6)*secFibre,b);hepH=mix(mix(hepH,0.012+0.02*fluid,c),0.21,b);hepNuc*=1-c;
+  if(c>0.5)gLab=b>0.5?'Bile in a pseudogland':lab;
+  return b?mx(Y,b*(1.30+0.40*vnoise(x/3.1,y/3.3,9196))):Y
+}
+// Bile that stays behind in a canaliculus, halfway along the wall between a cell and its nearest neighbor. (That point always lies on their wall.) T.bile:
+// the share of cells with such a plug. Slots: 3 its radius, 4 and 5 the middle, 6 and 7 the direction of the wall, 8 how long it is, 9 for hepRound.
+let psPlugs=null,psQ=0;         // psQ: um inside the plug, which all but fills the widened canaliculus
+function plugFind(a,b,A,p){
+  const T=shT,o=T.seed*HEPOWN,i=a-o,j=b,S=T.size;
+  hepSeed(i,j,S,0.72,T.seed);const X=hepX,Y=hepY;let g=1e9,U=0,V=0,m=0;
+  for(let n=0;n<9;n++)if(n!==4){hepSeed(i+n%3-1,j+floor(n/3)-1,S,0.72,T.seed);const l=hyp(hepX-X,hepY-Y);if(l<g){g=l;U=hepX;V=hepY;m=n}}
+  // (two cells that are each other's nearest neighbors find the same plug)
+  const I=i+m%3-1,J=j+floor(m/3)-1,first=j<J||j===J&&i<I,e=first?i:I,f=first?j:J,q=h2(e,f,9193);if(q>=0.36)return;
+  let x=(X+U)/2,y=(Y+V)/2;const P=x,Q=y,z=h2(f,e,9193),l=1+0.9*h2(e,f,9194);
+  for(let n=0;n<4;n++){const u=x+1.5*wave(x*0.079+11,y*0.079),v=y+1.5*wave(y*0.079+57,x*0.079);x+=P-u;y+=Q-v}   // back through the bend of the walls
+  if(q>=T.bile(x,y))return;
+  const c=(Y-V)/g,s=(U-X)/g,N=hepSheets.a;let r=mn(1.3+1.8*z*z,T.room(x,y)-2.2);
+  // clear of both nuclei
+  for(const k of [hepAt(hepSheets,a,b,sheetPlace),hepAt(hepSheets,I+o,J,sheetPlace)])if(N[k+3]){const u=N[k+4]-x,v=N[k+5]-y,d=hyp(u,v)+1e-6;r=mn(r,(d-1.04*N[k+3]-0.4)/(1+(l-1)*abs(u*c+v*s)/d))}
+  if(r<1.1)return;
+  A[p+3]=r;A[p+4]=x;A[p+5]=y;A[p+6]=c;A[p+7]=s;A[p+8]=l
+}
+function sheetPlug(x,y,px,T){ // how much of the pixel lies in such a canaliculus. Call it when the cell has been looked up.
+  if(!psPlugs){psPlugs=hepTable(256,10);retainGeometry(psOf.id,()=>{psPlugs=null})}
+  shT=T;const A=psPlugs.a,a=shI+T.seed*HEPOWN;let g=-9;
+  for(let m=hepRound(psPlugs,a,shJ,plugFind,9),n=0;m;n++,m>>=1)if(m&1){
+    const k=hepAt(psPlugs,a+n%3-1,shJ+floor(n/3)-1,plugFind),u=x-A[k+4],v=y-A[k+5];if(u*u+v*v<64)g=mx(g,A[k+3]-hyp((u*A[k+6]+v*A[k+7])/A[k+8],v*A[k+6]-u*A[k+7]))}
+  psQ=g-0.35;return aa(g,px+0.1)
+}
+function plugDraw(x,y,px,c){ // the stain of the bile
+  const q=aa(psQ,px+0.1)*det(px,2,4);c*=det(px,1,3);
+  hepE=mix(mix(hepE,0.10,c),0.25,q);hepH=mix(mix(hepH,0.02,c),0.20,q);hepNuc*=1-mx(c,q);if(q>0.5)gLab='Bile plug';return q*(1.20+0.40*vnoise(x/2.3,y/2.5,9196))
+}
 function hccFat(x,y){ // um outside a fat droplet
   const S=25,i0=floor(x/S),j0=floor(y/S),A=hepFats.a;let g=99;
-  if(!hepAny(hepFats,i0,j0,hccFatFind,7))return g;
-  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=hepAt(hepFats,i0+a,j0+b,hccFatFind);if(A[q+3])g=mn(g,hyp(x-A[q+4],y-A[q+5])-A[q+3])}
+  for(let m=hepRound(hepFats,i0,j0,hccFatFind,7),n=0;m;n++,m>>=1)if(m&1){const q=hepAt(hepFats,i0+n%3-1,j0+floor(n/3)-1,hccFatFind);g=mn(g,hyp(x-A[q+4],y-A[q+5])-A[q+3])}
   return g
 }
 function hccFatFind(i,j,A,s){
@@ -103,11 +149,11 @@ function hccFree(x,y){
   d=mn(d,massIn(x,y,'hcc')-hccCapsule(x,y));
   unpaired(x,y,760,9151,0.62,13,38,0.7);return mn(d,unG-5)
 }
-const HCT=[0,1,2,3].map(k=>({id:1+(k>2?0:k),size:[17.4,17.8,16.2,18.6][k],seed:9161+20*k,nuc:[4.7,4.5,5.3,4.3][k],ves:0.62,dens:[1.85,1.8,2.05,1.7][k],atypia:[0.55,0.4,1,0.3][k],crowd:1.25,room:hccFree}));
+const HCT=[0,1,2,3].map(k=>({size:[17.4,17.8,16.2,18.6][k],seed:9161+20*k,nuc:[4.7,4.5,5.3,4.3][k],ves:0.62,dens:[1.85,1.8,2.05,1.7][k],atypia:[0.55,0.4,1,0.3][k],nucleoli:0.6,bile:()=>k===1?0.14:0.05,crowd:1.85,grain:0.55,room:hccFree}));
 // How much of the solid growth has died here
 function hccDead(x,y,S){return sstep(0.60,0.66,0.5+0.31*wave(x/330+4,y/300)+0.15*wave(y/118+11,x/126)+0.05*wave(x/36,y/34+7))*sstep(60,200,S)}
 function hccTumor(x,y,px,D){
-  if(!hepBodies)hepTables();sheetTables();
+  if(!hepBodies)hepTables();sheetTables();psOf=HCPS;
   const cap=hccCapsule(x,y);
   if(px>=60){
     // From far off the septa and the necrosis fade into the whole.
@@ -136,41 +182,32 @@ function hccTumor(x,y,px,D){
 function hccFar(x,y,px,t,k){
   gLab=t>0.5?'Hepatocellular carcinoma':HCC+'capsule';
   const f=1-0.38*(k===3?sstep(-40,420,hcS)*sstep(0.2,0.55,vnoise(x/260,y/240,9142)):0),so=k===2?sstep(-40,300,hcS):0,b=0.94+0.12*vnoise(x/520,y/480,9181);
-  oE+=mix(0.62,(0.74-0.06*so)*f*b,t);oH+=mix(0.09,(0.30+0.06*so)*f,t);oY+=0.008;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+  oE+=mix(0.62,(0.71-0.05*so)*f*b,t);oH+=mix(0.09,(0.34+0.06*so)*f,t);oY+=0.008;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
   if(hepStain)oMarker=mix(hepStain===1?0.9:hepStain===2?0.3:0,hccMean(k),t)
 }
-function hccMean(k){const s=hepStain;return s===1?0.02:s===2?0.022:s===8?0.70:s===9?0.115:s===10?0.42:s===11?0.50:s===12?0.34:s===13?0.45:0.004}
+function hccMean(k){const s=hepStain;return s===1?0.02:s===2?0.022:s===8?0.66:s===9?0.045:s===10?0.42:s===11?0.53:s===12?0.34:s===13?0.45:0.004}
 function hccCells(x,y,px,k,bed,free,line2){
   gLab=HCC+['thick plates','pseudoglands','solid growth','fatty change'][k];
   const lab=gLab,T=HCT[k],F=px<9?hccFat(x,y):99,L=px<9?hccLumen(x,y,k):99,LZ=hcLZ,LR=hcLR,LU=hcLU,LV=hcLV,tint=vnoise(x/330,y/300,9182),E0=0.90+0.16*(tint-0.5)-(k===3?0.12:0),
-    d=mx(bed,mn(9,PSGH+2-L)),w=sheetDraw(x,y,px,T,d,E0,0.165),ring=L<PSGH+2&&hccGlandCells(x,y,px,T,E0,0.165);
+    d=mx(sheetSharp(x,y,px,bed,hccPlates),mn(9,PSGH+2-L)),w=sheetDraw(x,y,px,T,d,E0,0.165),plug=px<4&&d>3.4&&L>PSGH+2&&F>4?sheetPlug(x,y,px,T):0,ring=L<PSGH+2&&psCells(x,y,px,T,E0,0.165);
   if(hepOpen<0.5)gLab=lab;
   // Prominent nucleoli, a few inclusions of cytoplasm in the nucleus, and mitoses
   if(px<1.3&&shR&&!ring){
-    const q=hepAt(hepSheets,shI+T.id*1000003,shJ,()=>{}),A=hepSheets.a,dx=x-A[q+4],dy=y-A[q+5],z=h2(shI,shJ,9183),r=hyp(dx,dy);
+    const q=hepAt(hepSheets,shI+T.seed*HEPOWN,shJ,()=>{}),A=hepSheets.a,dx=x-A[q+4],dy=y-A[q+5],z=h2(shI,shJ,9183),r=hyp(dx,dy);
     if(z<0.62&&hepNuc>0.3)hepH+=1.5*aa(0.75+0.55*z-hyp(dx-0.9*(z-0.3),dy+0.7),px)*det(px,0.5,1.3);
     if(z>0.982&&shR>4.4){const m=aa(0.52*shR-r,px);hepH=mix(hepH,0.12,m);hepE=mix(hepE,0.85,m);if(m>0.5)gLab=HCC+'nuclear pseudoinclusion'}}
   if(px<4&&!ring){
     const z=h2(shI,shJ,9184),mit=k===2?0.0052:0.0022;
     if(z<mit&&shR){
-      const q=hepAt(hepSheets,shI+T.id*1000003,shJ,()=>{}),A=hepSheets.a,X=A[q+4],Y=A[q+5];
+      const q=hepAt(hepSheets,shI+T.seed*HEPOWN,shJ,()=>{}),A=hepSheets.a,X=A[q+4],Y=A[q+5];
       if(hepOnce(shI,shJ,9185+k,X,Y,(a,b)=>free(a,b)>5.4?1:0)){
         const t=TAU*h2(shJ,shI,9184),dx=x-X,dy=y-Y,r=hyp(dx,dy),c=det(px,1.6,4);
         if(r<8){hepH=mix(hepH,0.10,aa(shR+1.4-r,px)*c);hepH+=c*mitosis(dx*cos(t)+dy*sin(t),dy*cos(t)-dx*sin(t),5.0,h2(shI,shJ,9186),px,z<0.0004?3:2,9);if(r<5.5&&nM>0.3)gLab=HCC+'mitosis'}}}}
   sheetSinus(x,y,px,d,line2,9191,0.80,true);
-  // Bile between the tumor cells
-  let Y=0;
-  if(px<4&&d>5){
-    voro(x,y,46,0.8,9192);const z=h2(vI,vJ,9193);
-    if(z<(k===1?0.55:0.22)){const r=1.1+2.3*h2(vJ,vI,9193),c=aa(r-hyp(vDx,vDy*1.3)+0.5*speck(x,y),px+0.2)*hepOnce(vI,vJ,9194,x-vDx,y-vDy,(a,b)=>free(a,b)>3.4?1:0);
-      if(c>0){hepE=mix(hepE,0.30,c);hepH=mix(hepH,0.14,c);Y=1.0*c;if(c>0.5)gLab='Bile plug'}}}
-  if(L<px+0.6){
-    // Pale pink fluid that has drawn back a little from the cells, a clump of bile in a clear space, or nothing
-    const c=aa(-L,px),fluid=LZ<0.42?aa(-L-0.5-1.6*vnoise(x/4.6,y/4.8,9195),px+0.4):0,b=LZ>0.66?aa(LR*(0.62+0.24*vnoise(x/5.2,y/5.6,9197))-hyp(LU+0.12*LR,LV-0.1*LR)+0.5*speck(x*0.6,y*0.6),px+0.2):0;
-    hepE=mix(mix(hepE,0.04+0.27*fluid*(0.8+0.4*vnoise(x/6,y/6,9195)),c),0.26+0.10*speck(x/1.6,y/1.6)*secFibre,b);hepH=mix(mix(hepH,0.012+0.02*fluid,c),0.21,b);hepNuc*=1-c;
-    if(b)Y=mx(Y,b*(1.30+0.40*vnoise(x/3.1,y/3.3,9196)));if(c>0.5)gLab=b>0.5?'Bile in a pseudogland':HCC+'pseudogland lumen'}
+  let Y=plug?plugDraw(x,y,px,plug):0;   // bile between the tumor cells
+  if(L<px+0.6)Y=psFill(x,y,px,L,LZ,LR,LU,LV,Y,HCC+'pseudogland lumen');
   if(F<px+0.6){const c=aa(-F,px);hepE=mix(hepE,0.012,c);hepH=mix(hepH,0.004,c);hepNuc*=1-c;Y*=1-c;if(c>0.5)gLab='Fat droplet'}
-  oE+=mix((k===2?0.68:0.74),hepE,w);oH+=mix(k===2?0.36:0.30,hepH,w);oY+=Y*w;
+  oE+=mix((k===2?0.66:0.71),hepE,w);oH+=mix(k===2?0.40:0.34,hepH,w);oY+=Y*w;
   if(hepStain)hccStain(x,y,px,d,w,k,mn(L,F),line2)
 }
 function hccStain(x,y,px,d,w,k,hole,bed){
@@ -205,7 +242,7 @@ function hccVein(x,y){
   return hvG=(1-r)/g+20*(vnoise(x/150,y/140,9223)-0.5)
 }
 const HVW=15;
-const HVTUM={id:3,size:17.4,seed:9231,nuc:4.7,ves:0.62,dens:1.9,atypia:0.6,crowd:1.25,room:(x,y)=>{hccVein(x,y);return mn(mn(hvG-HVW-4,hvQ),hvBed(x,y))}};
+const HVTUM={size:17.4,seed:9231,nuc:4.7,ves:0.62,dens:1.9,atypia:0.6,crowd:1.25,room:(x,y)=>{hccVein(x,y);return mn(mn(hvG-HVW-4,hvQ),hvBed(x,y))}};
 function hvBed(x,y){return trabecula(x,y,80,3.0,9248,1.7,1.9,0.2)}
 function hccVeinDraw(x,y,px){
   const g=hvG,q=mn(hvQ,g-HVW-4);
@@ -222,9 +259,9 @@ function hccVeinDraw(x,y,px){
     if(q>-2.2){gLab='Endothelium over the tumor';oE+=0.48;oH+=0.10;if(hepStain===9)oMarker=0.95;return}
     blood(x,y,px);gLab='Portal vein · blood';if(hepStain)oMarker=0;return}
   gLab=HCC+'tumor in a portal vein';
-  const lab=gLab,d=hvBed(x,y),W=px<12?sheetDraw(x,y,px,HVTUM,d,0.92,0.165):0;
+  const lab=gLab,d=sheetSharp(x,y,px,hvBed(x,y),hvBed),W=px<12?sheetDraw(x,y,px,HVTUM,d,0.92,0.165):0;
   if(!W){oE+=0.74;oH+=0.30;if(hepStain)oMarker=hccMean(0);return}
-  if(px<1.3&&hepNuc>0.3&&shR){const p=hepAt(hepSheets,shI+3000009,shJ,()=>{}),A=hepSheets.a;hepH+=1.5*aa(1.0-hyp(x-A[p+4]-0.4,y-A[p+5]+0.6),px)*det(px,0.5,1.3)}
+  if(px<1.3&&hepNuc>0.3&&shR){const p=hepAt(hepSheets,shI+HVTUM.seed*HEPOWN,shJ,()=>{}),A=hepSheets.a;hepH+=1.5*aa(1.0-hyp(x-A[p+4]-0.4,y-A[p+5]+0.6),px)*det(px,0.5,1.3)}
   sheetSinus(x,y,px,d,hvBed,9251,0.8,true);if(hepOpen<0.5)gLab=lab;
   oE+=mix(0.74,hepE,W);oH+=mix(0.30,hepH,W);
   if(hepStain)hccStain(x,y,px,d,W,0,99,hvBed)

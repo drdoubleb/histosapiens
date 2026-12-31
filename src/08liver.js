@@ -27,7 +27,7 @@ const LIV_RULES={
 const HEPTR=[0.68,0.049];                         // a normal tract from far off
 let hepRule=null,hepKind='',hepScar=false,hepByCell=false;   // (hepScar: the whole liver is cirrhotic)
 // The liver keeps its own drawing while one of these stains is on.
-const HEPS=['masson','reticulin','iron','pasd','rhodanine','ck7','hbsag','glutamine-synthetase','cd34','glypican-3','arginase-1','lfabp','albumin-ish','crp','saa'];
+const HEPS=['masson','reticulin','iron','pasd','rhodanine','ck7','hbsag','glutamine-synthetase','cd34','glypican-3','arginase-1','lfabp','albumin-ish','crp','saa','beta-catenin'];
 let hepStain=0;
 function livSelect(){
   hepRule=null;hepKind='';hepScar=pathOn('cirrhosis')||pathOn('hcc');
@@ -65,21 +65,22 @@ function sickGap(x,y){
 function sickZone(){return c01(0.5+0.5*(sstep(300,20,sgT)-sstep(290,40,vF-47)))}
 // ----- places that hold one thing each -----
 // Rows of m numbers kept for each place of a lattice: i, j, cellAge and what was found there. A tile is drawn row by row, so a table is n places wide,
-// as many as a tile can show, and only eight deep.
+// as many as a tile can show, and only eight deep. n is a power of two. Where two rules may meet in one picture, each adds its own multiple of HEPOWN to i,
+// or a place at the border would belong to the one that was asked first.
+const HEPOWN=1048576;
 function hepTable(n,m){return {n,m,a:new Float64Array(n*8*m).fill(1e9)}}
 function hepAt(T,i,j,find){
-  const n=T.n,m=T.m,a=T.a,k=(((i%n)+n)%n+n*(j&7))*m;
+  const n=T.n,m=T.m,a=T.a,k=((i&n-1)+n*(j&7))*m;
   if(a[k]!==i||a[k+1]!==j||a[k+2]!==cellAge){a[k]=i;a[k+1]=j;a[k+2]=cellAge;for(let p=3;p<m;p++)a[k+p]=0;regKeep();askFinest(find,i,j,a,k);regBack()}
   return k
 }
-// Is anything found at a place or at one of the eight around it? Kept in slot s of its row (1 no, 2 yes).
-function hepAny(T,i,j,find,s){
-  const k=hepAt(T,i,j,find),a=T.a;
-  if(!a[k+s]){
-    let any=1;for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++)if(a[hepAt(T,i+p,j+q,find)+3])any=2;
-    a[hepAt(T,i,j,find)+s]=any}
-  return a[k+s]===2
+// At which of the nine places at and around (i, j) is anything found? One bit for each, row by row. Kept in slot s of its row, with 1 added.
+function hepRound(T,i,j,find,s){
+  const k=hepAt(T,i,j,find),a=T.a;let v=a[k+s];
+  if(!v){v=1;for(let q=-1,b=1;q<=1;q++)for(let p=-1;p<=1;p++,b*=2)if(a[hepAt(T,i+p,j+q,find)+3])v+=b;a[hepAt(T,i,j,find)+s]=v}
+  return v-1
 }
+function hepAny(T,i,j,find,s){return hepRound(T,i,j,find,s)>0}
 let hepBodies=null,hepFats=null,hepCells=null;
 function hepTables(){hepBodies=hepTable(64,9);hepFats=hepTable(128,8);hepCells=hepTable(256,9)}
 function hepSeed(i,j,size,jit,seed){const h=hi(i,j,seed);hepX=(i+0.5+((h&65535)/65536-0.5)*jit)*size;hepY=(j+0.5+((h>>>16)/65536-0.5)*jit)*size}

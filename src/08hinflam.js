@@ -66,7 +66,7 @@ function ihTract(x,y){
     else if(g-A[k+9]<ihG){ihG=g-A[k+9];ihK=3;fvG=g;fvU=U;fvV=V;fvR=A[k+6];fvK=A[k+10];fvH=A[k+11]}}
   if(ihG<130){
     // Hepatocytes and collagen interlock. A vessel is always covered. A focus has no border of its own: it frays out between the hepatocytes.
-    const m=ihK===3?0.3:1,g=ihG+m*(27*(vnoise(x/71,y/66,9525)-0.5)+(ihK===2?52:17)*(vnoise(x/27,y/25,9526)-0.5)+(ihK===2?16:8)*(vnoise(x/10,y/11,9527)-0.5));ihG=fvK?mn(g,fvG-3):g}
+    const m=ihK===3?0.3:1,g=ihG+m*(27*(vnoiseK(32,x/71,y/66,9525)-0.5)+(ihK===2?52:17)*(vnoiseK(33,x/27,y/25,9526)-0.5)+(ihK===2?16:8)*(vnoiseK(34,x/10,y/11,9527)-0.5));ihG=fvK?mn(g,fvG-3):g}
   itX=x;itY=y;return ihG
 }
 // ----- the plates -----
@@ -80,11 +80,11 @@ function ihPatch(x,y){
   ihX=x;ihY=y;ihZ=hepStain;
   // (turned and bent, so that no edge follows the lattice of the noise)
   const u=0.8*x+0.6*y+250*wave(x/430+3,y/390)+70*wave(y/126+11,x/134),v=0.8*y-0.6*x+250*wave(y/410+9,x/380)+70*wave(x/131+17,y/122);
-  ihW=sstep(0.47,0.64,0.72*vnoise(u/960,v/900,9501)+0.28*vnoise(v/330,u/350,9502));
+  ihW=sstep(0.47,0.64,0.72*vnoiseK(35,u/960,v/900,9501)+0.28*vnoiseK(36,v/330,u/350,9502));
   ihO=0;ihC=0.40;
-  if(ihW>0){ihO=ihW*ihW*sstep(0.60,0.72,0.78*vnoise(v/185+70,u/170,9505)+0.22*vnoise(u/52,v/57,9510));ihC+=(0.07+0.62*sstep(0.52,0.72,vnoise(u/1150+9,v/1090,9504))-0.40)*ihW}
-  ihN=0.7*vnoise(v/780+40,u/740,9507)+0.3*vnoise(u/230,v/250,9508);ihF=sstep(0.56,0.74,ihN)*(1-ihW);
-  if(hepStain>13)ihS=0.7*vnoise(u/680,v/640,9494)+0.3*vnoise(v/210,u/230,9495)-0.5
+  if(ihW>0){ihO=ihW*ihW*sstep(0.60,0.72,0.78*vnoiseK(37,v/185+70,u/170,9505)+0.22*vnoiseK(38,u/52,v/57,9510));ihC+=(0.07+0.62*sstep(0.52,0.72,vnoiseK(39,u/1150+9,v/1090,9504))-0.40)*ihW}
+  ihN=0.7*vnoiseK(40,v/780+40,u/740,9507)+0.3*vnoiseK(41,u/230,v/250,9508);ihF=sstep(0.56,0.74,ihN)*(1-ihW);
+  if(hepStain===14||hepStain===15)ihS=0.7*vnoise(u/680,v/640,9494)+0.3*vnoise(v/210,u/230,9495)-0.5
 }
 function ihNet(x,y){ihPatch(x,y);return trabecula(x,y,66,12+32*ihO,9503,1.5,0.9,0.5)+52*(1-ihW)}
 // Call ihTract first: g is its result.
@@ -101,10 +101,12 @@ function ihFatFind(i,j,A,s){
   const D=massIn(X,Y,'iha'),r=mn(mn(cellInr(i,j,S,0.76,9311)-0.5,2.4+9*h2(j,i,9312)**1.6),mn(D-4,ihTract(X,Y)-5));
   if(r<2.4)return;A[s+3]=r;A[s+4]=X;A[s+5]=Y
 }
-function ihClosed(x,y,g){const b=mn(ihBed(x,y,g),g+1),f=ihFat(x,y);return f<8?sMax(b,1.6-f,2.5):b}
+let ihQ=99;   // um outside the nearest droplet of fat, at the place where ihClosed was last asked
+function ihClosed(x,y,g){const b=mn(ihBed(x,y,g),g+1),f=ihQ=ihFat(x,y);return f<8?sMax(b,1.6-f,2.5):b}
 function ihPlate(x,y){return hmJoined(ihClosed(x,y,ihTract(x,y)),x,y,massIn(x,y,'iha'))}
 function ihFree(x,y){return mn(mn(ihPlate(x,y),ihFat(x,y)+0.6),massIn(x,y,'iha'))}
-const IHT={id:0,size:23.4,seed:9537,nuc:3.75,ves:0.84,dens:1.55,room:ihFree};
+function ihWall(x,y){return ihTract(x,y)<6||massIn(x,y,'iha')<4.4?9:ihPlate(x,y)}
+const IHT={size:23.4,seed:9537,nuc:3.75,ves:0.84,dens:1.55,room:ihFree};
 // ----- between the plates -----
 const ihCordAt=(x,y)=>{const d=ihTract(x,y);return ihK===1?septalCord(x,y,d,fvG,0.64):-99};
 const ihStrandAt=(x,y)=>{const d=ihTract(x,y);return fnStrand(x,y,d,fvG)};
@@ -147,10 +149,10 @@ function ihTumor(x,y,px,D){
   const s=ihTract(x,y);
   if(px>=12){ihFar(x,y,px,s);return}
   if(s<0){ihScar(x,y,px,s);roundCells(x,y,px,ihLoad,ihRoom,9545,ihTint(x,y));return}
-  const d=hmJoined(ihClosed(x,y,s),x,y,D),f=ihFat(x,y),w=sheetDraw(x,y,px,IHT,d,1.0+0.08*(vnoise(x/500,y/470,9531)-0.5),0.115);
+  const c=ihClosed(x,y,s),f=ihQ,d=sheetSharp(x,y,px,hmJoined(c,x,y,D),s<3?ihPlate:(X,Y)=>hmJoined(ihClosed(X,Y,s),X,Y,D)),w=sheetDraw(x,y,px,IHT,d,1.0+0.08*(vnoise(x/500,y/470,9531)-0.5),0.115);
   if(hepOpen<0.5)gLab=IHA+'hepatocytes';else{ihPatch(x,y);if(ihW>0.4)gLab=IHA+(ihO>0.5?'pool of blood':'dilated sinusoid')}
   hepE+=0.25*line(D-0.3,0.38,px+0.3)*det(px,0.6,1);
-  sheetSinus(x,y,px,d,(X,Y)=>ihTract(X,Y)<6||massIn(X,Y,'iha')<4.4?9:ihPlate(X,Y),9551,0.62,0,ihRed);
+  sheetSinus(x,y,px,d,ihWall,9551,0.62,0,ihRed);
   if(f<px+0.6){const c=aa(-f,px);hepE=mix(hepE,0.012,c);hepH=mix(hepH,0.004,c);hepNuc*=1-c;if(c>0.5)gLab='Fat droplet'}
   if(hepOpen>0.02){
     ihPatch(x,y);const q=ihO,o=hepOpen;

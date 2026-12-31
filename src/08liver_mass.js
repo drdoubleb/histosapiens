@@ -34,24 +34,27 @@ function hmGapFind(x,y,path){
   return sMax(g,(open?76:11)-v-3*mx(0,v-60),50)
 }
 function massGap(x,y){return hmGap(x,y,hepMass)}
-// Without a capsule the sinusoids of the mass run on into those of the liver. Both sides draw a blend of the two fields over HMJ um each way.
+// Where one net of sinusoids gives way to another, the channels of each narrow and end, those of a at t=1 and those of b at t=0. (An average of the two
+// depths would leave a channel of one open only where it crosses one of the other, as a shard with straight sides.)
+function netJoin(a,b,t){return sMin(a+7*sstep(0.35,0.80,t),b+7*sstep(0.65,0.20,t),3)}
+// Without a capsule the sinusoids of the mass run on into those of the liver. Both sides draw the same join of the two fields over HMJ um each way.
 // depth: that of the liver at (x,y) before anything closes it, rim: um to the nearest tract or to the capsule
 const HMJ=34;
 function massJoin(depth,rim,x,y){
   const g=massGap(x,y);
   if(!hmOpen(hepMass))return livClose(depth,mn(rim,g),x,y);
-  const d=livClose(depth,rim,x,y);return g>HMJ?d:mix(hbPlate(x,y,hepMass),d,sstep(-HMJ,HMJ,g))
+  const d=livClose(depth,rim,x,y);return g>HMJ?d:netJoin(hbPlate(x,y,hepMass),d,sstep(-HMJ,HMJ,g))
 }
 // The same from inside: D um from the edge, p: the depth in the plates of the mass
 function hmJoined(p,x,y,D){
   if(D>HMJ)return p;
   const t=mn(tractGap(x,y),-1000*sdf(hepO.sh,x/1000,y/1000)-40),d=livClose(sinusDepth(x,y,vDx,vDy,vF,vF2-vF,wDx,wDy),hepO.sheath?mn(t,hepO.sheath(x,y)):t,x,y);
-  return mix(d,p,sstep(-HMJ,HMJ,D))
+  return netJoin(p,d,sstep(HMJ,-HMJ,D))
 }
 let hmLiver=null;
 function hepaticMasses(sh){
   // The outline only tells which tiles can meet a mass.
-  for(const path of ['hcc','hca','iha','fnh','icca'])NEW(add('Liver',EL(HVMX/1000,HVMY/1000,HVMA/1000,HVMB/1000,-0.3,2.6),2.45,hepaticMass,{path,cap:sh}))
+  for(const path of ['hcc','hca','iha','bhca','fnh','icca'])NEW(add('Liver',EL(HVMX/1000,HVMY/1000,HVMA/1000,HVMB/1000,-0.3,2.6),2.45,hepaticMass,{path,cap:sh}))
 }
 function hepaticMass(x,y,px,d,o){
   const depth=hmDepth(x,y);

@@ -1,7 +1,7 @@
 // ===== the liver in special stains and immunostains =====
 // oMarker carries the reaction of the stain that is on, whatever its color. hepStain counts from 1 in the order of HEPS (08liver.js):
 // 1 Masson trichrome, 2 reticulin, 3 Prussian blue, 4 PAS after diastase, 5 rhodanine, 6 CK7, 7 HBsAg, 8 glutamine synthetase, 9 CD34,
-// 10 glypican-3, 11 arginase-1, 12 LFABP, 13 albumin RNA, 14 C-reactive protein, 15 serum amyloid A.
+// 10 glypican-3, 11 arginase-1, 12 LFABP, 13 albumin RNA, 14 C-reactive protein, 15 serum amyloid A, 16 beta-catenin.
 // Collagen that has just been drawn. m: its share of the pixel.
 function hepCollagen(m){
   if(!hepStain)return;
@@ -17,7 +17,14 @@ function hepVenous(g){
   if(hepStain===9)oMarker=0.95*bandC(g,-3.3,-0.5,gP+0.3)
 }
 // The lining of a duct or ductule
-function hepBiliary(m){oMarker=hepStain===6?m*(0.92+0.10*speck(gX/3,gY/3)):hepStain===4?0.06*m:hepStain===13?0.05*m:0}
+function hepBiliary(m){oMarker=hepStain===6?m*(0.92+0.10*speck(gX/3,gY/3)):hepStain===4?0.06*m:hepStain===13?0.05*m:hepStain===16?0.42*m:0}
+// Beta-catenin lies along the borders between hepatocytes and is faint in the cytoplasm. b: um to the next cell, d: um from the sinusoid. hot: it has
+// entered the nucleus and fills the cell.
+function catCell(px,b,d,hot,grain){
+  const e=line(b,0.55,px+0.25)*sstep(0.2,1.4,d);
+  return mix(0.085,hot?mx(0.46+grain+0.50*hepNuc,0.75*e):mx((0.045+0.3*grain)*(1-hepNuc),0.66*e*(1-0.8*hepNuc)),det(px,1.6,6))
+}
+function catMean(){return 0.085}
 // Hepatocytes and sinusoids. The arguments are what sickLiver has found: depth in the plate, open: share of lumen, v: um from the wall of the
 // vein, T: um outside the normal tract, gap: um outside the tract as it is, cell: the slot of the hepatocyte, hb: um to its neighbor.
 function sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead){
@@ -55,12 +62,13 @@ function sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead){
   else if(s===12){m=(0.60+0.18*zone+0.22*(q-0.5)+grain)*(1-0.25*nuc)}
   else if(s===13)m=albuminDots(x,y,px,0.80+0.2*(q-0.5),nuc);
   else if(s===14)m=0.02+0.04*q;
+  else if(s===16){const n=hepNuc;hepNuc=nuc;m=catCell(px,hb,depth,false,grain);hepNuc=n}
   if(dead)m*=s===11||s===12?0.35:0.3;
   if(s!==9)m*=solid;
   oMarker=m*w+(1-w)*hepMean(s,zone,v,gap)
 }
 function hepVein(x,y){voro3(x,y,1150,0.55,63);return vF-36.2-26*h2(vI,vJ,64)}
-function hepMean(s,zone,v,gap){return s===1?(hepKind==='mash'?0.24*sstep(215,25,v):0.012):s===2?0.066:s===4?(hepKind==='a1at'?0.05+0.11*sstep(0.40,0.95,zone):0.05):s===8?0.72*sstep(62,36,v)+0.01:s===11?0.72:s===12?0.60:s===13?0.55:s===6&&(hepKind==='pbc'||hepKind==='psc')?0.40*sstep(74,12,gap):s===7&&hepKind==='hepatitis-b'?0.02+0.33*glassShare(gX,gY):s===14?0.03:0.006}
+function hepMean(s,zone,v,gap){return s===1?(hepKind==='mash'?0.24*sstep(215,25,v):0.012):s===2?0.066:s===4?(hepKind==='a1at'?0.03+0.055*sstep(0.40,0.95,zone):0.05):s===8?0.72*sstep(62,36,v)+0.01:s===11?0.64:s===12?0.55:s===13?0.42:s===16?catMean():s===6&&(hepKind==='pbc'||hepKind==='psc')?0.40*sstep(74,12,gap):s===7&&hepKind==='hepatitis-b'?0.02+0.33*glassShare(gX,gY):s===14?0.03:0.006}
 // ----- the bile ducts and vessels that run through the liver -----
 // They are organs of their own, drawn as elsewhere in the body. What each part takes up follows from its name: the shares of collagen, biliary
 // epithelium and endothelium in it.

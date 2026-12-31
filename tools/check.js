@@ -21,7 +21,7 @@ if(quick&&viewer)throw Error('Use --quick alone, without --viewer or --full');
 const JOBS=Math.max(1,Number(process.env.CHECK_JOBS)||Math.min(os.availableParallelism(),8,Math.floor(os.totalmem()/2**31)));
 
 // One script for each organ, tissue or case: tools/<name>.js. It passes if it exits 0, and its last line goes in the summary. Add new ones here.
-const TESTS=`detail coverings urethra venous alveoli bowel glands gastric gastric-vessels abdominal-vessels hepatic sinusoids tests/liver tests/liver-masses pancreatobiliary splenic colonic
+const TESTS=`detail coverings urethra venous alveoli bowel glands gastric gastric-vessels abdominal-vessels hepatic sinusoids tests/liver tests/liver-masses tests/liver-hilar tests/liver-zoom pancreatobiliary splenic colonic
   adipose skin hair tests/hair-rows tests/scalp sebaceous apocrine receptors subcutis bone myology spine ball forearm hand knee foot pelvis renal tests/renal tests/gonadal urinary ovary uterine tubal
   spermatic seminal ejaculatory prostatic prostate glomeruli tests/glomerular mammary thyroid endocrine immune lymphoid marrow stroma peripheral microvessels optic papilla
   tests/endocarditis tests/pfe tests/myxoma valves maturation nephron sweat ileocecal retinal ciliary lashes cortical sulci hippocampus diencephalon galen cerebellum medulloblastoma brainstem cord pia neck ear eye

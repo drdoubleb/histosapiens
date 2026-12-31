@@ -67,6 +67,7 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['',0,0,'portal venule and hepatocytes',-91640,587500],['hcc',0,0,'capsule and thick plates',-85998,582552],['hcc',0,0,'tumor in a vein',-100700,585500],
   ['hca',0,0,'adenoma and normal plates',-85820,582580],['hca',0,0,'unpaired artery',-91735,581416],['fnh',0,0,'thick artery and scar',-93276,578620],['fnh',0,0,'ductules in a septum',-91404,581765],
   ['iha',0,0,'inflammatory adenoma and normal plates',-85820,582580],['iha',0,0,'artery and its cuff',-91430,582130],['iha',0,0,'plates',-91300,582060],['iha',0,0,'wide sinusoids',-92250,583400],
+  ['bhca',0,0,'adenoma and normal plates',-85820,582580],['bhca',0,0,'pseudoglands',-91165,582581],['bhca',0,0,'bile plugs',-93830,577095],['bhca',0,0,'unpaired artery',-96931,574550],
   ['icca',0,0,'glands and collagen',-91052,582116],['icca',0,0,'trapped hepatocytes',-85818,582592],['ecca',0,0,'gland and collagen',-34048,638601],['ecca',0,0,'gland in the sheath of a nerve',-36270,641440],
   ['ecca',0,0,'lining of the stricture',-33300,640749],['ecca',0,0,'front in the fat',-37900,640400],['ecca',0,0,'upper end',-31250,634530],
   ['hcc',0,0,'pseudoglands',-94500,579950],['pbc',0,0,'florid duct',-91709,587594],['psc',0,0,'rings around a duct',-91709,587590],['psc',0,0,'ductules and hepatocytes',-91605,587470],

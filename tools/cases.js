@@ -53,7 +53,7 @@ const {browser,ROOT,stops}=require('./lib.js'),assert=require('node:assert/stric
     await pg.selectOption('#systemChoice','Digestive');
     const digestive=await pg.locator('[data-case]').evaluateAll(es=>es.map(e=>e.dataset.case));
     assert.equal(digestive[digestive.indexOf('colon')-1],'earlycolon');
-    assert.deepEqual(digestive.sort(),['a1at','acetaminophen','adenoma','aih','celiac','cirrhosis','colon','cowden','crohn','duodenal-adenoma','earlycolon','ecca','fap','fnh','giardia','hca','hcc',
+    assert.deepEqual(digestive.sort(),['a1at','acetaminophen','adenoma','aih','bhca','celiac','cirrhosis','colon','cowden','crohn','duodenal-adenoma','earlycolon','ecca','fap','fnh','giardia','hca','hcc',
       'hemochromatosis','hepatitis-b','hepatitis-c','hpylori','icca','iha','mash','pbc','pdac','polyp','psc','serous-cystadenoma','uc','vhl']);
     await pg.click('[data-case="adenoma"]');await wait('adenoma');
     assert.ok(await buttons.count()>=3);

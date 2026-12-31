@@ -4,8 +4,9 @@ const routine=['masson','reticulin','iron','pasd'],at=(id,x,y,w,stain)=>(t,s,mor
 const portal={type:'Conditions',system:'Digestive',detail:'Liver',compareGroup:'liver-portal'},lobular={type:'Conditions',system:'Digestive',detail:'Liver',compareGroup:'liver-lobule'};
 const lobules=at('lobules',-91.61,587.83,2200),tract=at('portal-tract',-91.7068,587.5058,440),edge=at('interface',-91.605,587.47,230),duct=at('bile-duct',-91.704,587.545,170),
   scar=at('fibrosis',-91.61,587.83,2200,'masson'),keratin=at('ck7',-91.7068,587.5058,440,'ck7');
-// In these two the duct has moved away from the vessels.
-const florid=at('bile-duct',-91.7092,587.5937,190),onion=at('bile-duct',-91.7092,587.5897,170);
+// In these two the duct has moved away from the vessels, and the tract is longer. Both views center on the duct, the stain on the whole tract.
+const attacked=at('portal-tract',-91.71,587.59,340),florid=at('bile-duct',-91.71,587.591,180),ringed=at('portal-tract',-91.709,587.59,340),onion=at('bile-duct',-91.709,587.59,170),
+  biliary=at('ck7',-91.7068,587.538,460,'ck7');
 const lobule=at('lobule',-91.61,587.83,1700),center=at('central-vein',-91.511,588.152,560),rim=at('periportal',-91.7068,587.5058,440),near=at('hepatocytes',-91.6414,587.4262,130);
 register([
   {...portal,id:'hepatitis-c',name:'Chronic hepatitis C',short:'Hepatitis C',compareLabel:'HCV',stains:[...routine,'ck7'],
@@ -53,12 +54,12 @@ register([
         {at:'bile-duct',find:'the damaged bile duct',parts:['Damaged bile duct'],clue:'Look for an uneven ring of cells with small, dark nuclei inside it.',core:true}]},
     stops:[
       lobules('Injury centers on the tracts','The tracts are wide and blue, and the lobules look quiet. The disease is patchy, so a small biopsy can miss it.',{site:'Primary biliary cholangitis'}),
-      tract('Florid duct lesion','The inflammation centers on the bile duct. Lymphocytes circle it, and a pale granuloma lies against its lower side. The vessels are spared.'),
+      attacked('Florid duct lesion','The inflammation centers on the bile duct. Lymphocytes circle it, and a pale granuloma lies against its lower side. The vessels are spared.'),
       edge('Beyond the tract','A few cells cross the edge, but most hepatocytes are intact. Compare the severe interface hepatitis in AIH.'),
       florid('A duct under attack','The lining is swollen, layered and uneven, and lymphocytes sit between its cells. At the lower side it is breached. Epithelioid cells with long, pale nuclei lie against the gap.'),
       {id:'ductopenia',t:'A tract without a duct',x:-92.16,y:588.02,w:440,pl:0,
         s:'The artery and the vein are here but their bile duct is gone. Loss of ducts in more than half of the tracts is called ductopenia. Switch to Normal to see what is missing.'},
-      keratin('CK7 finds the ducts and shows their failure','CK7 marks what is left of the duct and ductules along the edge. Hepatocytes around the tract also stain, a sign of longstanding cholestasis.'),
+      biliary('CK7 finds the ducts and shows their failure','CK7 marks what is left of the duct and ductules along the edge. Hepatocytes around the tract also stain, a sign of longstanding cholestasis.'),
       {id:'copper',stain:'rhodanine',t:'Copper beside the tract',x:-91.588,y:587.476,w:190,pl:0,
         s:'Orange granules are copper, which normally leaves the liver with the bile. They collect beside the tracts in any chronic biliary disease.'},
       scar('Early fibrosis','Trichrome shows blue tracts with a few short septa. Cirrhosis takes years to develop.')
@@ -71,12 +72,12 @@ register([
       click:[{at:'portal-tract',find:'the ring of fibrosis around the bile duct',xy:[-91.6745,587.5897],parts:['Periductal fibrosis'],clue:'Look for collagen in circles, like the layers of an onion.',core:true}]},
     stops:[
       lobules('Scarred tracts','The tracts are wide but less blue than in PBC, because collagen dominates and lymphocytes are few.',{site:'Primary sclerosing cholangitis'}),
-      tract('Onion-skin fibrosis','Rings of collagen surround the bile duct. Ductules line the edge of the tract, where a few neutrophils also lie.'),
+      ringed('Onion-skin fibrosis','Rings of collagen surround the bile duct. Ductules line the edge of the tract, where a few neutrophils also lie.'),
       edge('Ductules at the edge','Small ductules without a clear lumen run along the border. They form when bile cannot drain.'),
       onion('A strangled duct','The duct is small and its lining low. Thin nuclei of fibroblasts follow the rings. In time only a round scar remains.'),
       {id:'duct-scar',t:'Ring of scar',x:-92.1105,y:587.9788,w:300,pl:0,
         s:'A neighboring tract. Collagen still lies in rings, but the duct in their middle is gone.'},
-      keratin('CK7','The native duct in its ring and many ductules stain. Hepatocytes beside the tract stain as well, as in PBC.'),
+      biliary('CK7','The native duct in its ring and many ductules stain. Hepatocytes beside the tract stain as well, as in PBC.'),
       scar('Periductal collagen on trichrome','Blue collagen fills the tracts and forms septa. The rings around the ducts show as paler and darker circles.')
     ]},
   {...lobular,id:'mash',name:'Metabolic dysfunction-associated steatohepatitis',short:'Steatohepatitis',compareLabel:'MASH',stains:routine,
@@ -171,11 +172,11 @@ register([
         s:'Bands of scar surround rounded nodules of hepatocytes throughout the liver. Switch to Normal for the regular pattern of tracts and central veins that has been lost.'},
       {id:'trichrome',stain:'masson',t:'Collagen on trichrome',x:-91.61,y:587.83,w:9000,pl:0,
         s:'Blue septa link up and close around the nodules. This is what makes it cirrhosis. Septa between tracts and veins without closed nodules are bridging fibrosis.'},
-      {id:'septum',t:'Inside a septum',x:-91.61,y:587.83,w:900,pl:0,
+      {id:'septum',t:'Inside a septum',x:-91.70,y:587.86,w:900,pl:0,
         s:'Collagen holds lymphocytes, small arteries and wide, thin-walled veins. These veins carry blood past the nodules without passing any sinusoids.'},
       {id:'plates',t:'Regenerating plates',x:-91.4,y:587.6,w:300,pl:0,
         s:'Plates are two cells wide in many places and no longer run towards a central vein. The cells themselves look normal.'},
-      {id:'ductular-reaction',stain:'ck7',t:'Ductular reaction',x:-91.61,y:587.83,w:900,pl:0,
+      {id:'ductular-reaction',stain:'ck7',t:'Ductular reaction',x:-91.70,y:587.86,w:900,pl:0,
         s:'CK7 shows ductules along the edges of the septa. They are common in cirrhosis of any cause.'},
       {id:'reticulin',stain:'reticulin',t:'Framework of a nodule',x:-91.4,y:587.6,w:700,pl:0,
         s:'Fibers outline all the plates, none wider than two or three cells. In a nodule without this framework, suspect carcinoma.'}
