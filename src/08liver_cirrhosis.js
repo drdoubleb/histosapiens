@@ -71,11 +71,11 @@ function sheetNucleus(x,y,px,T,dens,ves){
 let hepSheets=null;
 // The cytoplasm, borders and sinusoids of such a sheet. d: um inside the island, w: how much of the fine detail is drawn. Leaves hepE and hepH.
 // The bends of a net stretch it in places, and the depth in its plates then grows too slowly. At the wall of a sinusoid it is turned back into um, or the
-// edge would be blurred there. The outline stays where it was, and beyond these limits nothing is drawn that depends on it. plate(x,y): the depth d as a
-// function of the place
+// edge would be blurred there. The outline stays where it was. Beyond these limits the depth is as it was, and it meets them without a step.
+// plate(x,y): the depth d as a function of the place
 function sheetSharp(x,y,px,d,plate){
   if(d>1.6||d<-0.6||px>1.9)return d;
-  const u=(plate(x+0.5,y)-d)/0.5,v=(plate(x,y+0.5)-d)/0.5,g=hyp(u,v);return g<0.8?d/mx(0.16,g):d
+  const u=(plate(x+0.5,y)-d)/0.5,v=(plate(x,y+0.5)-d)/0.5,g=hyp(u,v);return g<0.8?mx(-0.6,mn(1.6,d/mx(0.16,g))):d
 }
 function sheetDraw(x,y,px,T,d,E0,H0){
   const w=det(px,3,12),cells=det(px,1.8,3.6),fine=det(px,0.6,1),open=aa(-d*(1+1.3*det(px,1,3)),px+1.3),lining=line(abs(d-0.6),0.44,px+0.84);
@@ -249,6 +249,7 @@ function sheetStain(x,y,px,d,w,edge,bed){
 }
 function sheetFiber(x,y,px,d,bed){
   if(abs(d)>2.6+px)return 0;
-  const u=bed(x+0.7,y)-bed(x-0.7,y),v=bed(x,y+0.7)-bed(x,y-0.7),g=mx(0.45,hyp(u,v)/1.4),n=vnoise(x/7,y/6.4,8703);
-  return line(abs(d/g-0.1),0.24+0.26*n,px+0.1)*(0.62+0.5*n)
+  // It starts from the depth before sheetSharp. (Beside a septum the field ends, and is 9.)
+  const b=bed(x,y),u=bed(x+0.7,y)-bed(x-0.7,y),v=bed(x,y+0.7)-bed(x,y-0.7),g=mx(0.45,hyp(u,v)/1.4),n=vnoise(x/7,y/6.4,8703);
+  return line(abs((b===9?d:b)/g-0.1),0.24+0.26*n,px+0.1)*(0.62+0.5*n)
 }

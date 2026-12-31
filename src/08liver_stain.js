@@ -37,7 +37,7 @@ function sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead){
     if(t&&abs(depth)<2.6+px){
       // Distance from the wall in um. The depth of a plate changes more slowly than that where a channel ends.
       const u=livDepth(x+0.7,y)-livDepth(x-0.7,y),v=livDepth(x,y+0.7)-livDepth(x,y-0.7),g=mx(0.45,hyp(u,v)/1.4),n=vnoise(x/7,y/6.4,8703);
-      m=line(abs(depth/g-0.1),0.24+0.26*n,px+0.1)*(0.62+0.5*n)}
+      m=line(abs(livDepth(x,y)/g-0.1),0.24+0.26*n,px+0.1)*(0.62+0.5*n)}
     oMarker=mix(far,m,t)*w+(1-w)*far;return}
   if(s===3)return;   // hepIron has marked its granules
   if(s===4){if(hepKind!=='a1at')oMarker=0;oMarker=mx(oMarker,0.05*solid);return}

@@ -85,6 +85,21 @@ function livDepth(x,y){
   const d=livClose(sinusDepth(x,y,vDx,vDy,vF,vF2-vF,wDx,wDy),e,x,y);
   return hepRule?sickDepth(d,x,y):d
 }
+// The same for a look beside the point that is being drawn, whose registers stay as they are.
+function livBeside(x,y){regKeep();const d=livDepth(x,y);regBack();return d}
+// The depth beside a wall in um, as in sheetSharp. raw: what the course of the sinusoids alone gives there. Where nothing else has a say, that course is
+// followed half a um to the side, which is much cheaper than another look at everything. The channels run towards the middle of the lobule, so the look
+// across the wall comes first, and it is the only one where the depth grows as it should. lx, ly and wx, wy: the place measured from the middle of its
+// lobule and of the next one. edge: the depth at which the wall lies.
+function livSharp(x,y,px,depth,raw,lx,ly,wx,wy,edge){
+  const d=depth-edge;if(d>1.6||d<-0.6||px>1.9)return depth;
+  if(depth!==raw)return edge+sheetSharp(x,y,px,d,edge?(X,Y)=>livBeside(X,Y)-edge:livBeside);
+  const beside=abs(ly)>abs(lx);let g=0;
+  for(let n=0;n<2;n++){
+    const a=beside===(n<1)?0.5:0,b=0.5-a,r=hyp(lx+a,ly+b),q=(sinusDepth(x+a,y+b,lx+a,ly+b,r,hyp(wx+a,wy+b)-r,wx+a,wy+b,b?8:0)-depth)/0.5;
+    if(abs(q)>=0.8)return depth;g=hyp(g,q)}
+  return g<0.8?edge+mx(-0.6,mn(1.6,d/mx(0.16,g))):depth
+}
 // The three profiles of a portal tract. tpK: which one is nearest (1 venule, 2 duct, 3 arteriole), tpG: um outside its wall, (tpU,tpV): the
 // offset from its middle, tpR: its radius, tpH: the number of the tract. The venule is a circle in coordinates stretched by tpS.
 let tpK=0,tpG=0,tpU=0,tpV=0,tpR=0,tpH=0,tpQ=0;
@@ -218,7 +233,8 @@ function wave(x,y){
 }
 // The same for the eight fields that the liver asks for at every point. A tile is drawn row by row, and the points of a row share one coordinate.
 // What depends on that one alone is kept, in four numbers for each field k. waveX: x runs along the row, waveY: y does.
-const WVK=new Float64Array(32).fill(1e9);
+// Fields 8 to 13 are 0 to 5 again, for the looks of livSharp just below the row.
+const WVK=new Float64Array(56).fill(1e9);
 function waveX(k,x,y){
   const i=floor(x),c=4*k;
   if(WVK[c]!==i||WVK[c+1]!==y){
@@ -234,10 +250,10 @@ function waveY(k,x,y){
   const b=y-j;return WVK[c+2]+WVK[c+3]*b*b*(3-2*b)
 }
 // Half the width of a sinusoid here. Where it falls below zero the section shows none, so that the plates join.
-function sinusWide(x,y){return 2.25+2.9*waveX(0,x*0.047+63,y*0.047)+1.5*waveY(1,y*0.0173+5,x*0.0173+40)}
-function sinusDepth(x,y,lx,ly,r,sep,wx,wy){
-  const bend=14*waveX(2,x*0.0213,y*0.0213)+7.8*waveY(3,y*0.046+32,x*0.046);
-  const w=sinusWide(x,y);
+function sinusWide(x,y,k=0){return 2.25+2.9*waveX(k,x*0.047+63,y*0.047)+1.5*waveY(k+1,y*0.0173+5,x*0.0173+40)}
+function sinusDepth(x,y,lx,ly,r,sep,wx,wy,k=0){
+  const bend=14*waveX(k+2,x*0.0213,y*0.0213)+7.8*waveY(k+3,y*0.046+32,x*0.046);
+  const w=sinusWide(x,y,k);
   let depth=sinusRun(lx,ly,r,bend)-w;
   // Each lobule's channels can cross the divide a few microns. On either side the
   // same pair of channel walls meets, even when the nearest central vein changes.
@@ -246,9 +262,9 @@ function sinusDepth(x,y,lx,ly,r,sep,wx,wy){
     const m=mx(0,1-abs(peer-depth)*0.4);
     depth=mn(depth,peer)-0.625*m*m;
   }
-  const a=abs(waveX(4,x*0.026+27,y*0.026))*32+0.6*(2.6-w);
+  const a=abs(waveX(k+4,x*0.026+27,y*0.026))*32+0.6*(2.6-w);
   if(a-5.5>depth+3.6)return depth;   // no link in reach, whatever the last term is
-  const link=a+5.5*waveY(5,y*0.019+8,x*0.019),c=mx(0,1-abs(link-depth)/3.6);
+  const link=a+5.5*waveY(k+5,y*0.019+8,x*0.019),c=mx(0,1-abs(link-depth)/3.6);
   return mn(depth,link)-0.9*c*c;
 }
 // The cells of the sinusoids and plates are fitted once each, at their own places. They stay valid for one case, section and anatomy (cellAge).
@@ -476,7 +492,7 @@ function liver(x,y,px,d,o){
     const width=px<32?0.43*(sinusWide(x,y)-2.25)*det(px,14,32):0;
     E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)}
   if(px<12){const w=det(px,3,12);
-    const raw=sinusDepth(x,y,lx,ly,r,sep,wx,wy),depth=hepMass?massJoin(raw,mn(gap,dep-40),x,y):livClose(raw,mn(gap,dep-40),x,y),open=aa(-depth*(1+1.3*det(px,1,3)),px+1.32);
+    const raw=sinusDepth(x,y,lx,ly,r,sep,wx,wy),depth=livSharp(x,y,px,hepMass?massJoin(raw,mn(gap,dep-40),x,y):livClose(raw,mn(gap,dep-40),x,y),raw,lx,ly,wx,wy,0),open=aa(-depth*(1+1.3*det(px,1,3)),px+1.32);
     const lining=line(abs(depth-0.59),0.44,px+0.84);
     const cells=det(px,1.8,3.6);
     let hn=0,clear=10,tone=1,edge=0,duct=0;

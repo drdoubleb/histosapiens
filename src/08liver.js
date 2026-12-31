@@ -631,12 +631,13 @@ function sickLiver(x,y,px,dep,sh,o){
     E+=(0.14*lowGrain(x,y)-0.09*width)*sstep(4,14,px)*det(px,60,230)}
   const w=px<12?det(px,3,12):0;
   if(!w){oE+=E;oH+=H;sickFar(x,y,px,zone,1,T,v);if(hepStain&&hepStain!==3)oMarker=px<60&&gap<0?oMarker:hepMean(hepStain,zone,v,gap);return}
-  let depth=sinusDepth(x,y,lx,ly,r,sep,wx,wy);depth=hepMass?massJoin(depth,mn(gap,dep-40),x,y):livClose(depth,mn(gap,dep-40),x,y);
+  const course=sinusDepth(x,y,lx,ly,r,sep,wx,wy);let depth=hepMass?massJoin(course,mn(gap,dep-40),x,y):livClose(course,mn(gap,dep-40),x,y);
   if(R)depth=sickDepth(depth,x,y);
   const nec=kind==='acetaminophen'?necAt(x,y,T,v):-99,
     body=boK,bg=R?boG:-99,bu=boU,bv=boV,br=boR,bz=boZ,bi=boN,bj=boM,fg=R?fdG:99,fr=fdR,fu=fdU,fv=fdV,fi=fdI,fj=fdJ,
-    wide=nec>0?2.4*sstep(0,40,nec):0,open=aa(-(depth-wide)*(1+1.3*det(px,1,3)),px+1.32),
-    lining=line(abs(depth-0.59),0.44,px+0.84),cells=det(px,1.8,3.6);
+    wide=nec>0?2.4*sstep(0,40,nec):0;   // dead plates have shrunk
+  depth=livSharp(x,y,px,depth,course,lx,ly,wx,wy,wide);
+  const open=aa(-(depth-wide)*(1+1.3*det(px,1,3)),px+1.32),lining=line(abs(depth-0.59),0.44,px+0.84),cells=det(px,1.8,3.6);
   let hn=0,clear=10,tone=1,edge=0,duct=0,cell=-1,hb=99,hm=99,hd=99,dead=nec>0?1:0;
   if((cells||hepStain>5&&px<9)&&depth>-2){
     const C=livPlates,k=plateAt(floor((0.8*x+0.6*y)/20),floor((0.8*y-0.6*x)/20)),rr=C[k+2],fine=det(px,0.6,1);
