@@ -25,20 +25,33 @@ function crNodule(x,y){
 // stretch: how many times longer than wide the islands are, along the direction turn. gaps: 0 where every island stands alone, larger where the
 // gaps are more often interrupted, so that the plates join.
 function trabecula(x,y,size,wide,seed,stretch=1,turn=0,gaps=0){
-  const c=cos(turn),s=sin(turn),X=(x*c+y*s)/stretch,Y=y*c-x*s+2.6*size*wave((x*c+y*s)/(7.3*size)+17,(y*c-x*s)/(8.1*size)),
-    u=X+0.34*size*wave(X/size*0.9,Y/size*0.9)+0.13*size*wave(Y/size*2.1+9,X/size*2.1),v=Y+0.40*size*wave(Y/size*0.9+31,X/size*0.9)+0.17*size*wave(X/size*2.1+57,Y/size*2.1);
+  const c=cos(turn),s=sin(turn),a=x*c+y*s,b=y*c-x*s;netBend(a,b,size,stretch);const u=netU,v=netV;
   unitBorder(u,v,size,0.92,seed,size*0.13,1);
   // Across the long islands the measure is that of the slide, at their ends it is squeezed.
   const k=stretch>1?hyp(vNx/stretch,vNy):1;
   pltI=vI;pltJ=vJ;pltB=vB/k;pltX=vDx*stretch*c-vDy*s;pltY=vDx*stretch*s+vDy*c;pltE=(vNx/stretch*c-vNy*s)/k;pltF=(vNx/stretch*s+vNy*c)/k;pltN=0;
-  const K=2*(seed&15);pltR=vBS/k;return pltK=pltR-wide*(1-gaps+(1+2*gaps)*(vnoiseK(K,x/27,y/25,seed+1)-0.5)*1.5+0.8*gaps*(vnoiseK(K+1,x/90,y/85,seed+2)-0.5))
+  const K=2*(seed&15);pltR=vBS/k;pltK=pltR-wide*(1-gaps+(1+2*gaps)*(vnoiseK(K,x/27,y/25,seed+1)-0.5)*1.5+0.8*gaps*(vnoiseK(K+1,x/90,y/85,seed+2)-0.5));
+  pltG=1;if(gP>2.9&&pltK<0.6+gP/2)netSlope(a,b,u,v,size,stretch,k);
+  return pltK
+}
+let netU=0,netV=0;
+function netBend(a,b,size,stretch){
+  const X=a/stretch,Y=b+2.6*size*wave(a/(7.3*size)+17,b/(8.1*size));
+  netU=X+0.34*size*wave(X/size*0.9,Y/size*0.9)+0.13*size*wave(Y/size*2.1+9,X/size*2.1);
+  netV=Y+0.40*size*wave(Y/size*0.9+31,X/size*0.9)+0.17*size*wave(X/size*2.1+57,Y/size*2.1)
+}
+// How much the depth changes in a um across the sinusoid. Where a bend has pulled the net apart it is little, and the sinusoid much wider than its depth says.
+// (From nearer by sheetSharp measures it.)
+function netSlope(a,b,u,v,size,stretch,k){
+  const h=0.05*size,m=vNx,n=vNy;netBend(a+h,b,size,stretch);const p=(netU-u)*m+(netV-v)*n;netBend(a,b+h,size,stretch);
+  pltG=hyp(p,(netU-u)*m+(netV-v)*n)/h/k
 }
 // Which island was asked for last, um to its border, open or not, the direction of that (pltE, pltF), and the way from its middle.
-// pltN: 1 for the second of two nets that share a tumor. pltU, pltV: the island of the other one. pltR: um from the middle of the channel, pltK: from its wall
-let pltI=0,pltJ=0,pltB=0,pltE=1,pltF=0,pltX=0,pltY=0,pltN=0,pltU=0,pltV=0,pltR=0,pltK=0;
+// pltN: 1 for the second of two nets that share a tumor. pltU, pltV: the island of the other one. pltR: um from the middle of the channel, pltK: from its wall, pltG: see netSlope
+let pltG=1,pltI=0,pltJ=0,pltB=0,pltE=1,pltF=0,pltX=0,pltY=0,pltN=0,pltU=0,pltV=0,pltR=0,pltK=0;
 // ----- a sheet of hepatocytes on a lattice of its own -----
 // T: what the tissue is like: size (um from cell to cell), seed, room(x,y): um of free plate around a place, nuc: half the size of a nucleus.
-// crowd: how blue the nuclei make it from farther off, grain: how clearly they still show there.
+// crowd: how blue the nuclei make it from farther off, grain: how clearly they still show there. net: how wide the plates are
 // vary(x,y): how many times larger the nuclei are at a place, nucleoli: the share of cells around a pseudogland that have one, bile: see plugFind.
 // shC, shD: slot number of the cell and the distance from its middle; shB: um to the next cell. A nucleus stands only where there is room for it.
 let shI=0,shJ=0,shB=0,shX=0,shY=0,shR=0,shN=0;
@@ -147,25 +160,23 @@ function stainOpen(m,c){return c>0&&m>0.1?-Math.log((1-c)*exp(-1.6*m)+c)/1.6:m*(
 // The unevenness that is left of plates and cells where even the plates are no longer seen, on H&E and in the stains
 function stainGrain(x,y,px){return px<24||px>200||!hepLumen(hepStain)?1:1+(px<48?0.50:0.42*det(px,60,200))*speck(x/27,y/27)}
 function farGrain(x,y,px){return px<24||px>200?0:(px<48?0.30:0.16*det(px,60,200))*speck(x/27,y/27)}
-// The sheets where a pixel is wider than most sinusoids. Each takes its true share of the pixel, and the nuclei of crowded cells (T.grain) are discs in the
-// middle of their cells. So a picture looks like the one from nearer by with its pixels put together. The plates fade where they are hardly wider than a
-// pixel (T.net: how wide they are). T.lumen: the stain of a sinusoid with what it holds, if that is more than plasma.
+// The sheets where a pixel is wider than most sinusoids. Each takes its true share of the pixel, and the nuclei are discs in the middle of their cells as
+// long as single cells still count: up to 6 um per pixel, up to 12 where they are crowded. So a picture looks like the one from nearer by with its pixels
+// put together. The plates fade where they are hardly wider than a pixel (T.net: how wide they are).
 function sheetFar(x,y,px,T,d,E0,H0){
-  const open=mn(1,(d<pltK-0.05?aa(-d,px):line(pltR,mx(0,pltR-d),px))*(1+0.13*sstep(7,16,px))),   // (a wide pixel also holds part of the next one)
+  const l=mx(0.12,pltG),open=mn(1,(d<pltK-0.05?aa(-d/l,px):line(pltR/l,mx(0,pltR-d)/l,px))*(1+0.13*sstep(7,16,px))),   // (a wide pixel also holds part of the next one)
     grain=px<(T.crowd>1.5?12:6);let tone=1;
   // (Up to 12 um per pixel single cells still count, beyond that their mean. The stains do the same.)
   shB=99;shX=shY=shI=shJ=shN=shR=0;hepNuc=0;hepOpen=open;let known=false;
   if((grain||hepStain>5&&px<12)&&d>-2-0.6*px){sheetCell(x,y,T);known=true;tone=1+0.13*(h2(shI,shJ,T.seed+6)-0.5)}
-  // (the light in red and green, as in lightMix)
-  const E=(E0+0.093*speck(x/20,y/20)-0.042)*tone,H=H0;let r=exp(-0.65*H-0.045*E),g=exp(-0.70*H-0.85*E);
-  {
-    const all=PI*T.nuc*T.nuc/T.size/T.size,c=grain?known?mix(all,discShare(hyp(shX,shY),T.nuc,px),det(px,8,24)):0:all*(1+(px<24?(T.crowd>1.5?0.4:1)*speck(x/19,y/19):0));
-    if(!T.dark)sheetDark(T);
-    if(known&&grain)hepNuc=c;   // (for the stains)
-    r*=1+c*T.dark[0];g*=1+c*T.dark[1]}
-  if(open>0){
-    if(open>0.5)gLab='Hepatic sinusoid';r+=(SHLR-r)*open;g+=(SHLG-g)*open}
-  lightStain(r,g);return det(px,0.75*T.net,1.5*T.net)
+  // (the light in red and green, as in lightMix. c: the share of nuclei)
+  if(!T.dark)sheetDark(T);
+  const E=(E0+0.093*speck(x/20,y/20)-0.042)*tone,all=PI*T.nuc*T.nuc/T.size/T.size,
+    c=grain?known?mix(all,discShare(hyp(shX,shY),T.nuc,px),det(px,8,24)):0:all*(1+(px<24?(T.crowd>1.5?0.4:1)*speck(x/19,y/19):0)),
+    r=exp(-0.65*H0-0.045*E)*(1+c*T.dark[0]),g=exp(-0.70*H0-0.85*E)*(1+c*T.dark[1]);
+  if(known&&grain)hepNuc=c;   // (for the stains)
+  if(open>0.5)gLab='Hepatic sinusoid';
+  lightStain(r+(SHLR-r)*open,g+(SHLG-g)*open);return det(px,0.75*T.net,1.5*T.net)
 }
 // The light that a nucleus takes away
 function sheetDark(T){const h=T.dens*(T.grain||0.84);T.dark=[exp(0.0045-0.65*h)-1,exp(0.085-0.70*h)-1]}

@@ -24,6 +24,8 @@ for(const [id,stain,x,y,name] of [['hcc','',-91500,582000,'plates'],['hcc','',-8
     assert.ok(ratio>(px>16?0.55:0.60)&&ratio<1.30,at+'has '+(100*ratio).toFixed(0)+'% of the contrast that it should have');
     assert.ok(px>8||same>0.45,at+'shows other places light and dark than the close-up: r '+same.toFixed(2))}
 }
+// A sinusoid that a bend of the net has opened wide stays open.
+E.setPathology('bhca');E.setStain('');for(const px of [2,4,8,16]){const g=E.identify(-91204,581114,px).rgb[1];assert.ok(g>170,'a wide sinusoid at '+px+' um per pixel is filled: green '+g.toFixed(0))}
 // Bands and lobules of different density stay visible from farther off.
 {E.setPathology('icca');E.setStain('');const t=tile(-90600,581000,32,5120),v=[];for(let i=0;i<t.length;i+=4)v.push(t[i+1]);const m=v.reduce((a,b)=>a+b)/v.length,s=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);assert.ok(s>6,'lobules at 32 um per pixel: spread '+s.toFixed(1))}
 const mean=t=>[0,1,2].map(k=>{let s=0;for(let i=k;i<t.length;i+=4)s+=t[i];return s/(t.length/4)});let worst=[0];
