@@ -1,6 +1,6 @@
 // Masses of the liver: one site and one outline for six of them, the architecture, nuclei and stains that tell them apart, and the liver around them.
 // Coordinates in um.
-const {API,ev}=require('../debug.js'),{rng}=require('../lib.js'),assert=require('node:assert/strict');
+const {API,ev}=require('../debug.js'),{rng,engine,BUILD}=require('../lib.js'),assert=require('node:assert/strict');
 API.setPlane(0);API.setSex(0);
 const use=(id,stain='')=>{API.setPathology(id);API.setStain(stain);API.identify(-91706,587505,1)},at=(x,y,px=0.5)=>API.identify(x,y,px);
 const X0=-93500,Y0=578500,masses=['hcc','hca','iha','bhca','fnh','icca'],own={bhca:/^(β-catenin-activated adenoma|Bile (plug|in a)|Unpaired artery|Thin-walled vein)/,iha:/^(Inflammatory|Bile ductule|Unpaired artery|Thin-walled vein|Perivascular)/,hcc:/^(Hepatocellular carcinoma|Bile |Nuclear)/,hca:/^(Hepatocellular adenoma|Unpaired artery|Thin-walled vein)/,fnh:/^(Focal nodular|Bile ductule)/,icca:/^Intrahepatic chol/};
@@ -161,4 +161,8 @@ for(const id of ['fnh','iha']){
   assert.ok(part('hca',/^Fat droplet$/)>0.10&&part('hca',/hemorrhage/)>0.01&&part('fnh',/^Fat droplet$|hemorrhage/)===0&&part('fnh',/scar|septum|artery/)>0.08)}
 
 {use('hcc','cd34');let n=0,on=0;for(let x=-101100;x<-100200;x+=1.5){if(at(x,585480,0.3).part==='Portal vein · endothelium'){n++;if(ev('oMarker')>0.6)on++}}assert.ok(n>1&&on===n,'endothelium of the vein '+[n,on])}
+// A worker may begin anywhere. The first tile of a new engine lies in the liver beside a mass and asks for its plates.
+for(const id of ['hca','iha','bhca','fnh'])for(const px of [2,16]){
+  use(id);let y=Y0-13000;while(!own[id].test(at(X0,y,8).part)){if(y>Y0)assert.fail('the edge of '+id);y+=8}
+  const E=engine(BUILD,0,0);E.setPathology(id);E.renderTile(X0-8*px,y-12*px,px,16,new Uint8ClampedArray(1024))}
 console.log('Liver masses passed: one site for six, plates '+normal.depth.toFixed(0)+' um deep in Normal, '+shape.hca.depth.toFixed(0)+', '+shape.iha.depth.toFixed(0)+' and '+shape.bhca.depth.toFixed(0)+' in the adenomas, '+shape.fnh.depth.toFixed(0)+' in FNH, '+shape.hcc.depth.toFixed(0)+' in HCC; '+[normal,shape.hca,shape.iha,shape.fnh,shape.hcc].map(s=>s.density.toFixed(0)).join(', ')+' nuclei per mm2.');

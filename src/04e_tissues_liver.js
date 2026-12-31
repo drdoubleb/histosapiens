@@ -271,12 +271,20 @@ function sinusDepth(x,y,lx,ly,r,sep,wx,wy,k=0){
 const livCells=new Float64Array(16*16*13).fill(1e9);
 // Where a pixel is wider than a sinusoid: the share that the nearest one takes of it. raw: the depth by the course of the sinusoids, depth: with all that
 // closes them. (E, H) is the tone of plates and sinusoids together, (e, h) that of the plate as it is drawn, w how much of that counts. Leaves in hepE and hepH
-// what the pixel shows, as sheetFar does.
-function sinusFar(x,y,px,raw,depth,E,H,e=0,h=0,w=0){
-  const l=sinusWide(x,y),open=line(raw+l,mx(0,raw+l-depth),px);
-  const a=mix(1.30*E*(1+0.09*speck(x/20,y/20)),e,w),b=mix(1.233*H,h,w),r=exp(-0.65*b-0.045*a),g=exp(-0.70*b-0.85*a);
-  lightStain(r+(LUMR-r)*open,g+(LUMG-g)*open);if(open>0.5)gLab='Hepatic sinusoid';return open
+// what the pixel shows, as sheetFar does. (bare: the plates are dead and the lining is gone) Up to 6 um per pixel the nuclei are dots.
+function sinusFar(x,y,px,raw,depth,E,H,e=0,h=0,w=0,bare=false){
+  const l=sinusWide(x,y),open=mn(1,line(raw+l,mx(0,raw+l-depth),px)*(1+0.09*sstep(7,16,px)));   // (a wide pixel also holds part of the next one)
+  const dots=px<6&&!bare,n=hepNuc=dots?sinusDots(x,y,px):0,a=mix(1.30*E*(1+0.09*speck(x/20,y/20)),e,w),b=mix(1.233*H,h,w)-(dots?0.095:0),r=exp(-0.65*b-0.045*a)*(1+n*DOTR),g=exp(-0.70*b-0.85*a)*(1+n*DOTG);
+  lightStain(r+((bare?LUMR:SINR)-r)*open,g+((bare?LUMG:SING)-g)*open);if(open>0.5)gLab='Hepatic sinusoid';return open
 }
+const SINR=exp(-0.65*0.018-0.045*0.235),SING=exp(-0.70*0.018-0.85*0.235);   // a sinusoid with its lining and blood
+// The share of a pixel that the nuclei of hepatocytes take. They lie about where the cells have them, for to fit each one in would cost more than the rest.
+function sinusDots(x,y,px){
+  const a=(0.8*x+0.6*y)/20,b=(0.8*y-0.6*x)/20,i=floor(a),j=floor(b),h=hi(i,j,71),u=a-i-0.5-((h&255)/256-0.5)*DOTJ,v=b-j-0.5-(((h>>>8)&255)/256-0.5)*DOTJ;
+  return h>>>16&7?discShare(20*hyp(u,v),3.5,px):0
+}
+const DOTJ=0.5;
+const DOTR=exp(0.0045-0.65*1.35)-1,DOTG=exp(0.085-0.70*1.35)-1;   // the light that a nucleus takes away
 function sinusFit(i,j,k){
   const C=livCells,h=hi(i,j,76);
   C[k]=i;C[k+1]=j;C[k+2]=0;C[k+12]=cellAge;

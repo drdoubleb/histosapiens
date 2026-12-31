@@ -135,21 +135,23 @@ function ihScar(x,y,px,s){
 }
 // The color of the plates from farther off. The wide sinusoids show as a pale or red net and then as a tint.
 let ihE=0,ihH=0,ihR=0;
+function ihPink(x,y){return 0.96+0.08*vnoise(x/500,y/470,9531)}
 function ihTone(x,y,px){
   ihPatch(x,y);
-  const b=0.95+0.1*vnoise(x/700,y/650,9532),k=det(px,18,44),f=0.24*ihF,p=ihO>0.5?1:0;let o=0;
-  if(ihW>0){o=(0.34+0.3*ihO)*ihW*ihW;if(k)o=mix(o,aa(-ihNet(x,y),px),k)}
-  ihE=mix(0.765*b*(1-f),0.09,o);ihH=mix(0.185*(1-f),p?0.07:0.12,o);ihR=o*(p?0.92*BLR:0.52*ihC);return o
+  const k=det(px,18,44),p=ihO>0.5?1:0;let o=0,q=0.187;
+  if(ihW>0){o=(0.34+0.3*ihO)*ihW*ihW;q=mix(mix(q,0.155,sstep(0,0.4,ihW)),0.29,sstep(0.82,1,ihW))+0.2*ihO;if(k){const n=aa(-ihNet(x,y),px);o=mix(o,n,k);q=mix(q,1-0.83*(1-n),k)}}
+  sheetTone(IHT,q,ihPink(x,y),0.115);lightMix(hepE,hepH,0.012,0.004,0.10*ihF);ihE=hepE;ihH=hepH;ihR=o*(p?0.92*BLR:0.60*ihC);return o
 }
 // How dark the lymphocytes are from farther off. In a band much of the space is taken by vessels and ductules.
 function ihTint(x,y){ihTract(x,y);return ihK===1?0.17:0.40}
+function ihTables(){if(!ihBands){ihBands=hepTable(32,15+4*IHN);ihSpots=hepTable(64,12);retainGeometry('iha',()=>{ihBands=ihSpots=null})}}
 function ihTumor(x,y,px,D){
-  if(!ihBands){ihBands=hepTable(32,15+4*IHN);ihSpots=hepTable(64,12);retainGeometry('iha',()=>{ihBands=ihSpots=null})}
+  ihTables();
   gLab='Inflammatory hepatocellular adenoma';
   const s=ihTract(x,y);
   if(px>=24){ihFar(x,y,px,s);return}
   if(s<0){ihScar(x,y,px,s);roundCells(x,y,px,ihLoad,ihRoom,9545,ihTint(x,y));return}
-  const c=ihClosed(x,y,s),f=ihQ,fr=fatR,d=sheetSharp(x,y,px,hmJoined(c,x,y,D),s<3?ihPlate:(X,Y)=>hmJoined(ihClosed(X,Y,s),X,Y,D)),w=sheetDraw(x,y,px,IHT,d,1.0+0.08*(vnoise(x/500,y/470,9531)-0.5),0.115);
+  const c=ihClosed(x,y,s),f=ihQ,fr=fatR,d=sheetSharp(x,y,px,hmJoined(c,x,y,D),s<3?ihPlate:(X,Y)=>hmJoined(ihClosed(X,Y,s),X,Y,D)),w=sheetDraw(x,y,px,IHT,d,ihPink(x,y),0.115);
   if(hepOpen<0.5)gLab=IHA+'hepatocytes';else{ihPatch(x,y);if(ihW>0.4)gLab=IHA+(ihO>0.5?'pool of blood':'dilated sinusoid')}
   hepE+=0.25*line(D-0.3,0.38,px+0.3)*det(px,0.6,1);
   sheetSinus(x,y,px,d,ihWall,9551,0.62,0,ihRed);
@@ -162,9 +164,8 @@ function ihTumor(x,y,px,D){
       const E=oE,H=oH,R=oR,Y=oY,l=gLab,k=det(px,1.35,4);
       blood(x,y,px,0,(X,Y,r)=>{ihPatch(X,Y);return ihO>0.62&&-ihPlate(X,Y)>r+0.2});
       oE=E;oH=H;oR=R+mx(0,oR-R-0.28*k*(1-sstep(0.10,0.95,q))-(q>0.5?0:(1-k)*BLR))*o;oY=Y+(oY-Y)*o;gLab=l}
-    if(px>2&&q<=0.5){ihTone(x,y,px);oR+=(1-det(px,2,3.6))*ihR}}
-  if(px>2)ihTone(x,y,px);
-  oE+=w<1?mix(ihE,hepE,w):hepE;oH+=w<1?mix(ihH,hepH,w):hepH;
+    if(px>2&&q<=0.5){const E=hepE,H=hepH;ihTone(x,y,px);hepE=E;hepH=H;oR+=(1-det(px,2,3.6))*ihR}}
+  oE+=hepE;oH+=hepH;
   if(hepStain)benignStain(x,y,px,d,w,2,f<0?0:1,s,D,ihPlate);
   // (elsewhere none can stand)
   ihPatch(x,y);if(s<75||ihW)roundCells(x,y,px,ihLoad,ihRoom,9545)
@@ -173,6 +174,6 @@ function ihTumor(x,y,px,D){
 function ihFar(x,y,px,s){
   const q=aa(-s,1+0.8*px),o=ihTone(x,y,px);let E=ihE,H=ihH,R=ihR;
   if(q){const l=ihLoad(x,y);E=mix(E,ihK===2?0.47:0.60,q);H=mix(H,0.13+ihTint(x,y)*l,q);R*=1-q;if(q>0.5)gLab=IHA+(ihK===2?'focus of inflammation':'fibrous band')}
-  oE+=E+farGrain(x,y,px);oH+=H;oR+=R;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+  oE+=E+farGrain(x,y,px);oH+=H;oR+=R;if(px<230)oE+=0.12*lowGrain(x,y)*sstep(16,64,px)*det(px,60,230);
   if(hepStain)oMarker=mix(benignMean(2,s)*(1-o)*stainGrain(x,y,px),ihK===2?0:hepStain===1?0.84:hepStain===2?0.32:hepStain===6?0.20:hepStain===9?0.10:0,q)
 }

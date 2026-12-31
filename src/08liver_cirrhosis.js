@@ -151,22 +151,32 @@ function farGrain(x,y,px){return px<24||px>200?0:(px<48?0.30:0.16*det(px,60,200)
 // middle of their cells. So a picture looks like the one from nearer by with its pixels put together. The plates fade where they are hardly wider than a
 // pixel (T.net: how wide they are). T.lumen: the stain of a sinusoid with what it holds, if that is more than plasma.
 function sheetFar(x,y,px,T,d,E0,H0){
-  const open=d<pltK-0.05?aa(-d,px):line(pltR,mx(0,pltR-d),px),grain=T.grain&&px<12;let tone=1;
+  const open=mn(1,(d<pltK-0.05?aa(-d,px):line(pltR,mx(0,pltR-d),px))*(1+0.13*sstep(7,16,px))),   // (a wide pixel also holds part of the next one)
+    grain=px<(T.crowd>1.5?12:6);let tone=1;
   // (Up to 12 um per pixel single cells still count, beyond that their mean. The stains do the same.)
   shB=99;shX=shY=shI=shJ=shN=shR=0;hepNuc=0;hepOpen=open;let known=false;
   if((grain||hepStain>5&&px<12)&&d>-2-0.6*px){sheetCell(x,y,T);known=true;tone=1+0.13*(h2(shI,shJ,T.seed+6)-0.5)}
   // (the light in red and green, as in lightMix)
-  const E=(E0+0.093*speck(x/20,y/20)-0.042)*tone,H=T.grain?H0:H0+0.11*(T.crowd||1);let r=exp(-0.65*H-0.045*E),g=exp(-0.70*H-0.85*E);
-  if(T.grain){
-    const all=PI*T.nuc*T.nuc/T.size/T.size,c=grain?known?mix(all,discShare(hyp(shX,shY),T.nuc,px),det(px,8,24)):0:all*(1+(px<24?0.5*speck(x/19,y/19):0));
-    if(!T.dark){const h=T.dens*T.grain;T.dark=[exp(0.0045-0.65*h)-1,exp(0.085-0.70*h)-1]}
+  const E=(E0+0.093*speck(x/20,y/20)-0.042)*tone,H=H0;let r=exp(-0.65*H-0.045*E),g=exp(-0.70*H-0.85*E);
+  {
+    const all=PI*T.nuc*T.nuc/T.size/T.size,c=grain?known?mix(all,discShare(hyp(shX,shY),T.nuc,px),det(px,8,24)):0:all*(1+(px<24?(T.crowd>1.5?0.4:1)*speck(x/19,y/19):0));
+    if(!T.dark)sheetDark(T);
+    if(known&&grain)hepNuc=c;   // (for the stains)
     r*=1+c*T.dark[0];g*=1+c*T.dark[1]}
   if(open>0){
-    const l=T.lumen;if(open>0.5)gLab='Hepatic sinusoid';
-    r+=((l?exp(-0.65*l[1]-0.045*l[0]):LUMR)-r)*open;g+=((l?exp(-0.70*l[1]-0.85*l[0]):LUMG)-g)*open}
-  lightStain(r,g);return det(px,0.45*T.net,1.2*T.net)
+    if(open>0.5)gLab='Hepatic sinusoid';r+=(SHLR-r)*open;g+=(SHLG-g)*open}
+  lightStain(r,g);return det(px,0.75*T.net,1.5*T.net)
+}
+// The light that a nucleus takes away
+function sheetDark(T){const h=T.dens*(T.grain||0.84);T.dark=[exp(0.0045-0.65*h)-1,exp(0.085-0.70*h)-1]}
+// The mean of a sheet, from the same parts, where even its plates are no longer seen. open: the share of its sinusoids (measured in the close view)
+function sheetTone(T,open,E0,H0){
+  if(!T.dark)sheetDark(T);
+  const E=E0-0.042,n=PI*T.nuc*T.nuc/T.size/T.size,r=exp(-0.65*H0-0.045*E)*(1+n*T.dark[0]),g=exp(-0.70*H0-0.85*E)*(1+n*T.dark[1]);
+  lightStain(r+(SHLR-r)*open,g+(SHLG-g)*open)
 }
 const LUMR=exp(-0.65*0.024-0.045*0.135),LUMG=exp(-0.70*0.024-0.85*0.135);   // an empty sinusoid
+const SHLR=exp(-0.65*0.125-0.045*0.13),SHLG=exp(-0.70*0.125-0.85*0.13);   // one with its lining
 function lightStain(r,g){r=-Math.log(r);g=-Math.log(g);hepH=(0.85*r-0.045*g)/0.521;hepE=(g-0.70*hepH)/0.85}   // what lets that much light through
 function sheetDraw(x,y,px,T,d,E0,H0){
   if(px>2.9)return sheetFar(x,y,px,T,d,E0,H0);
@@ -310,23 +320,22 @@ function cirrhosis(x,y,px,dep,sh,o){
   crParenchyma(x,y,px,d,CRT)
 }
 function crFar(x,y,px,t){
-  const b=0.94+0.12*vnoise(x/900,y/850,8916);gLab=t>0.5?'Regenerative nodule':'Fibrous septum';
-  oE+=mix(0.62,0.80*b+0.8*farGrain(x,y,px),t)*(1-0.05*det(px,32,160));oH+=mix(0.13,0.185,t);oY+=0.004;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+  gLab=t>0.5?'Regenerative nodule':'Fibrous septum';sheetTone(CRT,0.179,1.02+0.10*(vnoise(x/900,y/850,8916)-0.5),0.115);
+  oE+=mix(0.62,hepE+0.8*farGrain(x,y,px),t);oH+=mix(0.13,hepH,t);if(px<230)oE+=0.12*lowGrain(x,y)*sstep(16,64,px)*det(px,60,230);
   if(hepStain)oMarker=mix(hepStain===1?0.86:hepStain===2?0.34:hepStain===6?0.17:hepStain===9?0.10:0,sheetMean(x,y)*stainGrain(x,y,px),t)
 }
 function sheetMean(x,y){return hepStain===1?0.012:hepStain===2?0.075:hepStain===11?0.64:hepStain===12?0.55:hepStain===13?0.42:hepStain===8?0.01+0.62*sstep(0.62,0.72,vnoise(x/170,y/160,8992)):hepStain===9?0.05:0.006}
 function crParenchyma(x,y,px,d,T){
   const i=cirI,j=cirJ,b=crBedIn(x,y,i,j),D=mx(-9,b<d+1?sheetSharp(x,y,px,b,(X,Y)=>crBedIn(X,Y,i,j)):d+1),w=sheetDraw(x,y,px,T,D,1.02+0.10*(vnoise(x/900,y/850,8916)-0.5),0.115);
   sheetSinus(x,y,px,D,(X,Y)=>crNodule(X,Y)<6?9:crBedIn(X,Y,cirI,cirJ),8981,0.62);
-  const far=0.80*(0.94+0.12*vnoise(x/900,y/850,8916));
-  oE+=mix(far,hepE,w);oH+=mix(0.185,hepH,w);
+  oE+=hepE;oH+=hepH;
   if(hepStain)sheetStain(x,y,px,D,w,d,crBed)
 }
 // Normal reactions of hepatocytes in a sheet. bed: the field of the sinusoids, for the fibers along them.
 function sheetStain(x,y,px,d,w,edge,bed){
   const s=hepStain,q=px<12?h2(shI,shJ,8991):0.5,solid=1-hepOpen,grain=secDetail?0.10*secDetail*speck(x/1.7,y/1.8):0,mean=sheetMean(x,y);let m=0;
   if(s===1)m=0.10*line(abs(d),0.3,px+0.2)*det(px,0.6,2);
-  else if(s===2){const t=det(px,1.6,6);m=mix(0.075,sheetFiber(x,y,px,d,bed),t)}
+  else if(s===2){const t=det(px,4,8);m=mix(0.075,sheetFiber(x,y,px,d,bed),t)}
   else if(s===6)m=0;
   else if(s===8){const z=sstep(0.62,0.72,vnoise(x/170,y/160,8992));m=px<12?q<0.9*z?0.8*(1+0.5*grain)*(1-0.25*hepNuc):0.012:0.012+0.71*z}
   else if(s===9)m=0.62*sstep(60,10,edge)*line(abs(d-0.2),0.5,px+0.2);

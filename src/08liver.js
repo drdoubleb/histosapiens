@@ -131,7 +131,7 @@ function bodyAt(x,y){
 }
 // ----- fat -----
 // Slots: 3 radius, 4 and 5 the middle, 6 the angle of the flattened nucleus beside it (9: none).
-const FTS=28,FTJ=0.8;
+const FTS=28,FTJ=0.8,FTR=8.4;   // (FTR: how large they get where nothing is asked about the room)
 function fatShare(zone,X,Y){
   const p=vnoise(X/150,Y/135,8521);
   return hepKind==='mash'?0.90*sstep(0.95,0.30,zone+0.55*(p-0.5)):
@@ -151,6 +151,14 @@ function fatFind(i,j,a,k){
   r=mn(r,mn(mn(livEdge(X,Y,hepO)-2.6,v-3),-boG-1.4));
   if(r<2.6)return;
   a[k+3]=r;a[k+4]=X;a[k+5]=Y;a[k+6]=9
+}
+// The share of a pixel that they take from farther off, without a look at what is around them
+function sickFatFar(x,y,px,zone){
+  const i=floor(x/FTS-0.5),j=floor(y/FTS-0.5),f=fatShare(zone,x,y);let c=0;
+  if(f>0)for(let n=0;n<4;n++){
+    const p=i+(n&1),q=j+(n>>1);if(h2(p,q,8523)>=f)continue;
+    hepSeed(p,q,FTS,FTJ,8520);const z=h2(p,q,8522);c+=discShare(hyp(x-hepX,y-hepY),mn(FTR,2.8+15*z*z),px)}
+  return mn(1,c)
 }
 let fdG=0,fdR=0,fdU=0,fdV=0,fdI=0,fdJ=0;
 // um outside the nearest droplet (negative inside), its radius and the offset from its middle
@@ -635,7 +643,8 @@ function sickLiver(x,y,px,dep,sh,o){
     if(px<24){
       const c=sinusDepth(x,y,lx,ly,r,sep,wx,wy);let d=hepMass?massJoin(c,mn(gap,dep-40),x,y):livClose(c,mn(gap,dep-40),x,y);if(R)d=sickDepth(d,x,y);
       open=sinusFar(x,y,px,c,d,E,H);E=hepE;H=hepH}
-    oE+=E;oH+=H;sickFar(x,y,px,zone,1,T,v);
+    oE+=E;oH+=H;const fat=px<24&&kind==='mash';
+    if(fat){const c=sickFatFar(x,y,px,zone);lightMix(oE,oH,0.012,0.004,c);oE=hepE;oH=hepH;open=1-(1-open)*(1-c)}else sickFar(x,y,px,zone,1,T,v);
     if(hepStain&&hepStain!==3)oMarker=px<60&&gap<0?oMarker:hepMean(hepStain,zone,v,gap)*stainGrain(x,y,px);
     if(px<24&&hepStain!==3&&!(px<60&&gap<0)&&hepLumen(hepStain))oMarker=stainOpen(1.36*oMarker,open);return}
   const course=sinusDepth(x,y,lx,ly,r,sep,wx,wy);let depth=hepMass?massJoin(course,mn(gap,dep-40),x,y):livClose(course,mn(gap,dep-40),x,y);
@@ -699,8 +708,8 @@ function sickLiver(x,y,px,dep,sh,o){
   if(kind==='mash'){
     const c=sickMesh(x,y,px,depth,v);
     if(c>0.02){ec=mix(ec,0.66,c);hc=mix(hc,mx(0.06,hc*0.5),c);oMarker=mix(oMarker,0,c);hepMesh=c;if(c>0.55)gLab='Perisinusoidal fibrosis'}}
-  if(px>2.9){sinusFar(x,y,px,course,depth-wide,E,H,ec,hc,w);oE+=hepE;oH+=hepH;if(nec>0)oR+=0.55*open*w}else{oE+=mix(E,ec,w);oH+=mix(H,hc,w)}oY+=yc*w;
-  if(hepStain)sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead);
+  if(px>2.9){sinusFar(x,y,px,course,depth-wide,E,H,ec,hc,w,nec>0);oE+=hepE;oH+=hepH;if(nec>0)oR+=(px<6?1.1*rbcM(x,y,px,8604,0.62):0.5)*open*w}else{oE+=mix(E,ec,w);oH+=mix(H,hc,w)}oY+=yc*w;
+  if(hepStain)sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,px>2.9?hepNuc:hn,cells,dead);
   if(R){
     if(bg>-2)sickBody(x,y,px,body,bg,bu,bv,br,bz,bi,bj,w);
     if(fg<px+0.6||fr>6.2&&fg<4.5)sickFat(x,y,px,fg,fr,fu,fv,fi,fj,w);
@@ -827,7 +836,9 @@ function sickBody(x,y,px,kind,g,u,v,R,z,i,j,w){
       const q=1-hyp((a-0.30*R)/(0.40*R),(b+0.05*R)/(0.27*R))-0.8*(vnoise(x/2.3,y/2.5,8655)-0.5)-0.5*(vnoise(x/5.1,y/4.4,8656)-0.5),d=aa(q*0.25*R,px+0.35);
       if(d>0){E=mix(E,1.30+0.16*speck(x/1.2,y/1.2)*secFibre,d);H=mix(H,0.13,d);if(d>0.5)lab='Mallory–Denk body'}}
     const nr=3.7+0.8*z,k=nucl(a+0.26*R,b-0.08*R,nr,nr*0.9,1,0,px,1.95,0.45);
-    oE=mix(oE,E,c);oH=mix(oH,H+mix(0.10,k,det(px,1.8,3.6)),c);oR*=1-c;oY*=1-c;if(hepStain)oMarker*=1-c;if(hepStain===1)oMarker=mx(oMarker,0.85*line(g,0.9,px+0.3)*w);
+    const dot=px>2.9&&px<6?c*discShare(hyp(a+0.26*R,b-0.08*R),nr,px):-1;
+    oE=mix(oE,E,c);oH=mix(oH,H+(dot<0?mix(0.10,k,det(px,1.8,3.6)):0),c);if(dot>0){lightMix(oE,oH,0.42,1.55,dot);oE=hepE;oH=hepH}
+    oR*=1-c;oY*=1-c;if(hepStain)oMarker*=1-c;if(hepStain===1)oMarker=mx(oMarker,0.85*line(g,0.9,px+0.3)*w);
     if(c>0.5)gLab=lab;return}
   if(kind===2){
     // A shrunken, bright pink cell in a clear space
@@ -836,7 +847,7 @@ function sickBody(x,y,px,kind,g,u,v,R,z,i,j,w){
     H+=q*mix(0.08,nucl(u-0.8,v+0.6,1.7+0.6*z,1.4+0.5*z,1,0,px,2.7,0.0),det(px,1.2,3));
     oE=mix(oE,E,c);oH=mix(oH,H,c);oR*=1-c;if(hepStain)oMarker*=1-c;if(q>0.5)gLab='Acidophil body';return}
   if(kind===3){ // hepatocytes have dropped out. The cells that take their place come with sickCells.
-    const k=sstep(-1,5,g)*w;oE=mix(oE,0.30+0.10*vnoise(x/5,y/5,8657),k);oH=mix(oH,0.05,k);oR*=1-k;if(hepStain)oMarker*=1-0.6*k;if(k>0.5)gLab='Focal necrosis';return}
+    const k=sstep(-1,5,g)*w,l=px<3.9?0:0.46+0.24*speck(x/6,y/6);oE=mix(oE,0.30+0.10*vnoise(x/5,y/5,8657)+0.3*l,k);oH=mix(oH,0.05+l,k);oR*=1-k;if(hepStain)oMarker*=1-0.6*k;if(k>0.5)gLab='Focal necrosis';return}
   // A rosette: five to seven hepatocytes around a small lumen
   const r=hyp(u,v),n=5+Math.round(2*z),t=(atan2(v,u)/TAU+0.5+h2(i,j,8658))*n,k=floor(t),a=(t-k-0.5)*TAU/n*r,q=h2(k%n,i*31+j,8659),lumen=aa(1.5+0.9*z-r,px+0.3),
     side=line((0.5-abs(t-k-0.5))*TAU/n*r,0.40,px+0.3)*sstep(1.5,4,r),f=det(px,0.7,2.4);
@@ -848,7 +859,7 @@ function sickBody(x,y,px,kind,g,u,v,R,z,i,j,w){
 }
 function sickFat(x,y,px,g,R,u,v,i,j,w){
   const c=px>2.9?discShare(g+R,R,px):aa(-g,px)*w;   // (its share of the pixel, as in fatCover)
-  if(c>0){oE=mix(oE,0.012,c);oH=mix(oH,0.004,c);oR*=1-c;oY*=1-c;if(hepStain)oMarker*=1-c;if(c>0.5){gLab='Fat droplet';return}}
+  if(c>0){if(px>2.9){lightMix(oE,oH,0.012,0.004,c);oE=hepE;oH=hepH}else{oE=mix(oE,0.012,c);oH=mix(oH,0.004,c)}oR*=1-c;oY*=1-c;if(hepStain)oMarker*=1-c;if(c>0.5){gLab='Fat droplet';return}}
   if(R>6.2&&px<3.6){
     const t=fatNucleus(i,j);if(t<0)return;
     let d=atan2(v,u)-t;d-=TAU*Math.round(d/TAU);
@@ -861,7 +872,7 @@ function sickFat(x,y,px,g,R,u,v,i,j,w){
 function sickFar(x,y,px,zone,k,T,v){
   if(!hepRule)return;
   const kind=hepKind;
-  if(kind==='mash'){const f=0.90*sstep(0.95,0.30,zone);oE-=k*0.30*f*oE;oH-=k*0.22*f*oH}
+  if(kind==='mash'){lightMix(oE,oH,0.012,0.004,0.19*k*fatShare(zone,x,y));oE=hepE;oH=hepH}
   else if(kind==='hepatitis-c')oE-=k*0.02;
   else if(kind==='hemochromatosis'){const m=ironMean(ironLoad(zone,0.5,x,y),0.2);if(hepStain===3)oMarker=mix(oMarker,m,k);else{oY+=k*1.0*m;oH+=k*0.04*m;oE-=k*0.2*m}}
   else if(kind==='acetaminophen'&&T!==undefined){const n=sstep(-20,20,necAt(x,y,T,v));oE-=k*n*0.40*oE;oH-=k*n*0.55*oH;oR+=k*n*0.14}

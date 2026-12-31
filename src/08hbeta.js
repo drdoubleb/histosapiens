@@ -53,16 +53,16 @@ function catTumor(x,y,px,D){
   let Y=0;
   if(plug)Y=plugDraw(x,y,px,plug);
   if(L<px+0.6)Y=psFill(x,y,px,L,LZ,LR,LU,LV,Y,CAT+'pseudogland lumen');
-  catTone(x,y,px,vs);
-  oE+=w<1?mix(ihE,hepE,w):hepE;oH+=w<1?mix(ihH,hepH,w):hepH;oY+=Y*w;
+  oE+=hepE;oH+=hepH;oY+=Y*w;
   if(hepStain){shI=nI;shJ=nJ;shX=nX;shY=nY;shB=nB;benignStain(x,y,px,d,w,3,L<0?0:1,vs,D,catPlate)}
 }
 // The color from farther off, in ihE and ihH. The vessels stay until a pixel is wider than they are.
 function catTone(x,y,px,vs){
-  const b=0.97+0.06*vnoiseK(48,x/420,y/390,9691),v=aa(-vs,px)*det(px,20,60);
-  ihE=mix(0.770*b,0.30,v);ihH=mix(0.240,0.05,v)
+  const v=aa(-vs,px)*det(px,20,60);sheetTone(CATT,0.155,0.99+0.08*(vnoiseK(48,x/420,y/390,9691)-0.5),0.147);
+  ihE=mix(hepE,0.30,v);ihH=mix(hepH,0.05,v)
 }
+function catHot(x,y){return 0.012+0.32*sstep(0.62,0.80,vnoise(x/95,y/88,9698))}   // the share of cells with beta-catenin in the nucleus
 function catFar(x,y,px,vs){
-  catTone(x,y,px,vs);oE+=ihE+farGrain(x,y,px);oH+=ihH;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+  catTone(x,y,px,vs);oE+=ihE+farGrain(x,y,px);oH+=ihH;if(px<230)oE+=0.12*lowGrain(x,y)*sstep(16,64,px)*det(px,60,230);
   if(hepStain)oMarker=benignMean(3,vs)*(1-aa(-vs,px)*det(px,20,60))*stainGrain(x,y,px)
 }
