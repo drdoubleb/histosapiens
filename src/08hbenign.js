@@ -62,8 +62,9 @@ let fnS=0,fnI=0,fnJ=0,fnC=0,fsX=NaN,fsY=NaN;   // (fsX, fsY: the last place aske
 function fnScar(x,y){
   if(x===fsX&&y===fsY)return fnS;
   const p=x-FNX+330*(vnoise(x/1100,y/1000,9401)-0.5)+90*(vnoise(x/330,y/310,9402)-0.5),q=y-FNY+330*(vnoise(x/1000,y/1100,9403)-0.5)+90*(vnoise(x/310,y/330,9404)-0.5),r=hyp(p,q);
-  // Every band of scar thins out on its way and ends before the edge of the lesion.
-  const D=massIn(x,y,'fnh'),near=sstep(30,950,D);let d=r-520,core=99;
+  // Every band of scar thins out on its way and ends before the edge of the lesion. off: um by which all of it shrinks in the last stretch, so that the
+  // edge never cuts across a corner where bands meet
+  const D=massIn(x,y,'fnh'),near=sstep(30,950,D),off=70*(1-sstep(5,240,D));let d=r-520,core=99;
   for(let k=0;k<18;k+=3){
     const c=cos(FNR[k]),s=sin(FNR[k]),l=FNR[k+1],u=p*c+q*s,v=q*c-p*s+260*sin(u/1300+k),t=mx(0,mn(l,u));
     if(u<-400)continue;
@@ -71,7 +72,7 @@ function fnScar(x,y){
     d=sMin(d,e-w,220)}
   // Finer septa divide the segments into nodules. Some of them stop short.
   unitBorder(p,q,1750,0.88,9405,240,1);fnI=vI;fnJ=vJ;
-  const w=(60*vnoise(x/700,y/640,9406)-1)*near-9;fnC=mn(core,-w);d=sMin(d,vBS-w,60);
+  const w=(60*vnoise(x/700,y/640,9406)-1)*near-9;fnC=mn(core,-w)+off;d=sMin(d,vBS-w,60)+off;
   fsX=x;fsY=y;return fnS=d+13*(vnoise(x/39,y/41,9407)-0.5)+7*(vnoise(x/14,y/15,9408)-0.5)
 }
 // Thick-walled arteries of the scar, some of them large and lopsided

@@ -374,6 +374,29 @@ function aggAt(x,y){
 const DSU=44,DSV=30;
 function ductShift(h){return hepKind==='psc'?1:hepKind==='pbc'?(h2(h,5,8563)<FLFULL?1:0.45):0}
 function ductPlace(t){const k=ductShift(t.h);triadPlace(t,24+3*h2(t.h,0,67)+DSU*k,15.5+3*h2(t.h,1,67)+DSV*k)}
+// How far the rings of sclerosing cholangitis reach: as far as the arteriole of the same triad allows
+function onionSize(h){return mn(48+12*h2(h,7,8565),hyp(DSU,31+6*h2(h,1,67)+DSV)-24)}
+// um around the middle of a duct that its lesion takes
+function ductReach(h){return hepKind==='psc'?onionSize(h)+5:h2(h,5,8563)<FLFULL?76:24}
+// Some tracts hold two triads. Is there room for this duct and its lesion beside the vessels of the others, and beside those of their ducts that come
+// first by number? If not, the duct is gone. Decided once for each tract, from all four sides, so that the answer does not depend on who asks.
+let ductRooms=null;
+function ductRoom(t){
+  if(t.room!==undefined&&t.kind===hepKind)return t.room;
+  if(!ductRooms||ductRooms.size>5000){ductRooms=new Map();retainGeometry('psc',()=>{ductRooms=null});retainGeometry('pbc',()=>{ductRooms=null})}
+  const key=t.h+(hepKind==='psc'?0:4294967296);let ok=ductRooms.get(key);
+  if(ok===undefined){
+    const i=siteI,j=siteJ,seed=siteSeed,jit=siteJit,near=[],A=ductReach(t.h);regKeep();
+    for(const a of [-170,170])for(const b of [-170,170]){voro3(t.x+a,t.y+b,1150,0.55,63);for(const n of tractGroups())if(n.h!==t.h&&hyp(n.x-t.x,n.y-t.y)<330&&!near.some(m=>m.h===n.h))near.push(n)}
+    ductPlace(t);const X=hepX,Y=hepY;ok=true;
+    for(const n of near){
+      triadPlace(n,-16,0);if(hyp(hepX-X,hepY-Y)<A+34)ok=false;
+      triadPlace(n,24+3*h2(n.h,0,67),-15.5-3*h2(n.h,1,67));if(hyp(hepX-X,hepY-Y)<A+18)ok=false;
+      if(ok&&n.h<t.h&&ductRoom(n)){ductPlace(n);if(hyp(hepX-X,hepY-Y)<A+ductReach(n.h)+3)ok=false}}
+    // (the sites of the lobules around the point that asked come back)
+    voro3(i+0.5,j+0.5,1,jit,seed);regBack();ductRooms.set(key,ok)}
+  t.kind=hepKind;return t.room=ok
+}
 // ----- the florid duct lesion of primary biliary cholangitis -----
 // Some of the tracts show it in full: a swollen duct whose lining is layered, crooked and breached on one side, epithelioid cells against the breach and
 // lymphocytes that circle the whole. In others lymphocytes surround a duct without a granuloma. The rest have lost their duct (ductLost).
@@ -391,7 +414,7 @@ function floridAt(x,y){
   if(x===lvdX&&y===lvdY)return lvdL;
   lvdG=lvdL=-99;lvdC=1e3;
   for(const t of tractGroups()){
-    if(h2(t.h,5,8563)>0.58||hyp(x-t.x,y-t.y)>290)continue;
+    if(h2(t.h,5,8563)>0.58||hyp(x-t.x,y-t.y)>290||!ductRoom(t))continue;
     ductPlace(t);const u=x-hepX,v=y-hepY,r=hyp(u,v);if(r>=lvdC)continue;
     const full=h2(t.h,5,8563)<FLFULL;lvdC=r;lvdT=atan2(v,u);lvdH=t.h;
     // The breach and the granuloma lie on the side away from the vessels.
@@ -438,9 +461,9 @@ let onC=0;
 function onionAt(x,y){
   let g=-99;onC=1e3;
   for(const t of tractGroups()){
-    if(hyp(x-t.x,y-t.y)>260)continue;
+    if(hyp(x-t.x,y-t.y)>260||!ductRoom(t))continue;
     ductPlace(t);
-    const R=48+12*h2(t.h,7,8565),u=x-hepX,v=y-hepY,d=hyp(u,v),e=R+5*(vnoise(u/26+t.h%43,v/28,8566)-0.5)*2-d;
+    const R=onionSize(t.h),u=x-hepX,v=y-hepY,d=hyp(u,v),e=R+5*(vnoise(u/26+t.h%43,v/28,8566)-0.5)*2-d;
     if(e>g){g=e;onC=d}}
   return g
 }

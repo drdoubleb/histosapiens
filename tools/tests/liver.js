@@ -58,6 +58,14 @@ assert.ok(found.psc.tract<0.5*found.pbc.tract&&found.normal.tract<0.03,'few cell
   // The rings of sclerosing cholangitis do not touch the vessels.
   {use('psc');let rings=0,vessel=999;for(let v=-150;v<=150;v+=3)for(let u=-150;u<=150;u+=3){const p=at(D[0]+u,D[1]+v).part,l=Math.hypot(u,v);if(p==='Periductal fibrosis'&&l<80)rings=Math.max(rings,l);if(/^(Hepatic arteriole|Portal venule)$/.test(p))vessel=Math.min(vessel,l)}
     assert.ok(rings>38&&vessel>rings+4,'rings to '+rings.toFixed(0)+' um, vessels from '+vessel.toFixed(0))}
+  // The same holds in every tract, also where two triads share one. In PBC no vessel lies in the lining or the granuloma.
+  for(const id of ['psc','pbc']){
+    use(id);const T=new Map();for(let y=585500;y<590000;y+=150)for(let x=-94500;x<-89500;x+=150){ev(`voro3(${x},${y},1150,0.55,63)`);for(const t of ev('tractGroups().map(t=>{const r=ductRoom(t)&&!(hepKind==="pbc"&&ductLost(t.h));ductPlace(t);return [t.h,hepX,hepY,r]})'))if(t[3])T.set(t[0],t)}
+    assert.ok(T.size>(id==='psc'?40:18),id+' tracts with a duct '+T.size);
+    for(const [,X,Y] of T.values())for(let k=0;k<24;k++){
+      const c=Math.cos(k*Math.PI/12),s=Math.sin(k*Math.PI/12);let own=0;
+      for(let r=4;r<90;r+=2){const p=at(X+r*c,Y+r*s).part;if(/^(Periductal fibrosis|Damaged bile duct|Epithelioid granuloma)$/.test(p))own=r;
+        if(/^(Hepatic arteriole|Portal venule)$/.test(p)){assert.ok(own===0||r-own>3,id+': a vessel touches the lesion at '+[X,Y].map(v=>(v/1000).toFixed(3)));break}}}}
   const lost=ducts('pbc',-92160,588020);assert.ok(![...lost].some(p=>/bile duct$/i.test(p))&&lost.has('Hepatic arteriole'),'a tract without its duct keeps the artery');
   assert.ok([...ducts('',-92160,588020)].some(p=>/^Bile duct$/.test(p)),'the same tract has a duct in Normal')
 }

@@ -12611,7 +12611,7 @@ if(g<tpG){tpG=g;$N[264]=1;$N[265]=X;$N[266]=Y;tpR=R;tpH=h}
 if(hepRule&&ductShift(h)){
 const k=ductShift(h),A=u-24-3*h2(h,0,67),B=v+15.5+3*h2(h,1,67),Q=13+2*(h>>>27)/31,F=hyp(A,B)-Q,C=A-DSU*k,D=v-15.5-3*h2(h,1,67)-DSV*k,P=hepKind==='pbc'?1.07*floridSize(h):13+2*((h>>>23)&15)/15,G=hyp(C,D)-P;
 if(F<tpG){tpG=F;$N[264]=3;$N[265]=A;$N[266]=B;tpR=Q;tpH=h;$N[267]=A-t.s}
-if(G<tpG){tpG=G;$N[264]=2;$N[265]=C;$N[266]=D;tpR=P;tpH=h}
+if(G<tpG&&ductRoom(t)&&!(hepKind==='pbc'&&ductLost(h))){tpG=G;$N[264]=2;$N[265]=C;$N[266]=D;tpR=P;tpH=h}
 }else if(f<tpG){tpG=f;$N[264]=v>0?2:3;$N[265]=a;$N[266]=b;tpR=q;tpH=h;$N[267]=a-t.s}
 }
 }
@@ -35713,14 +35713,14 @@ let fnJ=0,fsY=NaN;$N[964]=0;$N[965]=0;$N[966]=0;$N[967]=NaN;
 function fnScar(x,y){
 if(x===$N[967]&&y===fsY)return $N[964];
 const p=x-FNX+330*(vnoise(x/1100,y/1000,9401)-0.5)+90*(vnoise(x/330,y/310,9402)-0.5),q=y-FNY+330*(vnoise(x/1000,y/1100,9403)-0.5)+90*(vnoise(x/310,y/330,9404)-0.5),r=hyp(p,q);
-const D=massIn(x,y,'fnh'),near=sstep(30,950,D);let d=r-520,core=99;
+const D=massIn(x,y,'fnh'),near=sstep(30,950,D),off=70*(1-sstep(5,240,D));let d=r-520,core=99;
 for(let k=0;k<18;k+=3){
 const c=cos(FNR[k]),s=sin(FNR[k]),l=FNR[k+1],u=p*c+q*s,v=q*c-p*s+260*sin(u/1300+k),t=mx(0,mn(l,u));
 if(u<-400)continue;
 const w=(FNR[k+2]+20)*(1-(t/l)**0.62)*near-20+14*near,e=hyp(v,u-t);if(e<w+150)core=mn(core,-w);
 d=sMin(d,e-w,220)}
 unitBorder(p,q,1750,0.88,9405,240,1);$N[965]=vI;fnJ=vJ;
-const w=(60*vnoise(x/700,y/640,9406)-1)*near-9;$N[966]=mn(core,-w);d=sMin(d,$N[14]-w,60);
+const w=(60*vnoise(x/700,y/640,9406)-1)*near-9;$N[966]=mn(core,-w)+off;d=sMin(d,$N[14]-w,60)+off;
 $N[967]=x;fsY=y;return $N[964]=d+13*(vnoise(x/39,y/41,9407)-0.5)+7*(vnoise(x/14,y/15,9408)-0.5)
 }
 const FNPT=330;
@@ -41113,6 +41113,24 @@ return g
 const DSU=44,DSV=30;
 function ductShift(h){return hepKind==='psc'?1:hepKind==='pbc'?(h2(h,5,8563)<FLFULL?1:0.45):0}
 function ductPlace(t){const k=ductShift(t.h);triadPlace(t,24+3*h2(t.h,0,67)+DSU*k,15.5+3*h2(t.h,1,67)+DSV*k)}
+function onionSize(h){return mn(48+12*h2(h,7,8565),hyp(DSU,31+6*h2(h,1,67)+DSV)-24)}
+function ductReach(h){return hepKind==='psc'?onionSize(h)+5:h2(h,5,8563)<FLFULL?76:24}
+let ductRooms=null;
+function ductRoom(t){
+if(t.room!==undefined&&t.kind===hepKind)return t.room;
+if(!ductRooms||ductRooms.size>5000){ductRooms=new Map();retainGeometry('psc',()=>{ductRooms=null});retainGeometry('pbc',()=>{ductRooms=null})}
+const key=t.h+(hepKind==='psc'?0:4294967296);let ok=ductRooms.get(key);
+if(ok===undefined){
+const i=$N[17],j=$N[18],seed=$N[19],jit=$N[20],near=[],A=ductReach(t.h);regKeep();
+for(const a of [-170,170])for(const b of [-170,170]){voro3(t.x+a,t.y+b,1150,0.55,63);for(const n of tractGroups())if(n.h!==t.h&&hyp(n.x-t.x,n.y-t.y)<330&&!near.some(m=>m.h===n.h))near.push(n)}
+ductPlace(t);const X=$N[1110],Y=$N[1111];ok=true;
+for(const n of near){
+triadPlace(n,-16,0);if(hyp($N[1110]-X,$N[1111]-Y)<A+34)ok=false;
+triadPlace(n,24+3*h2(n.h,0,67),-15.5-3*h2(n.h,1,67));if(hyp($N[1110]-X,$N[1111]-Y)<A+18)ok=false;
+if(ok&&n.h<t.h&&ductRoom(n)){ductPlace(n);if(hyp($N[1110]-X,$N[1111]-Y)<A+ductReach(n.h)+3)ok=false}}
+voro3(i+0.5,j+0.5,1,jit,seed);regBack();ductRooms.set(key,ok)}
+t.kind=hepKind;return t.room=ok
+}
 const FLFULL=0.36;
 let lvdT=0,lvdI=0,lvdY=NaN;$N[1127]=0;$N[1128]=0;$N[1129]=0;$N[1130]=0;$N[1131]=0;$N[1132]=0;$N[1133]=NaN;
 function floridSize(h){return h2(h,5,8563)<FLFULL?24+5*h2(h,6,8563):17+3*h2(h,6,8563)}
@@ -41125,7 +41143,7 @@ function floridAt(x,y){
 if(x===$N[1133]&&y===lvdY)return $N[1130];
 $N[1129]=$N[1130]=-99;$N[1127]=1e3;
 for(const t of tractGroups()){
-if(h2(t.h,5,8563)>0.58||hyp(x-t.x,y-t.y)>290)continue;
+if(h2(t.h,5,8563)>0.58||hyp(x-t.x,y-t.y)>290||!ductRoom(t))continue;
 ductPlace(t);const u=x-$N[1110],v=y-$N[1111],r=hyp(u,v);if(r>=$N[1127])continue;
 const full=h2(t.h,5,8563)<FLFULL;$N[1127]=r;lvdT=atan2(v,u);$N[1131]=t.h;
 triadPlace(t,24+3*h2(t.h,0,67)+DSU*ductShift(t.h)+16,15.5+3*h2(t.h,1,67)+DSV*ductShift(t.h)+9);
@@ -41168,9 +41186,9 @@ $N[1134]=0;
 function onionAt(x,y){
 let g=-99;$N[1134]=1e3;
 for(const t of tractGroups()){
-if(hyp(x-t.x,y-t.y)>260)continue;
+if(hyp(x-t.x,y-t.y)>260||!ductRoom(t))continue;
 ductPlace(t);
-const R=48+12*h2(t.h,7,8565),u=x-$N[1110],v=y-$N[1111],d=hyp(u,v),e=R+5*(vnoise(u/26+t.h%43,v/28,8566)-0.5)*2-d;
+const R=onionSize(t.h),u=x-$N[1110],v=y-$N[1111],d=hyp(u,v),e=R+5*(vnoise(u/26+t.h%43,v/28,8566)-0.5)*2-d;
 if(e>g){g=e;$N[1134]=d}}
 return g
 }

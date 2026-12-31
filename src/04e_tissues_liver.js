@@ -103,7 +103,7 @@ function triadAt(x,y,dep,margin,o){
       // A diseased duct has moved away. Neither side of the triad belongs to one profile then, so both are asked everywhere.
       const k=ductShift(h),A=u-24-3*h2(h,0,67),B=v+15.5+3*h2(h,1,67),Q=13+2*(h>>>27)/31,F=hyp(A,B)-Q,C=A-DSU*k,D=v-15.5-3*h2(h,1,67)-DSV*k,P=hepKind==='pbc'?1.07*floridSize(h):13+2*((h>>>23)&15)/15,G=hyp(C,D)-P;
       if(F<tpG){tpG=F;tpK=3;tpU=A;tpV=B;tpR=Q;tpH=h;tpQ=A-t.s}
-      if(G<tpG){tpG=G;tpK=2;tpU=C;tpV=D;tpR=P;tpH=h}
+      if(G<tpG&&ductRoom(t)&&!(hepKind==='pbc'&&ductLost(h))){tpG=G;tpK=2;tpU=C;tpV=D;tpR=P;tpH=h}
     }else if(f<tpG){tpG=f;tpK=v>0?2:3;tpU=a;tpV=b;tpR=q;tpH=h;tpQ=a-t.s}
   }
 }

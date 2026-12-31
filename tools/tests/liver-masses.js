@@ -105,6 +105,14 @@ assert.ok(vessels.hcc>0.85&&['hca','iha'].every(id=>vessels[id]>0.15&&vessels[id
     rays++;for(let m=1;m<8;m++)if(/Hepatic sinusoid|Red cell/.test(at(x+(l+m)*c,y+(l+m)*s).part)){thin++;break}}
   assert.ok(thin<0.01*rays,'lumens that reach a sinusoid '+thin+' of '+rays)
 }
+// The bands of the hyperplasia and of the inflammatory adenoma taper before they reach the edge. A walk just inside it crosses no scar.
+for(const id of ['fnh','iha']){
+  use(id);const scar=/scar|septum|ductule|artery|band|focus/i,n=3000;let cut=0;
+  for(let k=0;k<n;k++){
+    const t=k*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t);let a=6500,b=12500;while(b-a>3){const m=(a+b)/2;if(own[id].test(at(X0+m*c,Y0+m*s,65).part))a=m;else b=m}
+    if(scar.test(at(X0+(a-6)*c,Y0+(a-6)*s,1).part))cut++}
+  assert.ok(cut<=3,id+': scar at '+cut+' of '+n+' places along the edge')
+}
 // Cholangiocarcinoma: glands express keratin 7 and no arginase. Trapped hepatocytes do the opposite. The middle has fewer of them.
 {
   const Q=[];for(let k=0;k<3000;k++){const t=k*2.399963,a=ev(`hmDepth(0,0)`);void a;const s=0.86+0.13*((k*0.618034)%1);Q.push([X0+9400*s*Math.cos(t),Y0+8300*s*Math.sin(t)])}
@@ -112,7 +120,10 @@ assert.ok(vessels.hcc>0.85&&['hca','iha'].every(id=>vessels[id]>0.15&&vessels[id
   assert.ok(reaction('icca','ck7',gland)>0.6&&reaction('icca','arginase-1',gland)<0.02);
   assert.ok(reaction('icca','arginase-1',trapped,Q)>0.5&&reaction('icca','ck7',trapped,Q)<0.05);
   assert.ok(reaction('icca','albumin-ish',gland)>0.08);
-  use('icca');const part=(lo,hi)=>{const L=P.filter(([x,y])=>{const d=ev(`hmDepth(${x},${y})`);return d>lo&&d<hi});return L.filter(([x,y])=>gland.test(at(x,y).part)).length/L.length};
+  // Most of the epithelium forms glands with a lumen. The lobules that grow in cords are the smaller part.
+  use('icca');{const parts=P.map(([x,y])=>[x,y,at(x,y).part]),cells=parts.filter(q=>gland.test(q[2])),lumens=parts.filter(q=>/ · lumen$/.test(q[2])).length,cords=cells.filter(([x,y])=>ev(`(()=>{iccLobule(${x},${y});return h2(icI,icJ,9506)<0.13})()`)).length;
+    assert.ok(cells.length>300&&cords<0.3*cells.length&&lumens>0.05*cells.length,'glands '+[cells.length,cords,lumens])}
+  const part=(lo,hi)=>{const L=P.filter(([x,y])=>{const d=ev(`hmDepth(${x},${y})`);return d>lo&&d<hi});return L.filter(([x,y])=>gland.test(at(x,y).part)).length/L.length};
   more(part(1500,3500),part(6500,9000),1.35,'cells at the edge and in the middle')
 }
 // The capsule of the carcinoma closes most of the way round. The vein beside it holds tumor and blood.
