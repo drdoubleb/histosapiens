@@ -98,6 +98,8 @@ White clefts in loose collagen come from `fibTex` in `src/03_tissues_basic.js`. 
 - **Sheets of hepatocytes.** Cirrhosis, focal nodular hyperplasia, adenoma and hepatocellular carcinoma have plates of their own (`trabecula`) and share `sheetDraw`. A sheet gives the size of its cells and nuclei and says how much free plate there is at a point (`room`).
 - **Carcinomas of bile ducts** place nuclei with `epiNuclei`. Each lattice place offers one, `fitInside` moves it into the epithelium, and of two that would cover much of each other one is dropped.
 - **Masses.** `hepaticMass` displaces the liver around a mass by up to `HVMP`. Measure everything at the edge in the older coordinates that it hands on. `massIn` gives the distance inside the edge. Because the point has moved, `cellAsk` needs its `bent` flag there.
+- **Where cells fade out.** A cell takes as long to draw at a tenth of its strength as at full strength. The viewer draws at 4 µm per pixel, so the fades of cells end just before it and `stipple` grains the tint that stands in for them. The borders between hepatocytes end at 1 µm per pixel.
+- **What neighboring pixels share.** `waveX` and `waveY` keep the part of the smooth noise that is the same along a row. `hepCell` runs again only when a border could be within reach. That reach needs the distance to every neighbor, because a third cell can be closer than the border with the second. Such a shortcut must not change a pixel. Compare tiles shifted against each other, as `tools/sinusoids.js` does.
 
 ## Electron microscopy
 
