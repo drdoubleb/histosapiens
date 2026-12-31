@@ -637,6 +637,7 @@ function buildCoronal(){
   // say where each runs.
   const hepatic=tree([haP,haR,haL],1.2,0.2,[-13,677],[-21,627,2.6,2500,450,0],(X,Y)=>Y<627?X<-21?'Right hepatic artery':'Left hepatic artery':haN(X,Y));
   const portal=tree([pvT,pvR,pvL],2.4,0.3,[-25.5,676],[-27.3,631.5,6.6,3000,400,0],(X,Y)=>Y<631.5?X<-27.3?'Right portal vein':'Left portal vein':'Portal vein');   // (both start again behind the first part of the duodenum)
+  hilarCarcinoma(cbd,portal);
   // The splenic artery winds along the upper border of the pancreas. The wider vein
   // disappears behind its tail and joins the portal vein behind its neck. Two
   // arterial branches and two venous tributaries are caught in the hilar trabeculae.
@@ -674,12 +675,14 @@ function buildCoronal(){
     if(X>132||Y<611||Y>661)return 1e9;
     return mn(sdf(splA.sh,X,Y)*1000-250,sdf(splV.sh,X,Y)*1000-210)};
   colicSpread();
+  hepaticMasses(S.liver);
   // at the porta the hepatic ducts and vessels go into the liver wrapped in a sheath of connective tissue, which the hepatocytes end against
   const liverO=add('Liver',S.liver,0,liver,{sheath:(x,y)=>{const X=x/1000,Y=y/1000;const gap=hepaticGap(X< -36?bileR:bileL,X,Y);
     if(Y>637||Y<598||X<-68||X>4)return gap;
     const q=mn(mn(sdf(cbd.sh,X,Y),sdf(lhd.sh,X,Y))*1000-1500,mn(mn(sdf(pvR.sh,X,Y),sdf(pvL.sh,X,Y)),sdf(pvT.sh,X,Y))*1000-1100,mn(sdf(haR.sh,X,Y),sdf(haL.sh,X,Y))*1000-1000);
     return mn(gap,q-400*(vnoise(x/600,y/600,955)-0.5))}});
   hgHepatic(S.liver);
+  hmLiver=liverO;
   // The ureters pass over the iliac vessels, descend on either side of the bladder and
   // turn medially through the detrusor. Each opens separately at one corner of the trigone.
   bladder.mrg=[];bladder.mrgW=0;

@@ -1,0 +1,176 @@
+// ===== hepatocellular carcinoma =====
+// A nodule with a fibrous capsule in a cirrhotic liver. Thin septa divide it into regions that differ in the thickness and direction of their plates,
+// in pseudoglands, fat and atypia. The sheets of cells are those of 08liver_cirrhosis.js with other sizes. A vein beside the capsule holds tumor.
+const HCC='Hepatocellular carcinoma · ';
+//   hcK: the pattern of a region (0 thick plates, 1 pseudoglands, 2 solid, 3 fatty)     hcS: um inside a region, negative in a septum
+let hcK=0,hcS=0,hcI=0,hcJ=0;
+function hccRegion(x,y){
+  const X=x+520*(vnoise(x/1500,y/1400,9101)-0.5),Y=y+520*(vnoise(x/1400,y/1500,9102)-0.5);
+  unitBorder(X,Y,3300,0.86,9103,500,1);hcI=vI;hcJ=vJ;
+  const z=h2(hcI,hcJ,9104);
+  hcK=z<0.46?0:z<0.68?1:z<0.86?2:3;
+  return hcS=vBS-(46*vnoise(x/420,y/400,9105)-13)+14*(vnoise(x/52,y/47,9106)-0.5)
+}
+// The capsule varies in thickness and is missing where the tumor has grown through it.
+function hccCapsule(x,y){return mx(0,-40+330*vnoise(x/1300,y/1200,9111)+60*(vnoise(x/260,y/240,9112)-0.5)+16*(vnoise(x/52,y/47,9113)-0.5)+8*(vnoise(x/17,y/16,9114)-0.5))}
+// um inside the plates of a region
+function hccBedIn(x,y,k,i,j){
+  const t=PI*h2(i,j,9121);
+  return k===0?trabecula(x,y,74,3.3,9122,2.1,t,0.12):k===1?trabecula(x,y,118,2.8,9123,1.4,t,0.34):k===2?trabecula(x,y,150,1.7,9124,1.5,t,0.75):trabecula(x,y,86,2.4,9126,1.6,t,0.34)
+}
+function hccBed(x,y){hccRegion(x,y);return hccBedIn(x,y,hcK,hcI,hcJ)}
+// Lumens in the plates. hcL: um outside the nearest, hcLR its radius, hcLZ what it holds.
+let hcL=0,hcLR=0,hcLZ=0;
+function hccLumen(x,y,k){
+  hcL=99;if(k>1&&k!==2)return 99;
+  const S=k===1?52:88,p=k===1?0.72:k===0?0.16:0.10,i0=floor(x/S),j0=floor(y/S);
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
+    const i=i0+a,j=j0+b;if(h2(i,j,9131+k)>=p)continue;
+    hepSeed(i,j,S,0.62,9134+k);const u=x-hepX,v=y-hepY,z=h2(i,j,9137),R=(k===1?5.5+13*z*z:3.5+4*z),r=hyp(u,v);
+    if(r>R+30)continue;
+    const g=r-R*(1+0.34*(vnoise(1.6*u/(r+0.1)+i,1.6*v/(r+0.1)+j,9138)-0.5));
+    if(g<hcL){hcL=g;hcLR=R;hcLZ=h2(j,i,9139)}}
+  return hcL
+}
+function hccFat(x,y){ // um outside a fat droplet
+  const S=25,i0=floor(x/S),j0=floor(y/S),A=hepFats.a;let g=99;
+  if(!hepAny(hepFats,i0,j0,hccFatFind,7))return g;
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const q=hepAt(hepFats,i0+a,j0+b,hccFatFind);if(A[q+3])g=mn(g,hyp(x-A[q+4],y-A[q+5])-A[q+3])}
+  return g
+}
+function hccFatFind(i,j,A,s){
+  const S=25,z=h2(i,j,9141);if(z>=0.80)return;
+  hepSeed(i,j,S,0.7,9143);const X=hepX,Y=hepY,bed=hccBed(X,Y);
+  if(z>=(hcK===3?0.80*sstep(0.2,0.55,vnoise(i*S/260,j*S/240,9142)):0.035))return;
+  const r=mn(cellInr(i,j,S,0.7,9143)-0.5,2.5+10*h2(i,j,9144)**1.4);
+  if(r<2.4||bed<r+1.4||hcS<r+3)return;A[s+3]=r;A[s+4]=X;A[s+5]=Y
+}
+// Free plate around a place in the tumor
+function hccFree(x,y){
+  let d=mn(hccBed(x,y),hcS);const k=hcK;
+  d=mn(d,hccLumen(x,y,k)-1.5);d=mn(d,hccFat(x,y)-0.6);
+  d=mn(d,massIn(x,y,'hcc')-hccCapsule(x,y));
+  unpaired(x,y,760,9151,0.62,13,38,0.7);return mn(d,unG-5)
+}
+const HCT=[0,1,2,3].map(k=>({id:1+(k>2?0:k),size:[17.4,17.8,16.2,18.6][k],seed:9161+20*k,nuc:[4.7,4.5,5.3,4.3][k],ves:0.62,dens:[1.85,1.8,2.05,1.7][k],atypia:[0.55,0.4,1,0.3][k],crowd:1.25,room:hccFree}));
+// How much of the solid growth has died here
+function hccDead(x,y,S){return sstep(0.60,0.66,0.5+0.31*wave(x/330+4,y/300)+0.15*wave(y/118+11,x/126)+0.05*wave(x/36,y/34+7))*sstep(60,200,S)}
+function hccTumor(x,y,px,D){
+  if(!hepBodies)hepTables();sheetTables();
+  const cap=hccCapsule(x,y);
+  if(px>=60){
+    // From far off the septa and the necrosis fade into the whole.
+    hccRegion(x,y);const f=det(px,150,900),n=hcK===2?f*hccDead(x,y,hcS):0;
+    hccFar(x,y,px,aa(D-cap,1+0.8*px)*mix(1,aa(hcS,1+0.8*px),f),hcK);
+    if(n){oE=mix(oE,0.67,n);oH=mix(oH,0.10,n);if(hepStain)oMarker*=1-n;if(n>0.5)gLab=HCC+'necrosis'}
+    return}
+  if(D<cap&&cap>0)return hccShell(x,y,px,D,cap);
+  hccRegion(x,y);const k=hcK,S=hcS,i=hcI,j=hcJ;
+  if(S<0){
+    gLab=HCC+'septum';if(px<CELL_PX)cellEdge=true;
+    fibroF(x,y,px,0.66,1.2*S+13*vnoise(x/40,y/38,9171),(X,Y)=>1.2*hccRegion(X,Y)+13*vnoise(X/40,Y/38,9171),0.9);hepCollagen(1);
+    roundCells(x,y,px,(X,Y)=>0.08+0.5*cloud(X,Y,90,0.12),(X,Y)=>-hccRegion(X,Y),9173);return}
+  unpaired(x,y,760,9151,0.62,13,38,0.7);
+  if(unG<0){unpairedDraw(x,y,px);return}
+  if(unG<4){gLab=HCC+'stroma';oE+=0.62;oH+=0.06;hepCollagen(0.9);return}
+  const nec=k===2?hccDead(x,y,S):0;
+  if(nec>0.5){ // coagulative necrosis: granular pink with dust
+    gLab=HCC+'necrosis';const g=0.5+0.5*speck(x/2.1,y/2.3)*secFibre;
+    oE+=0.60+0.22*(vnoise(x/16,y/14,9177)-0.5)+0.14*g;oH+=0.06;
+    if(px<5){const w=det(px,1.4,5);voro(x,y,9.5,0.9,9178);if(h2(vI,vJ,9179)<0.36)oH+=w*nucl(vDx,vDy,0.8+1.1*h2(vJ,vI,9179),0.8+0.8*h2(vI,vJ,9180),1,0,px,2.4,0)}
+    if(hepStain)oMarker=0.02;return}
+  const w=px<12?1:0;if(!w){hccFar(x,y,px,1,k);return}
+  hccCells(x,y,px,k,mn(hccBedIn(x,y,k,i,j),S),hccFree,(X,Y)=>{const q=hccRegion(X,Y);return q<6||massIn(X,Y,'hcc')-hccCapsule(X,Y)<6?9:hccBedIn(X,Y,hcK,hcI,hcJ)})
+}
+function hccFar(x,y,px,t,k){
+  gLab=t>0.5?'Hepatocellular carcinoma':HCC+'capsule';
+  const f=1-0.38*(k===3?sstep(-40,420,hcS)*sstep(0.2,0.55,vnoise(x/260,y/240,9142)):0),so=k===2?sstep(-40,300,hcS):0,b=0.94+0.12*vnoise(x/520,y/480,9181);
+  oE+=mix(0.62,(0.74-0.06*so)*f*b,t);oH+=mix(0.09,(0.30+0.06*so)*f,t);oY+=0.008;if(px<230)oE+=0.12*lowGrain(x,y)*det(px,60,230);
+  if(hepStain)oMarker=mix(hepStain===1?0.9:hepStain===2?0.3:0,hccMean(k),t)
+}
+function hccMean(k){const s=hepStain;return s===1?0.02:s===2?0.022:s===8?0.70:s===9?0.115:s===10?0.42:s===11?0.50:s===12?0.34:s===13?0.45:0.004}
+function hccCells(x,y,px,k,bed,free,line2){
+  gLab=HCC+['thick plates','pseudoglands','solid growth','fatty change'][k];
+  const lab=gLab,T=HCT[k],L=px<9?hccLumen(x,y,k):99,F=px<9?hccFat(x,y):99,LR=hcLR,LZ=hcLZ,far=0;
+  const d=mn(bed,99),tint=vnoise(x/330,y/300,9182),w=sheetDraw(x,y,px,T,d,0.90+0.16*(tint-0.5)-(k===3?0.12:0),0.165);
+  if(hepOpen<0.5)gLab=lab;
+  // Prominent nucleoli, a few inclusions of cytoplasm in the nucleus, and mitoses
+  if(px<1.3&&shR){
+    const q=hepAt(hepSheets,shI+T.id*1000003,shJ,()=>{}),A=hepSheets.a,dx=x-A[q+4],dy=y-A[q+5],z=h2(shI,shJ,9183),r=hyp(dx,dy);
+    if(z<0.62&&hepNuc>0.3)hepH+=1.5*aa(0.75+0.55*z-hyp(dx-0.9*(z-0.3),dy+0.7),px)*det(px,0.5,1.3);
+    if(z>0.982&&shR>4.4){const m=aa(0.52*shR-r,px);hepH=mix(hepH,0.12,m);hepE=mix(hepE,0.85,m);if(m>0.5)gLab=HCC+'nuclear pseudoinclusion'}}
+  if(px<4){
+    const z=h2(shI,shJ,9184),mit=k===2?0.0052:0.0022;
+    if(z<mit&&shR){
+      const q=hepAt(hepSheets,shI+T.id*1000003,shJ,()=>{}),A=hepSheets.a,X=A[q+4],Y=A[q+5];
+      if(hepOnce(shI,shJ,9185+k,X,Y,(a,b)=>free(a,b)>5.4?1:0)){
+        const t=TAU*h2(shJ,shI,9184),dx=x-X,dy=y-Y,r=hyp(dx,dy),c=det(px,1.6,4);
+        if(r<8){hepH=mix(hepH,0.10,aa(shR+1.4-r,px)*c);hepH+=c*mitosis(dx*cos(t)+dy*sin(t),dy*cos(t)-dx*sin(t),5.0,h2(shI,shJ,9186),px,z<0.0004?3:2,9);if(r<5.5&&nM>0.3)gLab=HCC+'mitosis'}}}}
+  sheetSinus(x,y,px,d,line2,9191,0.80,true);
+  // Bile between the tumor cells
+  let Y=0;
+  if(px<4&&d>5){
+    voro(x,y,46,0.8,9192);const z=h2(vI,vJ,9193);
+    if(z<(k===1?0.55:0.22)){const r=1.1+2.3*h2(vJ,vI,9193),c=aa(r-hyp(vDx,vDy*1.3)+0.5*speck(x,y),px+0.2)*hepOnce(vI,vJ,9194,x-vDx,y-vDy,(a,b)=>free(a,b)>3.4?1:0);
+      if(c>0){hepE=mix(hepE,0.30,c);hepH=mix(hepH,0.14,c);Y=1.0*c;if(c>0.5)gLab='Bile plug'}}}
+  if(L<20&&L<px+0.6){
+    const c=aa(-L,px);hepE=mix(hepE,LZ<0.40?0.30+0.10*vnoise(x/6,y/6,9195):0.05,c);hepH=mix(hepH,LZ<0.40?0.03:0.012,c);hepNuc*=1-c;
+    if(LZ>0.78)Y=mx(Y,c*(0.75+0.3*vnoise(x/5,y/5,9196)));if(c>0.5)gLab=LZ>0.78?'Bile in a pseudogland':HCC+'pseudogland lumen'}
+  if(F<px+0.6){const c=aa(-F,px);hepE=mix(hepE,0.012,c);hepH=mix(hepH,0.004,c);hepNuc*=1-c;Y*=1-c;if(c>0.5)gLab='Fat droplet'}
+  oE+=mix((k===2?0.68:0.74),hepE,w);oH+=mix(k===2?0.36:0.30,hepH,w);oY+=Y*w;
+  if(hepStain)hccStain(x,y,px,d,w,k,mn(L,F),line2)
+}
+function hccStain(x,y,px,d,w,k,hole,bed){
+  const s=hepStain,q=h2(shI,shJ,9201),q2=h2(shI,shJ,9202),solid=(1-hepOpen)*(hole<0?0:1),grain=secDetail?0.12*secDetail*speck(x/1.6,y/1.7):0,patch=vnoise(x/310,y/280,9203),nuc=hepNuc;let m=0;
+  if(s===1)m=0.10*line(abs(d),0.3,px+0.2)*det(px,0.6,2);
+  else if(s===2)m=sheetFiber(x,y,px,d,bed)*sstep(0.50,0.64,vnoise(x/34,y/31,9204))*0.9*det(px,1.6,6);   // only scraps of the framework are left
+  else if(s===8)m=(0.80+0.24*(q-0.5)+grain)*(1-0.20*nuc);
+  else if(s===9)m=0.98*mx(line(abs(d-0.1),0.75,px+0.2),0);
+  else if(s===10)m=(q<0.86*sstep(0.16,0.44,patch)?0.34+0.62*q2+grain+0.22*line(shB,0.7,px+0.3):0.03)*(1-0.80*nuc);
+  else if(s===11)m=(0.30+0.56*sstep(0.1,0.8,0.5*patch+0.5*q)+grain)+0.16*nuc;
+  else if(s===12)m=(0.36+0.3*(q-0.5)+grain)*(1-0.25*nuc);
+  else if(s===13)m=albuminDots(x,y,px,0.45+0.45*q,nuc);
+  if(s>2&&s!==9)m*=solid;
+  oMarker=mix(hccMean(k),m,w)
+}
+// The capsule: collagen along the edge, with flattened vessels, trapped ductules and lymphocytes
+function hccShell(x,y,px,D,cap){
+  gLab=HCC+'capsule';if(px<CELL_PX)cellEdge=true;
+  const f=(X,Y)=>1.25*massIn(X,Y,'hcc')+11*vnoise(X/46,Y/43,9211)+4*vnoise(X/15,Y/16,9212);
+  fibroF(x,y,px,0.80,f(x,y),f,1.15);hepCollagen(1);
+  roundCells(x,y,px,(X,Y)=>0.03+0.55*cloud(X,Y,115,0.20),(X,Y)=>{const g=massIn(X,Y,'hcc');return mn(g,hccCapsule(X,Y)-g)},9214)
+}
+// ----- tumor in a vein -----
+// A branch of the portal vein just outside the capsule, in the coordinates of the liver before it was pushed aside. hvG: um inside its wall.
+const HVX=-100640,HVY=585480,HVA=430,HVB=285,HVT=0.9;
+let hvG=0,hvQ=0;
+function hccVein(x,y){
+  const p=x-HVX,q=y-HVY;if(abs(p)>900||abs(q)>900)return hvG=-900;
+  const c=cos(HVT),s=sin(HVT),u=p*c+q*s,v=q*c-p*s,r=hyp(u/HVA,v/HVB)+1e-6,g=hyp(u/(HVA*HVA*r),v/(HVB*HVB*r));
+  // The cast of tumor fills most of the lumen and clings to one side.
+  hvQ=(1-hyp((u+66)/(HVA-104),(v-34)/(HVB-66)))/hyp((u+66)/((HVA-104)**2),(v-34)/((HVB-66)**2))*hyp((u+66)/(HVA-104),(v-34)/(HVB-66))+46*(vnoise(x/92,y/85,9221)-0.5)+15*(vnoise(x/29,y/27,9222)-0.5);
+  return hvG=(1-r)/g+20*(vnoise(x/150,y/140,9223)-0.5)
+}
+const HVW=15;
+const HVTUM={id:3,size:17.4,seed:9231,nuc:4.7,ves:0.62,dens:1.9,atypia:0.6,crowd:1.25,room:(x,y)=>{hccVein(x,y);return mn(mn(hvG-HVW-4,hvQ),hvBed(x,y))}};
+function hvBed(x,y){return trabecula(x,y,80,3.0,9248,1.7,1.9,0.2)}
+function hccVeinDraw(x,y,px){
+  const g=hvG,q=mn(hvQ,g-HVW-4),w=det(px,1.4,5);
+  if(!hepBodies)hepTables();sheetTables();
+  if(g<HVW){
+    gLab='Portal vein · wall';const k=sstep(HVW-2.6,HVW-1.4,g);
+    fibroF(x,y,px,0.72,1.3*g,(X,Y)=>1.3*hccVein(X,Y),1.2);hepCollagen(0.85);
+    if(k>0.4&&w){voro(x,y,17,0.8,9242);oH+=0}
+    return}
+  if(q<=0){
+    if(q>-2.2){gLab='Endothelium over the tumor';oE+=0.48;oH+=0.10;if(px<4){voro(x,y,15,0.7,9243);const X=x-vDx,Y=y-vDy;if(h2(vI,vJ,9244)<0.8){const e=nucl(vF<9?vDx:99,q+1.1,4,1,1,0,px,1.8,0.25);oH+=0*e}}
+      if(hepStain===9)oMarker=0.95;return}
+    blood(x,y,px);gLab='Portal vein · blood';if(hepStain)oMarker=0;return}
+  gLab=HCC+'tumor in a portal vein';
+  const lab=gLab,d=mn(hvBed(x,y),99),W=px<12?sheetDraw(x,y,px,HVTUM,d,0.92,0.165):0;
+  if(!W){oE+=0.74;oH+=0.30;if(hepStain)oMarker=hccMean(0);return}
+  if(px<1.3&&hepNuc>0.3&&shR){const p=hepAt(hepSheets,shI+3000009,shJ,()=>{}),A=hepSheets.a;hepH+=1.5*aa(1.0-hyp(x-A[p+4]-0.4,y-A[p+5]+0.6),px)*det(px,0.5,1.3)}
+  sheetSinus(x,y,px,d,hvBed,9251,0.8,true);if(hepOpen<0.5)gLab=lab;
+  oE+=mix(0.74,hepE,W);oH+=mix(0.30,hepH,W);
+  if(hepStain)hccStain(x,y,px,d,W,0,99,hvBed)
+}

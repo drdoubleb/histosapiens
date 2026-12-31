@@ -474,6 +474,8 @@ const markers={
   athero:/Atheroma|Atherosclerosis/,
   fl:/Follicular lymphoma/,mcl:/MCL · /,sll:/CLL\/SLL · /,nmzl:/NMZL · /,lpl:/LPL · /,
   aml:/myeloblast|Auer rod/i,
+  hcc:/Hepatocellular carcinoma · /,hca:/Hepatocellular adenoma · |Unpaired artery/,fnh:/Focal nodular hyperplasia|Bile ductule/,
+  icca:/Intrahepatic cholangiocarcinoma · /,ecca:/Perihilar cholangiocarcinoma · |Biliary intraepithelial neoplasia|Bile plug/,
   lupus:/lupus nephritis|Wire loop|Mesangial hypercellularity|Subendothelial deposit|Tubuloreticular inclusion|Interface dermatitis|Apoptotic keratinocyte|Libman–Sacks vegetation/,
   trichilemmoma:/Trichilemmoma/,papilloma:/Oral papilloma/,polyp:/Hamartomatous polyp/,
   nodules:/Thyroid nodule/,lhermitte:/Dysplastic (?:folium|ganglion)/
@@ -485,11 +487,21 @@ const adjacent=new Map([
   ['pdac/dilated-bile-duct','Common bile duct / Lumen'],
   ['pdac/pancreatic-duct','Common bile duct · in the pancreas / Lumen'],
   ['pdac/perineural-invasion','Pancreas / Endoneurium'],
-  ['uc-ureter/uc-dilated','Ureter / Lumen']
+  ['uc-ureter/uc-dilated','Ureter / Lumen'],
+  ['ecca/stricture','Common hepatic duct / Lumen'],['ecca/obstructed-tract','Liver / Portal venule']
 ]);
 // Check the specific architecture at the center of selected fields. An
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
+  ['hcc/margin','capsule'],['hcc/architecture','thick plates'],['hcc/pseudoglands','pseudoglands'],['hcc/vein-invasion','tumor in a portal vein'],
+  ['hca/margin','hepatocytes'],['hca/vessels','Unpaired artery'],['hca/hemorrhage','hemorrhage'],['fnh/central-scar','thick-walled artery'],['fnh/thick-artery','thick-walled artery'],
+  ['fnh/ductular-reaction','Bile ductule'],['icca/cells','cords and tubules'],['icca/hyaline-center','hyaline center'],['ecca/cells','malignant gland'],['ecca/lining','Biliary intraepithelial neoplasia'],
+  ['ecca/perineural-invasion','perineural invasion'],['ecca/cholestasis','Bile plug'],
+  ['hepatitis-c/bile-duct','Bile duct'],['hepatitis-c/acidophil-body','Acidophil body'],['aih/bile-duct','Bile duct'],['aih/plasma-cells','Plasma cell'],['aih/rosette','Hepatocyte rosette'],
+  ['aih/emperipolesis','Emperipolesis'],['pbc/bile-duct','Damaged bile duct'],['psc/bile-duct','Atrophic bile duct'],['psc/duct-scar','Periductal fibrosis'],
+  ['mash/central-vein','Central vein'],['mash/ballooned-cells','Mallory–Denk body'],['hepatitis-b/ground-glass','Ground-glass hepatocyte'],['hepatitis-b/hbsag','Ground-glass hepatocyte'],
+  ['hemochromatosis/hepatocytes','Iron granules'],['a1at/globules','Alpha-1 antitrypsin globule'],['acetaminophen/framework','Necrotic hepatocytes'],
+  ['cirrhosis/septum','Fibrous septum'],['cirrhosis/plates','Regenerative nodule'],
   ['ov-serous/cyst-lining','ciliated epithelium'],['ov-mucinous/cyst-lining','mucinous columnar lining'],
   ['sbot/cyst-lining','stratified epithelium'],['sbot/branches','fibrovascular core'],
   ['sbot/sbt-core','capillary'],['sbot/tufts','epithelial tuft'],
@@ -764,6 +776,7 @@ const findings=new Map([
 // Some views are centred between two lesions, or frame the organ beside one.
 // Test the lesion inside the frame.
 const probes=new Map([
+  ['hca/mass',[-91.5,582]],['ecca/perineural-invasion',[-36.27,641.44]],   // (a sinusoid and a nerve lie at the centers)
   ['men1/men-neck',[20.8,296]],['men2a/men-neck',[-22.4,264.8]],['men2b/men-neck',[-22.4,264.8]],
   ['parathyroid-hyperplasia/parathyroids',[20.8,296]],['mtc/mtc-thyroid',[-22.4,264.8]],
   ['mucosal-neuroma/lip-nodules',[-94.77,175.512]],['men2b/lip-nodules',[-94.77,175.512]],
