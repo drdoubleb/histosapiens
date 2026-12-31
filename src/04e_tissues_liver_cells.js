@@ -37,9 +37,9 @@ function hepCell(x,y){
 // first, by SEC1 for the first um and then faster (seeBend), so that a cell may bend around that a little.
 // seeF holds five numbers for each direction between two looks: the slope of the cost and minus the cost in the middle of the cell, and where the numbers
 // for the nearest end of this sinusoid on either side stand, -1 if it has none there, -2 if the end is here.
-// seeE: how many of the lines cross a plate instead of following a sinusoid, and for each (twelve at most) where it begins, its direction and how fast
-// the cost rises beyond it, for each um
-const SEE=32,SEER=23,SEC1=45,SEC2=7200,seeF=new Float32Array(1024*SEE*5),seeE=new Float32Array(1024*61);
+// seeE: how many of the lines cross a plate instead of following a sinusoid, and for each (twelve at most) where it begins, its direction, how fast the
+// cost rises beyond it, for each um, and its distance from the middle, by which they are sorted
+const SEE=32,SEER=23,SEC1=45,SEC2=7200,seeF=new Float32Array(1024*SEE*5),seeE=new Float32Array(1024*73);
 const seeX=[],seeY=[];for(let n=0;n<SEE;n++){const w=(n&7)/8,q=n>>3;seeX.push([1-w,-w,w-1,w][q]);seeY.push([w,1-w,-w,w-1][q])}
 // The depth around a place, for many looks. Where no tract, capsule, mass or fourth lobule is in reach, only the course of the sinusoids counts. (Droplets
 // and swollen cells can only close one.)
@@ -52,7 +52,7 @@ function seeDepth(x,y){
   return (X,Y)=>{const p=X-a,q=Y-b,s=X-c,t=Y-d,e=hyp(p,q),f=hyp(s,t);return e<f?sinusDepth(X,Y,p,q,e,f-e,s,t):sinusDepth(X,Y,s,t,f,e-f,p,q)}
 }
 function seeFit(k){
-  const x=livPlates[k+3],y=livPlates[k+4],o=k/HEPN*SEE*5,F=seeF,E=k/HEPN*61,at=seeDepth(x,y),d0=mx(1.2,0.65*at(x,y)),L=[],end=[];let edges=0;
+  const x=livPlates[k+3],y=livPlates[k+4],o=k/HEPN*SEE*5,F=seeF,E=k/HEPN*73,at=seeDepth(x,y),d0=mx(1.2,0.65*at(x,y)),L=[],end=[],edges=[];
   // L: 1/(|x|+|y|) of each stop, 0 where nothing stops the look within SEER um
   for(let n=0;n<SEE;n++){
     const l=hyp(seeX[n],seeY[n]),u=seeX[n]/l,v=seeY[n]/l;let t=d0,f=0;
@@ -84,8 +84,8 @@ function seeFit(k){
       const w=abs(((u+i*U)*seeY[b]-(v+i*V)*seeX[b])/(V*seeY[b]+U*seeX[b]));
       end[n]=w<9;for(let j=-0.8*w;j<4.6&&end[n];j+=1.1)end[n]=tissue(i,j)}
     if(end[n]){const m=SEC1/hyp(A,B);F[c]=m*A;F[c+1]=m*B;F[c+2]=m}else if(!tissue(r?l/2:3.5,0)&&(r||!tissue(7,0)))continue;
-    if(edges<12){const e=E+1+5*edges++;seeE[e]=u;seeE[e+1]=v;seeE[e+2]=U;seeE[e+3]=V;seeE[e+4]=hyp(F[c],F[c+1])}}
-  seeE[E]=edges;
+    const w=mx(0,-u*U-v*V);edges.push([u,v,U,V,end[n]?SEC1:hyp(F[c],F[c+1]),hyp(u+w*U,v+w*V)])}
+  edges.sort((a,b)=>a[5]-b[5]);seeE[E]=mn(12,edges.length);edges.slice(0,12).forEach((e,n)=>seeE.set(e,E+1+6*n));
   for(let n=0;n<SEE;n++)for(let s=0;s<2;s++){
     // (from look to look along one sinusoid, whose distance changes little)
     let a=end[n]?-2:-1,z=L[s?n+1&31:n];
@@ -161,6 +161,7 @@ function hepSeek(h,x,y,X,Y){
     e=1e9;for(let c=0;c<n;c++)if(D[c]<e){e=D[c];m=c}}
   skE=e;skN=n;skAll=all;skKnown=known;return m
 }
+function hepBeyond(h,x,y,X,Y,d,u,v){d+=0.7;return hepSeek(h,x+d*u,y+d*v,X+d*u,Y+d*v)}   // the owner a little farther than d um away
 function hepOwn(x,y,far=2.2,reach=0){
   const X=x+1.7*waveX(6,x*0.079+11,y*0.079),Y=y+1.7*waveY(7,y*0.079+57,x*0.079),C=hepXY,D=hepDs,p=(0.8*X+0.6*Y)/20,q=(0.8*Y-0.6*X)/20,
     i=floor(p),j=floor(q),h=hepNear(i,j),N=18*h,o=36*h;
@@ -171,10 +172,10 @@ function hepOwn(x,y,far=2.2,reach=0){
   const U=hepU[m],V=hepV[m],P=C[o+2*m],Q=C[o+2*m+1],mine=!U&&!V,W=324*h+18*m;let s=99,g=9,G=SEC1,gu=0,gv=0;
   for(let c=0;c<n;c++)if(c!==m){const w=hepGap[W+c],f=D[c]-e;if(f<w*s)s=f/w}
   if(mine){ // the nearest line that ends the cell in the plate: g um away, in the direction (gu, gv), and the cost rises by G beyond it
-    const L=seeE,E=hepK/HEPN*61,u=x-P,v=y-Q;
-    for(let e=E+1,z=e+5*L[E];e<z;e+=5){
-      const a=L[e]-u,b=L[e+1]-v,t=mx(0,-a*L[e+2]-b*L[e+3]),c=a+t*L[e+2],d=b+t*L[e+3],f=c*c+d*d;
-      if(f<g*g){g=sqrt(f);G=L[e+4];gu=c;gv=d}}}
+    const L=seeE,E=hepK/HEPN*73,u=x-P,v=y-Q,r=sqrt(u*u+v*v);if(far<4)g=5;   // (no farther does it matter)
+    for(let e=E+1,z=e+6*L[E];e<z&&L[e+5]-r<g;e+=6){
+      const p=L[e+2],q=L[e+3];let a=L[e]-u,b=L[e+1]-v;const t=-a*p-b*q;if(t>0){a+=t*p;b+=t*q}
+      const f=a*a+b*b;if(f<g*g){g=sqrt(f);G=L[e+4];gu=a;gv=b}}}
   if(s<far||g<far||!mine||known!==1<<m){
     // b: to the next cell z, in the direction (bu, bv), b2: to the second. l: to the place where one takes over beyond the line
     const steep=mine?0:hyp(U,V);let b=99,z=-1,bu=0,bv=0,b2=99,l=99;
@@ -182,17 +183,17 @@ function hepOwn(x,y,far=2.2,reach=0){
       let f=D[c]-e,r=0;
       if(!(known>>c&1)){
         // A cell that a sinusoid hides begins no nearer than halfway to its middle.
-        r=f/(hepGap[W+c]+steep);if(r>=mn(b2,far)&&g+(G===SEC1?seeRoot(f):f/G)>=mn(l,far))continue;
+        r=f/(hepGap[W+c]+steep);if(r>=(b2<far?b2:far)&&(g>=far||g+(G===SEC1?seeRoot(f):f/G)>=(l<far?l:far)))continue;
         known|=1<<c;hepAsk(c,hepF[N+c],x-C[o+2*c],y-C[o+2*c+1]);f=D[c]-e}
       const u=2*(P-C[o+2*c])+hepU[c]-U,v=2*(Q-C[o+2*c+1])+hepV[c]-V,w=hyp(u,v);r=mx(r,f/w);
       if(r<b){b2=b;b=r;z=c;bu=-u/w;bv=-v/w}else if(r<b2)b2=r;
-      if(g<9){const t=g+(G===SEC1?seeRoot(f):f/G);if(t<l)l=t}}
+      if(g<far){const t=g+(G===SEC1?seeRoot(f):f/G);if(t<l)l=t}}
     s=mn(s,mn(b,l));
     // Where a sinusoid has a say, look across: is there another cell, or does this one go on?
-    const other=(d,u,v)=>hepSeek(h,x+d*u,y+d*v,X+d*u,Y+d*v)!==m,plain=z>=0&&mine&&!hepU[z]&&!hepV[z];
-    if(!plain&&b<2.3&&!other(b+0.7,bu,bv))b=b2;
+    const plain=z>=0&&mine&&!hepU[z]&&!hepV[z];
+    if(!plain&&b<2.3&&hepBeyond(h,x,y,X,Y,b,bu,bv)===m)b=b2;
     if(plain&&z<hepSq[7*h+4]&&b<2&&b<=l)hepM=hyp(X-0.5*(P+C[o+2*z]),Y-0.5*(Q+C[o+2*z+1]));
-    if(l<b&&(l>=2.3||other(l+0.7,gu/mx(1e-6,g),gv/mx(1e-6,g))))b=l;
+    if(l<b&&(l>=2.3||hepBeyond(h,x,y,X,Y,l,gu/mx(1e-6,g),gv/mx(1e-6,g))!==m))b=l;
     hepB=b}
   const dx=X-P,dy=Y-Q;hepD=sqrt(dx*dx+dy*dy);
   if(reach>1&&s>far&&g>=far&&mine){

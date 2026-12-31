@@ -19,10 +19,10 @@ function catBile(x,y){
 // um inside the plates. Where there are pseudoglands a second, wider net takes the place of the first.
 function catBed(x,y){
   const p=catGlandy(x,y),u=x+310*wave(x/1700+41,y/1500)+92*wave(y/520+33,x/560)+22*wave(y/121+35,x/127),v=y+310*wave(y/1600+47,x/1650)+92*wave(x/540+51,y/500)+22*wave(x/123+31,y/117),
-    a=p<1?trabecula(u,v,43,2.5,9669,1.35,0.9,0.24):0,I=pltI,J=pltJ,B=pltB,X=pltX,Y=pltY;
+    a=p<1?trabecula(u,v,43,2.5,9669,1.35,0.9,0.24):0,I=pltI,J=pltJ,B=pltB,X=pltX,Y=pltY,E=pltE,F=pltF;
   if(p<=0)return a;
   const b=trabecula(u,v,57,2.6,9674,1.30,2.3,0.10);
-  if(p<0.5){pltU=pltI;pltV=pltJ;pltI=I;pltJ=J;pltB=B;pltX=X;pltY=Y}else{pltN=1;pltU=I;pltV=J}
+  if(p<0.5){pltU=pltI;pltV=pltJ;pltI=I;pltJ=J;pltB=B;pltX=X;pltY=Y;pltE=E;pltF=F}else{pltN=1;pltU=I;pltV=J}
   return p<1?netJoin(a,b,p):b
 }
 function catVessel(x,y){unpaired(x,y,640,9685,0.60,9,30,0.6);return unG}

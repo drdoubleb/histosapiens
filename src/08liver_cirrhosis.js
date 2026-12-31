@@ -30,12 +30,12 @@ function trabecula(x,y,size,wide,seed,stretch=1,turn=0,gaps=0){
   unitBorder(u,v,size,0.92,seed,size*0.13,1);
   // Across the long islands the measure is that of the slide, at their ends it is squeezed.
   const k=stretch>1?hyp(vNx/stretch,vNy):1;
-  pltI=vI;pltJ=vJ;pltB=vB/k;pltX=vDx*stretch*c-vDy*s;pltY=vDx*stretch*s+vDy*c;pltN=0;
+  pltI=vI;pltJ=vJ;pltB=vB/k;pltX=vDx*stretch*c-vDy*s;pltY=vDx*stretch*s+vDy*c;pltE=(vNx/stretch*c-vNy*s)/k;pltF=(vNx/stretch*s+vNy*c)/k;pltN=0;
   const K=2*(seed&15);return vBS/k-wide*(1-gaps+(1+2*gaps)*(vnoiseK(K,x/27,y/25,seed+1)-0.5)*1.5+0.8*gaps*(vnoiseK(K+1,x/90,y/85,seed+2)-0.5))
 }
-// Which island was asked for last, um to its border, open or not, and the way from its middle. pltN: 1 for the second of two nets that share a tumor.
-// pltU, pltV: the island of the other one
-let pltI=0,pltJ=0,pltB=0,pltX=0,pltY=0,pltN=0,pltU=0,pltV=0;
+// Which island was asked for last, um to its border, open or not, the direction of that (pltE, pltF), and the way from its middle.
+// pltN: 1 for the second of two nets that share a tumor. pltU, pltV: the island of the other one
+let pltI=0,pltJ=0,pltB=0,pltE=1,pltF=0,pltX=0,pltY=0,pltN=0,pltU=0,pltV=0;
 // ----- a sheet of hepatocytes on a lattice of its own -----
 // T: what the tissue is like: size (um from cell to cell), seed, room(x,y): um of free plate around a place, nuc: half the size of a nucleus.
 // crowd: how blue the nuclei make it from farther off, grain: how clearly they still show there.
@@ -115,9 +115,11 @@ let hepSheets=null;
 // edge would be blurred there. The outline stays where it was. Beyond these limits the depth is as it was, and it meets them without a step.
 // plate(x,y): the depth d as a function of the place
 function sheetSharp(x,y,px,d,plate){
-  if(d>1.6||d<-0.6||px>1.9)return d;
-  const i=pltI,j=pltJ,b=pltB,p=pltX,q=pltY,n=pltN,s=pltU,t=pltV,u=(plate(x+0.5,y)-d)/0.5,v=(plate(x,y+0.5)-d)/0.5,g=hyp(u,v);
-  pltI=i;pltJ=j;pltB=b;pltX=p;pltY=q;pltN=n;pltU=s;pltV=t;return g<0.8?mx(-0.6,mn(1.6,d/mx(0.16,g))):d
+  // (From farther off the edge is as wide as a pixel. There only one that is blurred more than twice is worth the looks.)
+  const near=px<1.9,w=mx(0.6,(0.65+px/2)/(1+1.3*det(px,1,3))),h=mx(1.6,w),l=near?0.8:0.5;if(d>h||d<-w||px>3)return d;
+  // The first look goes towards the nearest border. There the depth changes most, and it mostly settles the matter.
+  const i=pltI,j=pltJ,b=pltB,p=pltX,q=pltY,n=pltN,s=pltU,t=pltV,E=pltE,F=pltF,u=(plate(x+0.5*E,y+0.5*F)-d)/0.5,g=abs(u)<l?hyp(u,(plate(x-0.5*F,y+0.5*E)-d)/0.5):1;
+  pltI=i;pltJ=j;pltB=b;pltX=p;pltY=q;pltN=n;pltU=s;pltV=t;pltE=E;pltF=F;return g<l?mx(-w,mn(h,d*(near?1:l)/mx(0.16*(near?1:l),g))):d
 }
 function sheetDraw(x,y,px,T,d,E0,H0){
   const w=det(px,3,12),cells=det(px,1.8,3.6),fine=det(px,0.6,1),open=aa(-d*(1+1.3*det(px,1,3)),px+1.3),lining=line(abs(d-0.6),0.44,px+0.84);

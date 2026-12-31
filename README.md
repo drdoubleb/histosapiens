@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3701 KB, or 1350 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3714 KB, or 1355 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in ten before-and-after plates. [Compare the glomerulus, vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eleven microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct, two bowel junctions, the openings of crypts and glands, and the cells beside narrow vessels and bone. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -639,6 +639,7 @@ For a hands-on introduction, open [Painting histology by numbers](https://www.dr
 | `src/04d_tissues_renal_vessels.js` | Where each glomerulus and each artery of the renal cortex stands, and the arcuate and cortical radial arteries with their veins. |
 | `src/04b_tissues_tuft.js`, `04c_tissues_tuft_em.js` | The layout of a glomerular tuft and its drawing for the light microscope, and the same tuft under the electron microscope. |
 | `src/04e_tissues_liver.js` | The liver: portal tracts and their triads, the limiting plate, hepatocyte plates, sinusoids and central veins. |
+| `src/04e_tissues_liver_cells.js` | Which hepatocyte a place in normal or medical liver belongs to: how far a cell reaches before a sinusoid stops it, and cells cut beside their nucleus. |
 | `src/05_tissues_tubes.js` | Hollow organs: layered walls and the mucosae of stomach, bowel, bladder and airway. |
 | `src/05b_tissues_more.js` | Reproductive organs, esophagus, parotid, nerve. |
 | `src/05c_tissues_sagittal.js` | Spine and cord, pituitary, eye, tongue, breast, penis, seminal vesicle, cervix, peritoneum. |
