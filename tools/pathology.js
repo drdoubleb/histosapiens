@@ -474,7 +474,7 @@ const markers={
   athero:/Atheroma|Atherosclerosis/,
   fl:/Follicular lymphoma/,mcl:/MCL · /,sll:/CLL\/SLL · /,nmzl:/NMZL · /,lpl:/LPL · /,
   aml:/myeloblast|Auer rod/i,
-  hcc:/Hepatocellular carcinoma · /,hca:/Hepatocellular adenoma · |Unpaired artery/,fnh:/Focal nodular hyperplasia|Bile ductule/,
+  hcc:/Hepatocellular carcinoma · /,hca:/Hepatocellular adenoma · |Unpaired artery/,iha:/Inflammatory adenoma · |Bile ductule/,fnh:/Focal nodular hyperplasia|Bile ductule/,
   icca:/Intrahepatic cholangiocarcinoma · /,ecca:/Perihilar cholangiocarcinoma · |Biliary intraepithelial neoplasia|Bile plug/,
   lupus:/lupus nephritis|Wire loop|Mesangial hypercellularity|Subendothelial deposit|Tubuloreticular inclusion|Interface dermatitis|Apoptotic keratinocyte|Libman–Sacks vegetation/,
   trichilemmoma:/Trichilemmoma/,papilloma:/Oral papilloma/,polyp:/Hamartomatous polyp/,
@@ -494,8 +494,9 @@ const adjacent=new Map([
 // undifferentiated patch labelled only by case would also pass markers.
 const findings=new Map([
   ['hcc/margin','capsule'],['hcc/architecture','thick plates'],['hcc/pseudoglands','pseudoglands'],['hcc/vein-invasion','tumor in a portal vein'],
-  ['hca/margin','hepatocytes'],['hca/vessels','Unpaired artery'],['hca/hemorrhage','hemorrhage'],['fnh/central-scar','thick-walled artery'],['fnh/thick-artery','thick-walled artery'],
-  ['fnh/ductular-reaction','Bile ductule'],['icca/cells','cords and tubules'],['icca/hyaline-center','hyaline center'],['ecca/cells','malignant gland'],['ecca/lining','Biliary intraepithelial neoplasia'],
+  ['hca/margin','hepatocytes'],['hca/vessels','Unpaired artery'],['hca/hemorrhage','hemorrhage'],
+  ['iha/margin','hepatocytes'],['iha/dilated-sinusoids','dilated sinusoid'],['iha/inflamed-artery','thick-walled artery'],['iha/ductules','thick-walled artery'],['fnh/central-scar','thick-walled artery'],['fnh/thick-artery','thick-walled artery'],
+  ['fnh/ductular-reaction','Bile ductule'],['icca/cells','glands'],['icca/hyaline-center','hyaline center'],['ecca/cells','malignant gland'],['ecca/lining','Biliary intraepithelial neoplasia'],
   ['ecca/perineural-invasion','perineural invasion'],['ecca/cholestasis','Bile plug'],
   ['hepatitis-c/bile-duct','Bile duct'],['hepatitis-c/acidophil-body','Acidophil body'],['aih/bile-duct','Bile duct'],['aih/plasma-cells','Plasma cell'],['aih/rosette','Hepatocyte rosette'],
   ['aih/emperipolesis','Emperipolesis'],['pbc/bile-duct','Damaged bile duct'],['psc/bile-duct','Atrophic bile duct'],['psc/duct-scar','Periductal fibrosis'],

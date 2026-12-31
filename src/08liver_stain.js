@@ -1,7 +1,7 @@
 // ===== the liver in special stains and immunostains =====
 // oMarker carries the reaction of the stain that is on, whatever its color. hepStain counts from 1 in the order of HEPS (08liver.js):
 // 1 Masson trichrome, 2 reticulin, 3 Prussian blue, 4 PAS after diastase, 5 rhodanine, 6 CK7, 7 HBsAg, 8 glutamine synthetase, 9 CD34,
-// 10 glypican-3, 11 arginase-1, 12 LFABP, 13 albumin RNA.
+// 10 glypican-3, 11 arginase-1, 12 LFABP, 13 albumin RNA, 14 C-reactive protein, 15 serum amyloid A.
 // Collagen that has just been drawn. m: its share of the pixel.
 function hepCollagen(m){
   if(!hepStain)return;
@@ -54,12 +54,13 @@ function sickStain(x,y,px,depth,open,z,zone,v,T,gap,w,cell,hb,hn,cells,dead){
   else if(s===11){m=(0.70+0.20*zone+0.16*(q-0.5)+grain)+0.18*nuc}
   else if(s===12){m=(0.60+0.18*zone+0.22*(q-0.5)+grain)*(1-0.25*nuc)}
   else if(s===13)m=albuminDots(x,y,px,0.80+0.2*(q-0.5),nuc);
+  else if(s===14)m=0.02+0.04*q;
   if(dead)m*=s===11||s===12?0.35:0.3;
   if(s!==9)m*=solid;
   oMarker=m*w+(1-w)*hepMean(s,zone,v,gap)
 }
 function hepVein(x,y){voro3(x,y,1150,0.55,63);return vF-36.2-26*h2(vI,vJ,64)}
-function hepMean(s,zone,v,gap){return s===1?(hepKind==='mash'?0.24*sstep(215,25,v):0.012):s===2?0.066:s===4?(hepKind==='a1at'?0.05+0.11*sstep(0.40,0.95,zone):0.05):s===8?0.72*sstep(62,36,v)+0.01:s===11?0.72:s===12?0.60:s===13?0.55:s===6&&(hepKind==='pbc'||hepKind==='psc')?0.40*sstep(74,12,gap):s===7&&hepKind==='hepatitis-b'?0.02+0.33*glassShare(gX,gY):0.006}
+function hepMean(s,zone,v,gap){return s===1?(hepKind==='mash'?0.24*sstep(215,25,v):0.012):s===2?0.066:s===4?(hepKind==='a1at'?0.05+0.11*sstep(0.40,0.95,zone):0.05):s===8?0.72*sstep(62,36,v)+0.01:s===11?0.72:s===12?0.60:s===13?0.55:s===6&&(hepKind==='pbc'||hepKind==='psc')?0.40*sstep(74,12,gap):s===7&&hepKind==='hepatitis-b'?0.02+0.33*glassShare(gX,gY):s===14?0.03:0.006}
 // ----- the bile ducts and vessels that run through the liver -----
 // They are organs of their own, drawn as elsewhere in the body. What each part takes up follows from its name: the shares of collagen, biliary
 // epithelium and endothelium in it.

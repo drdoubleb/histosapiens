@@ -180,51 +180,63 @@ At the [infiltrating margin](https://www.drdoubleb.com/histosapiens/#case=pdac&f
 
 ## Masses of the liver
 
-Four masses take the same place in the right lobe. Press **HCC**, **HCA**, **FNH**, **iCCA** or **Normal** to change the diagnosis while the field stays in view. Start at [the edge](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=margin), then compare [the plates](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=architecture) and [the cells](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cells).
+Five masses take the same place in the right lobe. Press **HCC**, **H-HCA** or **I-HCA** (the fatty and the inflammatory adenoma), **FNH**, **iCCA** or **Normal** to change the diagnosis while the field stays in view. Start at [the edge](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=margin), then compare [the plates](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=architecture) and [the cells](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cells).
 
-![Normal liver, hepatocellular carcinoma, hepatocellular adenoma, focal nodular hyperplasia and intrahepatic cholangiocarcinoma at the same four places: outline, edge, plates and cells](liver-masses.webp)
+![Normal liver, hepatocellular carcinoma, the fatty and the inflammatory adenoma, focal nodular hyperplasia and intrahepatic cholangiocarcinoma at the same four places: outline, edge, plates and cells](liver-masses.webp)
 
 | Case | Edge | Architecture | What to look for |
 | --- | --- | --- | --- |
 | [Hepatocellular carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc) | Fibrous capsule in a cirrhotic liver | Plates four to eight cells wide | Lost reticulin, pseudoglands, tumor in a vein |
-| [Hepatocellular adenoma](https://www.drdoubleb.com/histosapiens/#case=hca) | Tumor against normal plates | Plates of one or two cells and fat | Unpaired arteries, no portal tracts, LFABP loss |
+| [HNF1A-inactivated adenoma](https://www.drdoubleb.com/histosapiens/#case=hca) | Tumor against normal plates | Plates of one or two cells and fat | Unpaired arteries, no portal tracts, LFABP loss |
+| [Inflammatory adenoma](https://www.drdoubleb.com/histosapiens/#case=iha) | Easy to miss on H&E, sharp on CRP | Near-normal plates, wide sinusoids in patches | Thick arteries in cuffs of lymphocytes, ductules, CRP and SAA |
 | [Focal nodular hyperplasia](https://www.drdoubleb.com/histosapiens/#case=fnh) | Nodules against normal plates | Normal plates between septa | Central scar, thick arteries, ductules |
-| [Intrahepatic cholangiocarcinoma](https://www.drdoubleb.com/histosapiens/#case=icca) | Cords that replace the plates | Cords and small tubules in collagen | CK7, albumin RNA, no arginase-1 |
+| [Intrahepatic cholangiocarcinoma](https://www.drdoubleb.com/histosapiens/#case=icca) | Glands that replace the plates | Small glands in collagen | CK7, albumin RNA, no arginase-1 |
 
 ### Is it made of hepatocytes?
 
-[Bile in pseudoglands](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=pseudoglands) answers the question on H&E. Otherwise try [arginase-1](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=arginase-1) at the edge and switch to **iCCA**. The liver around the tumor and the [hepatocytes trapped in it](https://www.drdoubleb.com/histosapiens/#case=icca&finding=margin) stain, and the cords do not. [CK7](https://www.drdoubleb.com/histosapiens/#case=icca&finding=ck7) does the reverse.
+[Bile in pseudoglands](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=pseudoglands) answers the question on H&E. Otherwise try [arginase-1](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=arginase-1) at the edge and switch to **iCCA**. The liver around the tumor and the [hepatocytes trapped in it](https://www.drdoubleb.com/histosapiens/#case=icca&finding=margin) stain, and the glands do not. [CK7](https://www.drdoubleb.com/histosapiens/#case=icca&finding=ck7) does the reverse.
 
 [Albumin RNA](https://www.drdoubleb.com/histosapiens/#case=icca&finding=albumin-ish) then separates this small duct carcinoma from most metastases. In [one series](https://pmc.ncbi.nlm.nih.gov/articles/PMC11449184/) 12 of 15 small duct carcinomas and 3 of 14 of the large duct type had more than 5% positive cells. All of the extrahepatic ones were negative.
 
 ### Is it malignant?
 
-![Reticulin, CD34, glypican-3, glutamine synthetase, arginase-1 and CK7 in normal liver and the four masses](liver-mass-stains.webp)
+![Reticulin, CD34, glypican-3, glutamine synthetase, arginase-1 and CK7 in normal liver and the five masses](liver-mass-stains.webp)
 
-- **Reticulin** outlines plates one or two cells wide in [the adenoma](https://www.drdoubleb.com/histosapiens/#case=hca&finding=reticulin) and in [focal nodular hyperplasia](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=reticulin). In [the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=reticulin) broad plates have lost most of it.
-- **CD34** lines [every plate of the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cd34). It is patchy in the adenoma and stays near the septa in focal nodular hyperplasia. Arteries and veins stain in every liver and serve as the control.
-- **Glypican-3** stains [many of the carcinoma cells](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=glypican-3) and neither benign lesion.
-- **Glutamine synthetase** forms [a map](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=glutamine-synthetase) in focal nodular hyperplasia. In [the adenoma](https://www.drdoubleb.com/histosapiens/#case=hca&finding=synthetase-margin) only a few cells beside vessels stain. The normal liver next to it is the control, with a ring around each central vein.
+- **Reticulin** outlines plates one or two cells wide in both adenomas ([fatty](https://www.drdoubleb.com/histosapiens/#case=hca&finding=reticulin), [inflammatory](https://www.drdoubleb.com/histosapiens/#case=iha&finding=reticulin)) and in [focal nodular hyperplasia](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=reticulin). In [the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=reticulin) broad plates have lost most of it.
+- **CD34** lines [every plate of the carcinoma](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=cd34). It is patchy in the adenomas and stays near the septa in focal nodular hyperplasia. Arteries and veins stain in every liver and serve as the control.
+- **Glypican-3** stains [many of the carcinoma cells](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=glypican-3) and none of the benign lesions.
+- **Glutamine synthetase** forms [a map](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=glutamine-synthetase) in focal nodular hyperplasia. In [the adenomas](https://www.drdoubleb.com/histosapiens/#case=hca&finding=synthetase-margin) only a few cells beside vessels stain. The normal liver next to it is the control, with a ring around each central vein.
 
 The H&E of the carcinoma has one more answer. [Follow a branch of the portal vein](https://www.drdoubleb.com/histosapiens/#case=hcc&finding=vein-invasion) just outside the capsule. A plug of tumor lies in it, with blood on one side.
 
 ### Adenoma or focal nodular hyperplasia?
 
-Both arise in a normal liver, and both keep their framework. Look for the [central scar](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=central-scar), its [thick-walled arteries](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=thick-artery) and the [ductules](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=ductular-reaction) along the septa. The adenoma has none of these. Its [arteries run alone](https://www.drdoubleb.com/histosapiens/#case=hca&finding=vessels) among the plates, and part of it [has bled](https://www.drdoubleb.com/histosapiens/#case=hca&finding=hemorrhage).
+Both arise in a normal liver, and both keep their framework. Look for the [central scar](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=central-scar), its [thick-walled arteries](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=thick-artery) and the [ductules](https://www.drdoubleb.com/histosapiens/#case=fnh&finding=ductular-reaction) along the septa. The fatty adenoma has none of these. Its [arteries run alone](https://www.drdoubleb.com/histosapiens/#case=hca&finding=vessels) among the plates, and part of it [has bled](https://www.drdoubleb.com/histosapiens/#case=hca&finding=hemorrhage). It has an inactivated *HNF1A* gene and has [lost LFABP](https://www.drdoubleb.com/histosapiens/#case=hca&finding=lfabp). About a third of adenomas are of this type.
 
-This adenoma has an inactivated *HNF1A* gene. It is full of fat and has [lost LFABP](https://www.drdoubleb.com/histosapiens/#case=hca&finding=lfabp). About a third of adenomas are of this type.
+The inflammatory adenoma is harder. [Thick arteries in cuffs of lymphocytes](https://www.drdoubleb.com/histosapiens/#case=iha&finding=inflamed-artery) and [ductules](https://www.drdoubleb.com/histosapiens/#case=iha&finding=ductules) can pass for a portal tract or for focal nodular hyperplasia. It was once called telangiectatic FNH.
+
+![Inflammatory adenoma: wide sinusoids and pools of blood, a thick artery in a cuff of lymphocytes, ductules on CK7, and the edge on H&E, CRP, SAA and glutamine synthetase](inflammatory-adenoma.webp)
+
+1. Look for [patches of wide sinusoids](https://www.drdoubleb.com/histosapiens/#case=iha&finding=dilated-sinusoids), some of them pale and some full of blood.
+2. Find [the edge](https://www.drdoubleb.com/histosapiens/#case=iha&finding=margin) on H&E, then turn on [CRP](https://www.drdoubleb.com/histosapiens/#case=iha&finding=crp) and [SAA](https://www.drdoubleb.com/histosapiens/#case=iha&finding=saa). Both stop where the tumor does.
+3. Check [glutamine synthetase](https://www.drdoubleb.com/histosapiens/#case=iha&finding=synthetase-margin). There is no map.
+
+About [half of adenomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC3590632/) are inflammatory. One in ten of these also has activated β-catenin, which raises the risk of carcinoma. Strong staining for glutamine synthetase throughout the tumor would suggest it. Around an inflammatory adenoma [the liver can stain for CRP and SAA too](https://pmc.ncbi.nlm.nih.gov/articles/PMC8141970/), so compare both sides of the edge.
 
 ### What the sections leave out
 
-- Each case shows one example. The carcinoma is moderately differentiated. The macrotrabecular-massive, steatohepatitic and fibrolamellar subtypes are not included, and neither are inflammatory adenomas and those with activated β-catenin. The cholangiocarcinoma is of the small duct type.
-- All four measure just under 2 cm, so that one outline serves for the comparison. Adenomas that bleed are usually larger than 5 cm.
+- Each case shows one example. The carcinoma is moderately differentiated. The macrotrabecular-massive, steatohepatitic and fibrolamellar subtypes are not included, and neither are adenomas with activated β-catenin.
+- The cholangiocarcinoma is of the small duct type. It probably arises from the smallest ducts and ductules, and [its precursors are unknown](https://pmc.ncbi.nlm.nih.gov/articles/PMC11048541/). The section therefore shows no duct of origin. Some small duct carcinomas grow mainly in branching cords, a pattern called cholangiolocarcinoma. This one forms glands.
+- All five measure just under 2 cm, so that one outline serves for the comparison. Adenomas that bleed are usually larger than 5 cm.
 - A single section cannot count nodules, exclude metastases or prove that a mass is solitary.
 
-Compare the models with micrographs of [well-differentiated hepatocellular lesions](https://pmc.ncbi.nlm.nih.gov/articles/PMC11812079/), [hepatocellular carcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC12093535/), [adenoma and focal nodular hyperplasia](https://pmc.ncbi.nlm.nih.gov/articles/PMC4946404/) and [intrahepatic cholangiocarcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC11048541/).
+[Compare ten fields of the liver cases before and after a revision](liver-revision.webp), in the tumors, PBC, PSC and acetaminophen toxicity.
+
+Compare the models with micrographs of [well-differentiated hepatocellular lesions](https://pmc.ncbi.nlm.nih.gov/articles/PMC11812079/), [hepatocellular carcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC12093535/), [adenoma and focal nodular hyperplasia](https://pmc.ncbi.nlm.nih.gov/articles/PMC4946404/), [inflammatory adenoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC3590632/) and [intrahepatic cholangiocarcinoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC11048541/).
 
 ## Extrahepatic cholangiocarcinoma
 
-[Open the common hepatic duct](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=stricture) and switch to **Normal**. The wide lumen narrows to a slit inside a firm tumor just below the confluence. Follow the ducts upwards into the liver. They are wider than normal because bile cannot drain.
+[Open the common hepatic duct](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=stricture) and switch to **Normal**. The wide lumen narrows to a slit inside a firm tumor just below the confluence. The tumor grows out of the wall of the duct, whose pale coats reappear at both ends, and sends tongues into the fat beside it. Follow the ducts upwards into the liver. They are wider than normal because bile cannot drain.
 
 ![Normal tissue and extrahepatic cholangiocarcinoma: the stricture, glands in collagen, perineural invasion, neoplasia in the lining, CK7, an edematous portal tract and bile plugs](ecca.webp)
 
@@ -233,7 +245,7 @@ The field of the neoplastic lining is empty in Normal, because the lumen is stil
 Then move from the duct into the tumor.
 
 1. [Dark, crowded cells](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=lining) line the slit. This intraepithelial neoplasia can reach a resection margin.
-2. [Angular glands](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=glands) lie far apart in collagen. Their [tall cells](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=cells) differ from the small tubules of the [intrahepatic tumor](https://www.drdoubleb.com/histosapiens/#case=icca&finding=cells).
+2. [Angular glands](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=glands) lie far apart in collagen. Their [tall cells](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=cells) differ from the small, round glands of the [intrahepatic tumor](https://www.drdoubleb.com/histosapiens/#case=icca&finding=cells).
 3. [A gland curves around the fibers of a nerve](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=perineural-invasion) inside its sheath.
 4. In the right lobe, [edema widens a portal tract](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=obstructed-tract). Ductules and neutrophils line its edge.
 5. [Bile plugs](https://www.drdoubleb.com/histosapiens/#case=ecca&finding=cholestasis) fill canaliculi around the central veins.
@@ -260,6 +272,8 @@ Read each one as you would read a biopsy. At low power, check the architecture. 
 | [Primary sclerosing cholangitis](https://www.drdoubleb.com/histosapiens/#case=psc&finding=portal-tract) | Few | Ductules and neutrophils | Small, in a ring of scar, or gone |
 
 Pause at [the bile duct](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=bile-duct) and switch through all four. Then open [a tract that has lost its duct](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=ductopenia) and press **Normal** to see what is missing.
+
+In PBC and PSC the damage centers on the duct. The [florid duct lesion](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=portal-tract) has a swollen, layered lining with a breach, epithelioid cells against the gap and lymphocytes that circle the whole. It varies from tract to tract. In some, lymphocytes surround a duct without a granuloma. The rings of [PSC](https://www.drdoubleb.com/histosapiens/#case=psc&finding=bile-duct) lie around the duct and stay clear of the vein and the artery. Compare micrographs of [PBC](https://pmc.ncbi.nlm.nih.gov/articles/PMC9895762/) and [PSC](https://pmc.ncbi.nlm.nih.gov/articles/PMC4720808/).
 
 [CK7](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=ck7) marks ducts and ductules. Hepatocytes beside the tract take it up when bile has been held back for a long time, as in PBC and PSC. In hepatitis C they stay negative. [Copper](https://www.drdoubleb.com/histosapiens/#case=pbc&finding=copper) collects in the same cells.
 

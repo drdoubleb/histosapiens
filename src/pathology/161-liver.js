@@ -4,6 +4,8 @@ const routine=['masson','reticulin','iron','pasd'],at=(id,x,y,w,stain)=>(t,s,mor
 const portal={type:'Conditions',system:'Digestive',detail:'Liver',compareGroup:'liver-portal'},lobular={type:'Conditions',system:'Digestive',detail:'Liver',compareGroup:'liver-lobule'};
 const lobules=at('lobules',-91.61,587.83,2200),tract=at('portal-tract',-91.7068,587.5058,440),edge=at('interface',-91.605,587.47,230),duct=at('bile-duct',-91.704,587.545,170),
   scar=at('fibrosis',-91.61,587.83,2200,'masson'),keratin=at('ck7',-91.7068,587.5058,440,'ck7');
+// In these two the duct has moved away from the vessels.
+const florid=at('bile-duct',-91.7092,587.5937,190),onion=at('bile-duct',-91.7092,587.5897,170);
 const lobule=at('lobule',-91.61,587.83,1700),center=at('central-vein',-91.511,588.152,560),rim=at('periportal',-91.7068,587.5058,440),near=at('hepatocytes',-91.6414,587.4262,130);
 register([
   {...portal,id:'hepatitis-c',name:'Chronic hepatitis C',short:'Hepatitis C',compareLabel:'HCV',stains:[...routine,'ck7'],
@@ -47,13 +49,13 @@ register([
     summary:'T cells destroy the small bile ducts, often with a granuloma beside them. The ducts disappear and bile damages the liver. Most patients are women with antimitochondrial antibodies.',
     quiz:{ask:['bile-duct','portal-tract'],wrong:['Sarcoidosis','cirrhosis','Drug-induced liver injury'],core:true,
       history:'A 53-year-old woman has itched for a year. Alkaline phosphatase is raised. Ultrasound shows normal large bile ducts.',
-      click:[{at:'portal-tract',find:'the granuloma',xy:[-91.7206,587.5868],parts:['Epithelioid granuloma'],clue:'Look for a pale group of cells with long, slightly curved nuclei.',core:true},
+      click:[{at:'portal-tract',find:'the granuloma',xy:[-91.716,587.6242],parts:['Epithelioid granuloma'],clue:'Look for a pale group of cells with long, slightly curved nuclei.',core:true},
         {at:'bile-duct',find:'the damaged bile duct',parts:['Damaged bile duct'],clue:'Look for an uneven ring of cells with small, dark nuclei inside it.',core:true}]},
     stops:[
       lobules('Injury centers on the tracts','The tracts are wide and blue, and the lobules look quiet. The disease is patchy, so a small biopsy can miss it.',{site:'Primary biliary cholangitis'}),
-      tract('Florid duct lesion','Lymphocytes, plasma cells and eosinophils surround the bile duct. A pale granuloma lies against its lower side.'),
+      tract('Florid duct lesion','The inflammation centers on the bile duct. Lymphocytes circle it, and a pale granuloma lies against its lower side. The vessels are spared.'),
       edge('Beyond the tract','A few cells cross the edge, but most hepatocytes are intact. Compare the severe interface hepatitis in AIH.'),
-      duct('A duct under attack','The lining is swollen and uneven, and lymphocytes sit between its cells. Below it are epithelioid cells with long, pale nuclei.'),
+      florid('A duct under attack','The lining is swollen, layered and uneven, and lymphocytes sit between its cells. At the lower side it is breached. Epithelioid cells with long, pale nuclei lie against the gap.'),
       {id:'ductopenia',t:'A tract without a duct',x:-92.16,y:588.02,w:440,pl:0,
         s:'The artery and the vein are here but their bile duct is gone. Loss of ducts in more than half of the tracts is called ductopenia. Switch to Normal to see what is missing.'},
       keratin('CK7 finds the ducts and shows their failure','CK7 marks what is left of the duct and ductules along the edge. Hepatocytes around the tract also stain, a sign of longstanding cholestasis.'),
@@ -66,14 +68,14 @@ register([
     summary:'Scar tissue strangles bile ducts of all sizes. Most patients also have ulcerative colitis, and the risk of cholangiocarcinoma is high. Imaging of the ducts makes the diagnosis, because biopsies seldom show the typical rings.',
     quiz:{ask:['bile-duct','portal-tract'],wrong:['IgG4-related sclerosing cholangitis','cirrhosis','Congenital hepatic fibrosis'],core:true,
       history:'A 34-year-old man with ulcerative colitis has raised alkaline phosphatase. The large bile ducts look like a string of beads on MRI.',
-      click:[{at:'portal-tract',find:'the ring of fibrosis around the bile duct',xy:[-91.7050,587.572],parts:['Periductal fibrosis'],clue:'Look for collagen in circles, like the layers of an onion.',core:true}]},
+      click:[{at:'portal-tract',find:'the ring of fibrosis around the bile duct',xy:[-91.6745,587.5897],parts:['Periductal fibrosis'],clue:'Look for collagen in circles, like the layers of an onion.',core:true}]},
     stops:[
       lobules('Scarred tracts','The tracts are wide but less blue than in PBC, because collagen dominates and lymphocytes are few.',{site:'Primary sclerosing cholangitis'}),
       tract('Onion-skin fibrosis','Rings of collagen surround the bile duct. Ductules line the edge of the tract, where a few neutrophils also lie.'),
       edge('Ductules at the edge','Small ductules without a clear lumen run along the border. They form when bile cannot drain.'),
-      duct('A strangled duct','The duct is small and its lining low. Thin nuclei of fibroblasts follow the rings. In time only a round scar remains.'),
-      {id:'duct-scar',t:'Ring of scar',x:-92.1466,y:588.0066,w:300,pl:0,
-        s:'Concentric collagen in the neighboring tract. If you find such a scar without a duct in it, the duct has been lost.'},
+      onion('A strangled duct','The duct is small and its lining low. Thin nuclei of fibroblasts follow the rings. In time only a round scar remains.'),
+      {id:'duct-scar',t:'Ring of scar',x:-92.1105,y:587.9788,w:300,pl:0,
+        s:'A neighboring tract. Collagen still lies in rings, but the duct in their middle is gone.'},
       keratin('CK7','The native duct in its ring and many ductules stain. Hepatocytes beside the tract stain as well, as in PBC.'),
       scar('Periductal collagen on trichrome','Blue collagen fills the tracts and forms septa. The rings around the ducts show as paler and darker circles.')
     ]},
@@ -152,7 +154,7 @@ register([
     stops:[
       lobule('Pale centers','A pale, red-speckled zone surrounds each central vein. The hepatocytes beside the portal tracts have survived.',{site:'Acetaminophen toxicity'}),
       center('Necrosis of zone 3','The plates keep their outlines but the cells are dead. Red cells fill the widened sinusoids between them. Few inflammatory cells are present.'),
-      {id:'border',t:'Border of the necrosis',x:-91.6,y:587.93,w:300,pl:0,
+      {id:'border',t:'Border of the necrosis',x:-91.66,y:587.86,w:300,pl:0,
         s:'The change from dead to living cells is abrupt. Dead cells are pale, without a nucleus or with a shrunken one. A few swollen cells and macrophages lie along the line.'},
       rim('Surviving rim','The tract and the cells around it are intact. They contain less of the enzyme that makes the toxic product. The liver regenerates from here.'),
       {id:'framework',stain:'reticulin',t:'The framework stands',x:-91.62,y:587.92,w:700,pl:0,

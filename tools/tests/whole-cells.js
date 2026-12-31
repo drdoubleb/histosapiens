@@ -66,8 +66,10 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['crescentic',0,0,'red cell casts and tubules',-100520,752350],['crescentic',0,0,'crescent and capsule',-100400,752235],['crescentic',0,0,'infiltrate and tubules',-103000,753800],
   ['',0,0,'portal venule and hepatocytes',-91640,587500],['hcc',0,0,'capsule and thick plates',-85998,582552],['hcc',0,0,'tumor in a vein',-100700,585500],
   ['hca',0,0,'adenoma and normal plates',-85820,582580],['hca',0,0,'unpaired artery',-91735,581416],['fnh',0,0,'thick artery and scar',-93276,578620],['fnh',0,0,'ductules in a septum',-91404,581765],
-  ['icca',0,0,'cords and collagen',-91452,582150],['icca',0,0,'trapped hepatocytes',-85713,582349],['ecca',0,0,'gland and collagen',-34048,638601],['ecca',0,0,'gland in the sheath of a nerve',-36270,641440],
-  ['ecca',0,0,'lining of the stricture',-33427,640749],['pbc',0,0,'granuloma',-91720,587586],['psc',0,0,'rings around a duct',-91704,587560],['psc',0,0,'ductules and hepatocytes',-91605,587470],
+  ['iha',0,0,'inflammatory adenoma and normal plates',-85820,582580],['iha',0,0,'artery and its cuff',-91430,582130],['iha',0,0,'plates',-91300,582060],['iha',0,0,'wide sinusoids',-92250,583400],
+  ['icca',0,0,'glands and collagen',-91052,582116],['icca',0,0,'trapped hepatocytes',-85818,582592],['ecca',0,0,'gland and collagen',-34048,638601],['ecca',0,0,'gland in the sheath of a nerve',-36270,641440],
+  ['ecca',0,0,'lining of the stricture',-33300,640749],['ecca',0,0,'front in the fat',-37900,640400],['ecca',0,0,'upper end',-31250,634530],
+  ['hcc',0,0,'pseudoglands',-94500,579950],['pbc',0,0,'florid duct',-91709,587594],['psc',0,0,'rings around a duct',-91709,587590],['psc',0,0,'ductules and hepatocytes',-91605,587470],
   ['cirrhosis',0,0,'plates of a nodule',-91400,587600],['acetaminophen',0,0,'edge of the necrosis',-91600,587930],
   ['hypertensive-brain',0,0,'wall of a lacune',29950,78620],['hypertensive-heart',0,0,'wide fibers',75676,499874]];
 const N=170,p=0.4,tile=new Uint8ClampedArray(N*N*4);

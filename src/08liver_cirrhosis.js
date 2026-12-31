@@ -79,7 +79,7 @@ function sheetDraw(x,y,px,T,d,E0,H0){
 }
 let hepOpen=0,hepNuc=0;
 // Flat endothelial nuclei and red cells along the gaps. room(X,Y): um inside an island.
-function sheetSinus(x,y,px,d,room,seed,occ,plump){ // d: um inside an island at (x,y)
+function sheetSinus(x,y,px,d,room,seed,occ,plump,load){ // d: um inside an island at (x,y). load(X,Y): the share of places with a red cell, 0.4 if not given
   if(px>3.6||d>6.5+px)return;
   const w=det(px,2,3.6);
   // endothelium: a site near a wall moves onto it
@@ -102,7 +102,7 @@ function sheetSinus(x,y,px,d,room,seed,occ,plump){ // d: um inside an island at 
     const n=nucl(ex*v-ey*u,ex*u+ey*v+0.5,l,t,1,0,px,1.8,0.25);if(n>0)hepH=mx(hepH,hepH*(1-nM)+n*w)}
   if(hepOpen>0.02){
     const r=redRow(x,y,px,7.4,0.6,seed+7,3.3,(X,Y,i,j)=>{
-      if(h2(i,j,seed+8)>0.40)return 0;const D=room(X,Y);if(D>-1.7)return 0;
+      if(h2(i,j,seed+8)>(load?load(X,Y):0.40))return 0;const D=room(X,Y);if(D>-1.7)return 0;
       const u=room(X+1,Y)-room(X-1,Y),v=room(X,Y+1)-room(X,Y-1),l=hyp(u,v)||1;redC=-v/l;redS=u/l;return mn(3,-D)});
     if(r>0){oR+=1.38*r*hepOpen*w;hepE*=1-0.6*r}}
 }
@@ -141,17 +141,19 @@ function septalCord(x,y,d,near,share){
 }
 const crCordAt=(x,y)=>{const d=crNodule(x,y);crProfile(x,y);return septalCord(x,y,d,cirG,0.36)};
 // Lymphocytes on a lattice of their own. load(X,Y): the share of places that hold one, free(X,Y): um of room.
-function roundCells(x,y,px,load,free,seed){
+function roundCells(x,y,px,load,free,seed,tint=0.42){ // tint: how dark they are together from farther off
   const w=det(px,1.4,3.9);
-  if(w<1)oH+=(1-w)*0.42*load(x,y)*stipple(x,y,px);
+  if(w<1)oH+=(1-w)*tint*load(x,y)*stipple(x,y,px);
   if(!w)return 0;
-  const S=6.2,i0=floor(x/S),j0=floor(y/S),A=hepCells.a;let n=0;
+  const S=6.2,i0=floor(x/S),j0=floor(y/S),A=hepCells.a,find=(i,j,A,m)=>{
+    hepSeed(i,j,S,0.78,seed);const X=hepX,Y=hepY,own=h2(i,j,seed+1);if(own>=load(X,Y)||free(X,Y)<3.1)return;
+    // Of two that would cover each other the one with the smaller number stays.
+    for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(u||v){hepSeed(i+u,j+v,S,0.78,seed);if(hyp(hepX-X,hepY-Y)<4.1&&h2(i+u,j+v,seed+1)<own)return}
+    A[m+3]=h2(i,j,seed+2)<0.10?2:1;A[m+4]=2.8;A[m+5]=X;A[m+6]=Y};
+  if(!hepAny(hepCells,i0,j0,find,7))return 0;
+  let n=0;
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){
-    const i=i0+a,j=j0+b,k=hepAt(hepCells,i,j,(p,q,A,m)=>{
-      hepSeed(i,j,S,0.78,seed);const X=hepX,Y=hepY,own=h2(i,j,seed+1);if(own>=load(X,Y)||free(X,Y)<3.1)return;
-      // Of two that would cover each other the one with the smaller number stays.
-      for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if(u||v){hepSeed(i+u,j+v,S,0.78,seed);if(hyp(hepX-X,hepY-Y)<4.1&&h2(i+u,j+v,seed+1)<own)return}
-      A[m+3]=h2(i,j,seed+2)<0.10?2:1;A[m+4]=2.8;A[m+5]=X;A[m+6]=Y});
+    const i=i0+a,j=j0+b,k=hepAt(hepCells,i,j,find);
     if(A[k+3]&&hyp(x-A[k+5],y-A[k+6])<6+px){imK[n]=k;imP[n]=i;imQ[n++]=j}}
   return n?imDraw(x,y,n,px,w):0
 }
