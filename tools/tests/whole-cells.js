@@ -117,7 +117,7 @@ for(const [id,plane,sex,site,X,Y] of FIELDS){
 // straight for more than 1.5 µm.
 const LININGS=[
   ['',0,0,'esophagus',34676,561565],['',0,0,'laryngeal gland',9221,229636],['',0,0,'gland in the vocal fold',6029,237543],['',0,0,'Brunner gland',-50668,703657],
-  ['',0,0,'foot of a villus in the duodenum',24272,664873],['',0,0,'foot of a villus in the ileum',-90697,810477],['',0,0,'loop of jejunum leaving the plane',42650,724500],
+  ['',0,0,'foot of a villus in the duodenum',24272,664873],['',0,0,'foot of a villus in the ileum',-90697,810477],['',0,0,'loop of jejunum leaving the plane',41500,724500],
   ['',0,0,'mouth of a crypt, ascending colon',-133511,749354],['',0,0,'mouth of a crypt, descending colon',135054,697999],['',0,0,'parathyroid capillaries',-13221,262465],
   ['',0,0,'thalamic fibers',-12614,65175],['',1,0,'mouth of a crypt, transverse colon',-55347,673770],['',1,0,'basal row of the tongue',-62228,160610],
   ['',1,0,'fungiform papilla',-60930,160440],['',1,0,'mouth of an endometrial gland',-21720,852960],['',1,0,'surface of the endometrium',-23551,851782],
