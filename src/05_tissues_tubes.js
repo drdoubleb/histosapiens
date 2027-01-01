@@ -1010,7 +1010,7 @@ function obPlace(o,X,Y,d){ // where such a tube has begun to leave the plane: it
 }
 function tube(x,y,px,d,o){
   esoK=1;tSc=1;vilJ=1;glTh=0.5;obOn=0;woven=0;
-  let g=d*1000,jt=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet
+  let g=d*1000,jt=1,jv=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet (jv: the same for the villi)
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=o.wf||null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1,cov=o.cov||null,ln=null,ml=null;   // (ln: a region's name for the lumen it faces, if not its own; ml: its name for its mucosa seen from far off)   // (rg: cartilage rings in the wall; gl: glands; cr: crypts, and how far they are developed here; fm: how many times closer its folds lie)
   // A fornix (o.fx): where a wall of this tube meets something that stands in its lumen (the vagina round the cervix), the angle between the two
   // is rounded by an arc that touches both. Within the sector of that arc, depth is reckoned from the arc and distance along the surface runs
@@ -1057,13 +1057,13 @@ function tube(x,y,px,d,o){
     // the layers ease from one tube's measures to the other's, the folds of both die away, and the corner where the walls meet is rounded instead of mitred.
     const X=x/1000,Y=y/1000,g0=o.ob?d*1000:g,R=o.mrgR===undefined?375:o.mrgR;   // (o.mrgR: how far the corner is rounded; 0 where two tubes meet end to end)
     for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i];if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;   // (J.bx: that tube's wall is shared only inside this box, mm)
-      const gj=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000;
-      if(g0<0&&gj<0){if(J.yl&&gj<-J.jm*1000)return false;gOrg=nm;gLab='Lumen';if(o.lum){const h=1-abs(g0-gj)/1500;o.lum(x,y,px,mn(g0,gj)-(h>0?h*h*(J.r===undefined?R:J.r):0))}return}            // inside both lumens: neither wall, nor any fold of either, stands here (J.yl: that tube names its lumen, beyond the reach of its own mucosa)
+      const gj=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000,leafy=J.ee&&muc===mucSmall;   // (leafy: two stretches of small bowel that meet end to end. Villi stand on both sides, right up to the line)
+      if(g0<0&&gj<0&&!leafy){if(J.yl&&gj<-J.jm*1000)return false;gOrg=nm;gLab='Lumen';if(o.lum){const h=1-abs(g0-gj)/1500;o.lum(x,y,px,mn(g0,gj)-(h>0?h*h*(J.r===undefined?R:J.r):0))}return}            // inside both lumens: neither wall, nor any fold of either, stands here (J.yl: that tube names its lumen, beyond the reach of its own mucosa)
       // (what the lumen holds is told its depth in the two lumens together, the corner between them rounded as their walls are, so that it runs on
       // unbroken into either; a depth from one lumen alone would end it along the other's outline, and leave a notch where the two outlines cross)
       const fo=J.own?sstep(J.ext*1000+800,J.ext*1000,g0):1;   // (round a thin tube's mouth only: deeper in the thick wall that closes round it, no corner)
-      const end=J.ee&&gj>=0&&gj+g0<1400&&abs(gj-g0)<24,own=end?endOwn(o,J,X,Y):gj>=g0;   // (end: in the lining, where two tubes meet end to end)
-      if(end&&g0<0&&!own){gOrg=nm;gLab='Lumen';return}
+      const end=J.ee&&(leafy||gj>=0&&gj+g0<1400)&&abs(gj-g0)<24,own=end?endOwn(o,J,X,Y):gj>=g0;   // (end: in the lining, where two tubes meet end to end)
+      if(end&&g0<0&&!own&&!leafy){gOrg=nm;gLab='Lumen';return}
       if(end&&own&&gj<g0)g-=g0-gj;   // (the surface is that of the two lumens together)
       if(!own){if(!J.own||gj<J.ext*1000)return false;const dn=g0-gj;if(dn<1500&&fo>0){const h=1-dn/1500;g-=h*h*(J.r===undefined?R:J.r)*fo}
         if(J.mt&&dn<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dn)*sstep(lim,lim-600,gj));tsm+=tm-t;tm=t}continue}   // (the mucosa thins alike on both sides of the line between them: see J.mt)   // (the same rounding on either side of the line between them)   // (J.own: a thin tube that runs through this one's thick wall (the ampulla through the papilla) has only its own wall: beyond it the point is this tube's)
@@ -1084,11 +1084,12 @@ function tube(x,y,px,d,o){
           // circular throughout, clear of the myenteric plexus.
           if(ring>0.5&&g0<tm+tsm+0.65*tmp){
             gOrg=nm;gLab='Pyloric sphincter';smusX(x,y,px);foregutTone(px,true);return}}}
-      if(gj>=lim)continue;                                   // too far from the other tube for its distance to be known
+      if(gj>=lim&&!leafy)continue;                                   // too far from the other tube for its distance to be known
       if(J.fill&&g0<J.fill*1000&&sdf(J.pap||J.sh,X,Y)*1000<J.tm+J.tsm+J.tmp+J.tad)fl=J.fill*1000;   // (J.fill: how far that thick tube gives way to this thin one inside its wall (its J.own, J.ext): so far, this one's outer coat runs on to meet it)
-      const dl=gj-g0,far=sstep(lim,lim-600,gj);ck=mn(ck,sstep(400,1800,dl));
+      const dl=gj-g0,far=leafy?1:sstep(lim,lim-600,gj);ck=mn(ck,sstep(400,1800,dl));
       const ml=o.mrgL||2500;   // (o.mrgL: over what distance the wall eases back to its own measures)
-      if(dl<ml&&!J.pyl){const w=(o.mrgW===undefined?0.5:o.mrgW)*sstep(ml,0,dl)*far;   // (o.mrgW: 0.5 where two like walls meet halfway; 0 and 1 where a thin tube takes on the wall of a thick one)
+      const away=leafy?endDist(o,J,sarc(o.sh,X,Y)*1000):0;   // (um along this tube's own wall from the line)
+      if(leafy||dl<ml&&!J.pyl){const w=(o.mrgW===undefined?0.5:o.mrgW)*(leafy?sstep(10500,5500,abs(away)):sstep(ml,0,dl)*far);   // (o.mrgW: 0.5 where two like walls meet halfway; 0 and 1 where a thin tube takes on the wall of a thick one)
         tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w)}
       if(J.mt&&dl<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dl)*far);tsm+=tm-t;tm=t}   // (J.mt: over what distance this tube's mucosa alone thins to the other's, so that the two meet at the same depth on the line between them: a thin tube through a thick one's wall; the submucosa takes up the difference, and the coats beneath stay where they were)
       // Include the inward shift of a swollen wall in the fold's reach.
@@ -1100,13 +1101,18 @@ function tube(x,y,px,d,o){
         // (Out in the lumen, how far from the other lumen is told at the foot of the point on this tube's surface, so that a fold or villus is as
         // tall at its tip as at its base, and none is cut along a line round the other lumen.)
         const ee=J.ee;let FX=X,FY=Y;if(!ee&&g0<0){const e=o.sh.h,nx=sdf(o.sh,X+e,Y)-sdf(o.sh,X-e,Y),ny=sdf(o.sh,X,Y+e)-sdf(o.sh,X,Y-e),k=-g0*2*e/1000/(nx*nx+ny*ny||1);FX=X+nx*k;FY=Y+ny*k}
-        const J0=J.j0||(ee?1500:900),J1=J.j1||(ee?9000:mn(6800,lim-700)),la=ee?((X-ee[0])*ee[2]+(Y-ee[1])*ee[3])*1000:0,v=sstep(J0,J1,ee?abs(la):g0<0?sdf(J.sh,FX,FY)*1000:gj);   // (J.j0, J.j1: from how far, and to how far, they grow back, if not the usual)
-        if(v<jt){jt=v;jd=0;
+        const J0=J.j0||(ee?1500:900),J1=J.j1||(ee?9000:mn(6800,lim-700));
+        if(leafy){   // (the folds alone, and by the place along this tube's own wall: the bowel bends sharply here)
+          const q=abs(away),v=sstep(J0,J1,q);
+          if(v<jt){jt=v;jd=(sstep(J0,J1,q+1)-v)*(away<0?-1:1)}
+          continue}
+        const la=ee?((X-ee[0])*ee[2]+(Y-ee[1])*ee[3])*1000:0,v=sstep(J0,J1,ee?abs(la):g0<0?sdf(J.sh,FX,FY)*1000:gj);   // (J.j0, J.j1: from how far, and to how far, they grow back, if not the usual)
+        if(v<jt){jt=jv=v;jd=0;
           if(fA&&v>0){const e=0.03,s0=sarc(o.sh,X,Y),ax=sarc(o.sh,X+e,Y)-s0,ay=sarc(o.sh,X,Y+e)-s0,m=ax*ax+ay*ay;   // which way along the wall they are growing, and how fast
             if(m>0&&m<4*e*e)jd=ee?(sstep(J0,J1,abs(la+e*1000*ee[2]))-v)*ax/(m*1000)+(sstep(J0,J1,abs(la+e*1000*ee[3]))-v)*ay/(m*1000)
               :((sstep(J0,J1,sdf(J.sh,FX+e,FY)*1000)-v)*ax+(sstep(J0,J1,sdf(J.sh,FX,FY+e)*1000)-v)*ay)/(m*1000)}}}
       if(dl<1500){const RJ=J.r===undefined?R:J.r,h=1-dl/1500;g-=(h*h*RJ+(J.lip?papillaLip(dl,g0):0))*far*fo;if(RJ&&dl<md){md=dl;mj=J;mR=RJ}}}   // (J.r: the rounding of this one corner, if not the tube's own)
-    fAd=fA*jd;fA*=jt;if(o.valve)jt=1;vil*=jt;if(fl)tad=mx(tad,fl-tm-tsm-tmp)}
+    fAd=fA*jd;fA*=jt;jt=o.valve?1:jv;vil*=jt;if(fl)tad=mx(tad,fl-tm-tsm-tmp)}
   if(muc===mucColon&&o.bands&&g>tm+tsm)tmp=o.bands(x/1000,y/1000);
   const uc=activeDisease&&pathOn('uc')&&(gPl?o.name==='Rectum':nm==='Descending colon'||nm==='Sigmoid colon');
   if(lift){g+=lift;tsm+=lift}
@@ -1225,14 +1231,13 @@ function tube(x,y,px,d,o){
   }
   // Crypts sway together, and the base of the mucosa rises and falls. Every lesion below is laid out in the same coordinates, so it goes with them.
   if(sways&&gm<tm&&(gut||gm>-70)){
-    if(o.spur)sm=gutSpur(o.spur,x,y,sm);
     sm*=o.cs;
     if(o.wrap){
       if(o.seam)sm+=o.seam*sstep(o.wrap-o.seam-1800,o.wrap-o.seam,sm);
       if(sm<0)sm+=o.wrap;else if(sm>=o.wrap)sm-=o.wrap}
     sm+=gutSway(o,sm,gm,tm);
     gm=gutDepth(o,sm,gm,tm);
-    if(o.joins&&gm>=0){sm=gutJoin(o,sm,gm,x,y,mj?md:1e4);rectEdge=gjE}
+    if(o.joins&&(gm>=0||muc===mucSmall)){sm=gutJoin(o,sm,gm,x,y,mj?md:1e4);rectEdge=gjE}
     if(vilIll===1)sm=ibdSlant(sm,gm)}
   if(nm==='Duodenum'&&!gPl&&sm>99000&&sm<109000&&pathOn('duodenal-adenoma')&&duoTubules(x,y,px,gm,sm,sRaw))return;
   if(uc||crohn){

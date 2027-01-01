@@ -19,8 +19,9 @@ function ballShape(P,band,h,lat){return mkShape(crSpline(P,true,0.38),band,h,fal
 
 // A continuous outline from the old iliac wing into the roof and medial wall of the acetabulum. Keep the wing on its own
 // lattice up to where it widens, beside the sigmoid colon. The fossa below the lunate surface holds the fat pad and ligament.
+const WNP=[[146,812],[132,848],[110,876]],WNR=[5,7,10];   // the iliac wing as a stroke: its course and how thick it is
 function hipSocket(J){
-  const P=strokeP([[146,812],[132,848],[110,876]],[5,7,10]),W=mkShape(P,4);
+  const P=strokeP(WNP,WNR),W=mkShape(P,4);
   let i=0,k=P.length-2;while(P[i+1]<869.5)i+=2;while(P[k+1]<861)k-=2;
   const Q=[[P[i-2],P[i-1]],[P[i],P[i+1]],[101.1,871.2],[98.4,873.1],[92,875.1],[84,877.8],
     [76,881.3],[70.5,887.9],[67.2,896],[65.8,904.6],[65.9,914.5],[67.2,923.7],[68,933],[68.1,941],[69.4,946.9],[72.6,949.2],

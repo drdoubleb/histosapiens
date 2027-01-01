@@ -27,28 +27,33 @@ function surface(organ,x,y,dx,dy,opposite=S){
   }else assert(i<0&&!layers.includes('Mesothelium'),tag+' should be attached');
   count++
 }
-// No other organ covers a loop of small bowel. From its middle every line outwards crosses the muscle coat and ends in the serosa or at the mesentery.
-// (The lower pole of the right kidney once lay over one of them, so that villi ran straight into its capsule.)
-const bowel='Small intestine',low=[-71,815.5];
-function loop(x,y){
-  const coat=/^(Serosa|Mesenteric connective tissue)$/;
-  for(let k=0;k<48;k++){
-    const c=Math.cos(k*Math.PI/24),s=Math.sin(k*Math.PI/24);let muscle=false,q;
+// No other organ covers the wall of the bowel. From a place in its lumen every line outwards between two directions (degrees: 0 to the right, 90 down) crosses the muscle
+// coat and ends in the serosa, the adventitia or at the mesentery.
+// (The right kidney, the pancreas, both iliac bones and the aorta each once lay over a stretch of it, so that the wall ended at the edge of that organ.)
+function whole(bowel,x,y,from=0,to=360){
+  const coat=/^(Serosa|Adventitia|\w+ connective tissue)$/;
+  for(let a=from;a<to;a+=7.5){
+    const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);let muscle=false,q;
     for(let r=0;r<22000;r+=muscle?40:250){
       q=E.identify(x*1000+r*c,y*1000+r*s,2);
-      if(q.organ!==bowel||muscle&&coat.test(q.part))break;
+      if(!bowel.test(q.organ)||muscle&&coat.test(q.part))break;
       if(q.part==='Muscularis propria')muscle=true}
-    assert(muscle&&q.organ===bowel&&coat.test(q.part),'the loop at '+x+', '+y+' is covered by '+q.organ)}
+    assert(muscle&&bowel.test(q.organ)&&coat.test(q.part),'the wall beside '+x+', '+y+' is covered by '+q.organ+' towards '+a)}
   count++
 }
+const low=[-71,815.5],loop=(x,y)=>whole(/^Small intestine$/,x,y);
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);
   for(const [x,y] of [[-36,772],[-6,766],[24,774],[-66,864],low,[-30,802],[30,804],[60,826],[92,836],[-80,838],...sex?[[-57,836],[-16,830],[16,834],[-44,862]]:[]])loop(x,y);
   // Nor does a tumor of the right ovary. The largest pushes the nearest loop out of the section.
   for(const id of ['hgsc','sbot']){E.setPathology(id);loop(...low)}
   E.setPathology('ov-mucinous');
-  if(sex)loop(...low);else{assert.notEqual(E.identify(low[0]*1000,low[1]*1000,2).organ,bowel);count++}
+  if(sex)loop(...low);else{assert.notEqual(E.identify(low[0]*1000,low[1]*1000,2).organ,'Small intestine');count++}
   E.setPathology('');
+  // Below the pancreas the duodenum turns over into the jejunum. The caecum and the sigmoid colon lie against the iliac bones.
+  whole(/^(Duodenum|Jejunum)$/,31.5,714,180,360);
+  whole(/^(Caecum|Ascending colon)$/,-122,822,90,200);
+  for(const [x,y,a] of [[124,824,0],[120.5,834,10],[113,845,25],[102,854,40]])whole(/^(Sigmoid|Descending) colon$/,x,y,a-20,a+60);
   coat('Esophagus',27,560,A);
   coat('Esophagus',44.24,560,S);
   coat('Gallbladder',-86.7,660,A);
@@ -67,7 +72,7 @@ for(const sex of [0,1]){
   surface('Descending colon',137.016,741.5,1,0);
   surface('Sigmoid colon',72,876.151,0,1);
   // The oblique tips continue past the end of the lumen.
-  surface('Jejunum',40,739.26,0,1);
+  surface('Jejunum',40,739.707,0,1);
   surface('Hepatic flexure',-95.089,698.6,1,0);
   surface('Splenic flexure',96.824,674.2,-1,0);
   surface('Urinary bladder',0,863.801,0,-1);
@@ -86,6 +91,7 @@ for(const sex of [0,1]){
   coat('Small intestine',-30,791.04,'Mesenteric connective tissue');
   coat('Sigmoid colon',72,855.22,'Mesocolic connective tissue');
   E.setPlane(1);
+  whole(/^Duodenum$/,-28.28,687.6);   // (between the superior mesenteric artery and the aorta)
   for(const [x,y] of [[-15.56,300],[-6.2,300],[-11.1,470],[-1.24,470]])coat('Esophagus',x,y,A);
   coat('Esophagus',-29.45,570,S);
   coat('Esophagus',-18.22,570,A);

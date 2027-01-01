@@ -7157,8 +7157,13 @@ for(let i=0;i<m;i++){const u=(os[i]-s0)/(os[i]<s0?Wa:Wb);if(abs(u)>=1)continue;
 const a=(i+m-1)%m,c=(i+1)%m;let tx=o[c*2]-o[a*2],ty=o[c*2+1]-o[a*2+1];const l=hyp(tx,ty)||1;tx/=l;ty/=l;
 let nx=-ty,ny=tx;if(sdf(sh,o[i*2]+nx*0.2,o[i*2+1]+ny*0.2)>0){nx=-nx;ny=-ny}
 const h=H*(1-u*u)*(1-u*u);q[i*2]+=nx*h;q[i*2+1]+=ny*h}
-const out=mkShape(q,band,sh.h,true,[sh.x0,sh.y0]);let e=0;
-for(let i=0;i<m;i++)if(os[i]>=s0+Wb){const L=out.cum[i];e=[L*1000,(L-os[i])*1000];break}
+const c=new Float64Array(m+1);let add=0,e=0;
+for(let i=0;i<m;i++){
+const j=(i+1)%m;c[i]=os[i]+add;
+if(!e&&os[i]>=s0+Wb)e=[c[i]*1000,add*1000];
+if(abs(os[i]-s0)<mx(Wa,Wb)+1.5&&i<m-1)add+=hyp(q[j*2]-q[i*2],q[j*2+1]-q[i*2+1])-(os[i+1]-os[i])}
+c[m]=C[n]+add;
+const out=mkShape(q,band,sh.h,true,[sh.x0,sh.y0],c,c[m]);out.cum=c;
 return {sh:out,sK:e};
 }
 const CT=['','03','10','13','21','','20','23','32','02','','12','31','01','30',''];
@@ -13400,7 +13405,7 @@ for(let i=0;i<6;i++){const d=gutDomeAt(i,2,6882),a=Math.round((d[0]-31)/VC),b=Ma
 }else if(n==='Rectum'){const e=4*156;H.push(e,Math.round(L/156)*156+e)}
 else if(n==='Transverse colon')H.push(0,L*o.cryptScale,49335-2145,49335+2145,4290,39468);
 else H.push(0,L);
-if(o.muc===mucColon)gutJoins(o,H);
+gutJoins(o,H,F);
 if(o.valve)for(const l of [o.valve.top,o.valve.bottom]){const t=o.muc===mucSmall?l.ti:l.tc;H.push(t);if(o.muc===mucSmall)F.push(3*Math.round((t-31)/186))}
 if(o.ob&&o.muc===mucSmall){
 const b=o.ob,T=o.tilt=[];
@@ -13409,7 +13414,7 @@ const on=b.LI[j]>b.l0,s=j/b.nL*b.Lo;
 if(on===b.LI[j-1]>b.l0)continue;
 vilBend(o,s);const u=(s+(on?1:-1)*($N[332]>0===on?1100:330)*1.25*abs($N[332])/hyp(1,$N[332]))/VC-0.5;
 T.push(VC*((on?Math.ceil(u):floor(u))+0.5))}
-o.ends=T.concat(o.spur?[o.spur.t0,o.spur.t1]:[]);H.push(...o.ends)}
+o.ends=T.concat(o.ends||[]);H.push(...T)}
 o.fix=F;o.hold=H
 }
 function endLine(o,J){
@@ -13429,8 +13434,20 @@ if(!J.ew)endLine(o,J);
 const E=J.ee,L=E.line,x=X-E[0],y=Y-E[1],p=E[2]*y-E[3]*x,i=p<0?0:3,v=x*E[2]+y*E[3]-L[i]-L[i+1]*(abs(p)-L[i+2]);
 return J.ew>0?v>=0:v<0
 }
-function gutJoins(o,H){
+function endDist(o,J,s){
+const E=J.ee,W=1000*o.sh.L;let q=1e9;
+if(!J.at){if(!J.ew)endLine(o,J);J.at=[0,3].map(i=>{const p=(i?1:-1)*E.line[i+2],u=E.line[i];return 1000*sarc(o.sh,E[0]-E[3]*p+E[2]*u,E[1]+E[2]*p+E[3]*u)})}
+for(let i=0;i<2;i++){let d=s-J.at[i];if(d>W/2)d-=W;else if(d< -W/2)d+=W;if(abs(d)<abs(q))q=d}
+return q
+}
+function gutJoins(o,H,F){
 for(const J of o.mrg||[])if(J.ee){
+if(o.muc===mucSmall){
+endDist(o,J,0);
+for(const a of J.at){
+const t=a*o.cs,m=mx(0,Math.round(t/VC-0.5)),e=VC*(m+0.5);
+(o.joins=o.joins||[]).push({t,e,leafy:true});(o.ends=o.ends||[]).push(e);F.push(m,m+1)}
+continue}
 if(!J.ew)endLine(o,J);
 const E=J.ee,L=E.line,w=J.ew,W=1000*o.sh.L;
 for(const i of [0,3]){
@@ -13448,6 +13465,7 @@ const W=1000*o.sh.L*o.cs;
 for(let i=0;i<o.joins.length;i++){
 const j=o.joins[i];let q=t-j.t;if(q>W/2)q-=W;else if(q<-W/2)q+=W;
 if(abs(q)>1300)continue;
+if(j.leafy)return j.t+q+(j.e-j.t)*sstep(1100,100,abs(q));
 if(j.c&&m>1400)break;
 const v=mx(0.01,j.c?m*j.c:(x-j.x)*j.a+(y-j.y)*j.b-j.k*g);
 if(v<160)$N[302]=j.e;
@@ -13455,24 +13473,6 @@ return mix(j.e+j.d*v,j.t+q,sstep(j.c?30:100,j.c?900:1100,v))}
 return t
 }
 function gutEnd(t,reach){const T=vilO.ends;if(T)for(let i=0;i<T.length;i++)if(abs(t-T[i])<reach)return T[i];return 0}
-function gutSpur(S,x,y,t){
-const X=x/1000,Y=y/1000,P=S.pts,n=P.length,a=X-P[0],b=Y-P[1],c=X-P[n-2],d=Y-P[n-1];
-if(a*a+b*b>0.64)return t;
-const u=-1000*(a*S.ux+b*S.uy),v=1000*(c*S.vx+d*S.vy);
-if(u<0&&v<0)return S.t0+1000*mx(0,mn(S.L,cvAlong(S,X,Y,S.L/2)));
-return v<0||u>=0&&X-Y<P[n-2]-S.mid?mix(S.t0-u,t,sstep(250,450,u)):mix(S.t1+v/S.k,t,sstep(150,400,v))
-}
-function gutEdge(t,g,px,x,y,tm,gob,S){
-if(g<0){gLab='Lumen';return}
-const q=t-S.t0,L=1000*S.L,near=mn(q,L-q);
-if(g<23){
-gLab='Surface epithelium';levelCell(q,L-q,L,6.4);
-$N[392]=2;colCell(2e5+$N[400],$N[399],g,23,px,mn($N[402],6.8),gob,49,0.6,0.05,g);
-if(g<1.7)$N[4]+=0.3*det(px,0.5,2.5);return}
-if(g>tm-38){gLab='Muscularis mucosae';smusCoat(x,g,px,g-tm+38,tm-g);return}
-if(px<CELL_PX&&(g<36||near<16||g>tm-50))cellEdge=true;
-gLab='Lamina propria';lamina(x,y,px)
-}
 function smoothCount(sh){
 const P=sh.poly,C=sh.cum,n=P.length/2,T=new Float64Array(2*n),{x0,y0,h,nx,ny,d,cs,sn,band,L}=sh;
 for(let i=0;i<n;i++){
@@ -13676,9 +13676,9 @@ const j=(i+1)%n,l=C[i+1]-C[i],m=Math.ceil(l/0.06);
 for(let q=0;q<m;q++){
 const X=P[2*i]+(P[2*j]-P[2*i])*q/m,Y=P[2*i+1]+(P[2*j+1]-P[2*i+1])*q/m;let v=1;
 for(const J of o.mrg){
-if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;
-const lim=(J.sh.band-0.1)*1000,e=J.ee,to=J.j1||(e?9000:mn(6800,lim-700)),d=e?abs((X-e[0])*e[2]+(Y-e[1])*e[3])*1000:sdf(J.sh,X,Y)*1000;
-if(d<to+500)v=mn(v,mn(0.9999,o.valve?1:sstep(J.j0||(e?1500:900),to,d)))}
+if(J.ee||J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;
+const lim=(J.sh.band-0.1)*1000,to=J.j1||mn(6800,lim-700),d=sdf(J.sh,X,Y)*1000;
+if(d<to+500)v=mn(v,mn(0.9999,o.valve?1:sstep(J.j0||900,to,d)))}
 const s=(C[i]+l*q/m)*1000,c=(o.sK?sKs(o.sK,s):s)*(o.cs||1)/VC;
 for(let k=Math.ceil(was);k<=c;k++)if(k>=0&&k<L.length)L[k]=was<0?v:mix(had,v,(k-was)/(c-was||1));
 was=c;had=v}}
@@ -13991,7 +13991,6 @@ function mucSmall(t,g,px,x,y,tm,height,gob,edge){
 $N[297]=height;
 if($N[403]&&t>vilO.tilt[0]&&t<vilO.tilt[1]){mucSmallRows(t,g,px,x,y,tm,height,gob);return}
 if(!edge)edge=gutEnd(t,300);
-if(vilO.spur&&t>vilO.spur.t0&&t<vilO.spur.t1-60){gutEdge(t,g,px,x,y,tm,gob,vilO.spur);return}
 $N[321]=tm-300;$N[301]=vilCurve($N[298]===2?g-$N[321]:g);vilFine=px<6;
 const R=vilR,o=vilO;let k=0,m=-1;
 if(g<62){
@@ -15158,7 +15157,7 @@ $N[452]=sstep(0.45,0.8,sqrt(mx(0,1-z*z/(b.r0*b.r0))));$N[453]=mx(0,500*(b.r0-z))
 }
 function tube(x,y,px,d,o){
 $N[494]=1;$N[300]=1;$N[299]=1;$N[470]=0.5;$N[403]=0;woven=0;
-let g=d*1000,jt=1;
+let g=d*1000,jt=1,jv=1;
 let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=o.wf||null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1,cov=o.cov||null,ln=null,ml=null;
 let fx=null,fxD=0,fxT=0,fxW=0,fxN=false;
 if(o.fx){const X=x/1000,Y=y/1000;
@@ -15194,11 +15193,11 @@ if(o.mrg&&(!o.mrgB||x>o.mrgB[0]&&x<o.mrgB[2]&&y>o.mrgB[1]&&y<o.mrgB[3])){
 if(o.valve&&x> -117300&&x< -108000&&y>796000&&y<812000&&valveTissue(x,y,px,o.valve))return;
 const X=x/1000,Y=y/1000,g0=o.ob?d*1000:g,R=o.mrgR===undefined?375:o.mrgR;
 for(let i=0;i<o.mrg.length;i++){const J=o.mrg[i];if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;
-const gj=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000;
-if(g0<0&&gj<0){if(J.yl&&gj<-J.jm*1000)return false;gOrg=nm;gLab='Lumen';if(o.lum){const h=1-abs(g0-gj)/1500;o.lum(x,y,px,mn(g0,gj)-(h>0?h*h*(J.r===undefined?R:J.r):0))}return}
+const gj=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000,leafy=J.ee&&muc===mucSmall;
+if(g0<0&&gj<0&&!leafy){if(J.yl&&gj<-J.jm*1000)return false;gOrg=nm;gLab='Lumen';if(o.lum){const h=1-abs(g0-gj)/1500;o.lum(x,y,px,mn(g0,gj)-(h>0?h*h*(J.r===undefined?R:J.r):0))}return}
 const fo=J.own?sstep(J.ext*1000+800,J.ext*1000,g0):1;
-const end=J.ee&&gj>=0&&gj+g0<1400&&abs(gj-g0)<24,own=end?endOwn(o,J,X,Y):gj>=g0;
-if(end&&g0<0&&!own){gOrg=nm;gLab='Lumen';return}
+const end=J.ee&&(leafy||gj>=0&&gj+g0<1400)&&abs(gj-g0)<24,own=end?endOwn(o,J,X,Y):gj>=g0;
+if(end&&g0<0&&!own&&!leafy){gOrg=nm;gLab='Lumen';return}
 if(end&&own&&gj<g0)g-=g0-gj;
 if(!own){if(!J.own||gj<J.ext*1000)return false;const dn=g0-gj;if(dn<1500&&fo>0){const h=1-dn/1500;g-=h*h*(J.r===undefined?R:J.r)*fo}
 if(J.mt&&dn<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dn)*sstep(lim,lim-600,gj));tsm+=tm-t;tm=t}continue}
@@ -15211,22 +15210,28 @@ if(g0>=tm+tsm+R){
 fA=vil=0;
 if(ring>0.5&&g0<tm+tsm+0.65*tmp){
 gOrg=nm;gLab='Pyloric sphincter';smusX(x,y,px);foregutTone(px,true);return}}}
-if(gj>=lim)continue;
+if(gj>=lim&&!leafy)continue;
 if(J.fill&&g0<J.fill*1000&&sdf(J.pap||J.sh,X,Y)*1000<J.tm+J.tsm+J.tmp+J.tad)fl=J.fill*1000;
-const dl=gj-g0,far=sstep(lim,lim-600,gj);ck=mn(ck,sstep(400,1800,dl));
+const dl=gj-g0,far=leafy?1:sstep(lim,lim-600,gj);ck=mn(ck,sstep(400,1800,dl));
 const ml=o.mrgL||2500;
-if(dl<ml&&!J.pyl){const w=(o.mrgW===undefined?0.5:o.mrgW)*sstep(ml,0,dl)*far;
+const away=leafy?endDist(o,J,sarc(o.sh,X,Y)*1000):0;
+if(leafy||dl<ml&&!J.pyl){const w=(o.mrgW===undefined?0.5:o.mrgW)*(leafy?sstep(10500,5500,abs(away)):sstep(ml,0,dl)*far);
 tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w)}
 if(J.mt&&dl<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dl)*far);tsm+=tm-t;tm=t}
 if((fA||vil)&&g0+lift>-fA-vil-60){
 const ee=J.ee;let FX=X,FY=Y;if(!ee&&g0<0){const e=o.sh.h,nx=sdf(o.sh,X+e,Y)-sdf(o.sh,X-e,Y),ny=sdf(o.sh,X,Y+e)-sdf(o.sh,X,Y-e),k=-g0*2*e/1000/(nx*nx+ny*ny||1);FX=X+nx*k;FY=Y+ny*k}
-const J0=J.j0||(ee?1500:900),J1=J.j1||(ee?9000:mn(6800,lim-700)),la=ee?((X-ee[0])*ee[2]+(Y-ee[1])*ee[3])*1000:0,v=sstep(J0,J1,ee?abs(la):g0<0?sdf(J.sh,FX,FY)*1000:gj);
-if(v<jt){jt=v;jd=0;
+const J0=J.j0||(ee?1500:900),J1=J.j1||(ee?9000:mn(6800,lim-700));
+if(leafy){
+const q=abs(away),v=sstep(J0,J1,q);
+if(v<jt){jt=v;jd=(sstep(J0,J1,q+1)-v)*(away<0?-1:1)}
+continue}
+const la=ee?((X-ee[0])*ee[2]+(Y-ee[1])*ee[3])*1000:0,v=sstep(J0,J1,ee?abs(la):g0<0?sdf(J.sh,FX,FY)*1000:gj);
+if(v<jt){jt=jv=v;jd=0;
 if(fA&&v>0){const e=0.03,s0=sarc(o.sh,X,Y),ax=sarc(o.sh,X+e,Y)-s0,ay=sarc(o.sh,X,Y+e)-s0,m=ax*ax+ay*ay;
 if(m>0&&m<4*e*e)jd=ee?(sstep(J0,J1,abs(la+e*1000*ee[2]))-v)*ax/(m*1000)+(sstep(J0,J1,abs(la+e*1000*ee[3]))-v)*ay/(m*1000)
 :((sstep(J0,J1,sdf(J.sh,FX+e,FY)*1000)-v)*ax+(sstep(J0,J1,sdf(J.sh,FX,FY+e)*1000)-v)*ay)/(m*1000)}}}
 if(dl<1500){const RJ=J.r===undefined?R:J.r,h=1-dl/1500;g-=(h*h*RJ+(J.lip?papillaLip(dl,g0):0))*far*fo;if(RJ&&dl<md){md=dl;mj=J;mR=RJ}}}
-fAd=fA*jd;fA*=jt;if(o.valve)jt=1;vil*=jt;if(fl)tad=mx(tad,fl-tm-tsm-tmp)}
+fAd=fA*jd;fA*=jt;jt=o.valve?1:jv;vil*=jt;if(fl)tad=mx(tad,fl-tm-tsm-tmp)}
 if(muc===mucColon&&o.bands&&g>tm+tsm)tmp=o.bands(x/1000,y/1000);
 const uc=activeDisease&&pathOn('uc')&&(gPl?o.name==='Rectum':nm==='Descending colon'||nm==='Sigmoid colon');
 if(lift){g+=lift;tsm+=lift}
@@ -15324,14 +15329,13 @@ else{sm=v;rectEdge=lo}
 }
 }
 if(sways&&gm<tm&&(gut||gm>-70)){
-if(o.spur)sm=gutSpur(o.spur,x,y,sm);
 sm*=o.cs;
 if(o.wrap){
 if(o.seam)sm+=o.seam*sstep(o.wrap-o.seam-1800,o.wrap-o.seam,sm);
 if(sm<0)sm+=o.wrap;else if(sm>=o.wrap)sm-=o.wrap}
 sm+=gutSway(o,sm,gm,tm);
 gm=gutDepth(o,sm,gm,tm);
-if(o.joins&&gm>=0){sm=gutJoin(o,sm,gm,x,y,mj?md:1e4);rectEdge=$N[302]}
+if(o.joins&&(gm>=0||muc===mucSmall)){sm=gutJoin(o,sm,gm,x,y,mj?md:1e4);rectEdge=$N[302]}
 if($N[298]===1)sm=ibdSlant(sm,gm)}
 if(nm==='Duodenum'&&!gPl&&sm>99000&&sm<109000&&pathOn('duodenal-adenoma')&&duoTubules(x,y,px,gm,sm,sRaw))return;
 if(uc||crohn){
@@ -22684,7 +22688,7 @@ const bump=(y,c,h)=>{const u=(y-c)/h;return u>-1&&u<1?(1-u*u)*(1-u*u):0};
 function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra||{});ORG.push(o);return o}
 function NEW(o){$N[804]++;return o}
 function tubeOrg(name,sh,kind,p){
-const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[804],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150,hold:null,fix:null,low:null,thin:null,tall:null,tilt:null,ends:null,spur:null,folds:null,joins:null,bare:null,cs:1,wrap:0,seam:0,calm:0,bend:null,tight:0,flat:null},p);
+const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-$N[804],vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150,hold:null,fix:null,low:null,thin:null,tall:null,tilt:null,ends:null,folds:null,joins:null,bare:null,cs:1,wrap:0,seam:0,calm:0,bend:null,tight:0,flat:null},p);
 if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
 o.cP=L/Math.max(1,Math.round(L/3800));
 if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
@@ -22693,7 +22697,7 @@ if(o.muc===mucSmall){o.bend=smoothCount(sh);o.calm=foldCalm(o)}
 ORG.push(o);return o;
 }
 const ACS=8,ALF=[642,12],forearmLean=ACS/(740-ALF[0]),forearmSlope=0.16+forearmLean;
-function haustra(path,radii,outer,inner){
+function haustra(path,radii,outer,inner,flat){
 const p=strokeP(path,radii,0,true),n=p.length/2,q=p.slice(),c=new Float64Array(n+1);
 for(let i=0;i<n;i++){
 const j=i*2,k=(j+2)%p.length,x=p[j],y=p[j+1],side=abs(x)>124;
@@ -22702,11 +22706,33 @@ for(const [level,w,h] of side?outer:inner){
 const u=(y-level)/w;
 if(abs(u)<1)q[j]+=(side?-1:1)*Math.sign(x)*h*(1-u*u)**3
 }
+const end=path[path.length-1][1];
+if(flat&&y>end)q[j+1]=end+(y-end)*flat
 }
 let x0=1e9,y0=1e9,y1=-1e9;
 for(let i=0;i<p.length;i+=2){x0=mn(x0,p[i]);y0=mn(y0,p[i+1]);y1=mx(y1,p[i+1])}
 const h=(y1-y0)/220,pad=4.5+2*h;
 const sh=mkShape(q,4.5,h,true,[x0-pad,y0-pad],c,c[n]);sh.cum=c;return sh
+}
+function yieldTo(sh,bone,room){
+const P=sh.poly,C=sh.cum,n=P.length/2,k=2.5,q=[],c=[],near=i=>sdf(bone,P[2*i],P[2*i+1])<room+k+0.5;
+for(let i=0;i<n;i++){
+const j=(i+1)%n,ex=P[2*j]-P[2*i],ey=P[2*j+1]-P[2*i+1],m=near(i)||near(j)?Math.ceil(hyp(ex,ey)/0.3):1;
+for(let h=0;h<m;h++){q.push(P[2*i]+ex*h/m,P[2*i+1]+ey*h/m);c.push(C[i]+(C[i+1]-C[i])*h/m)}}
+c.push(C[n]);
+for(let i=0;i<q.length;i+=2){
+const f=sdf(bone,q[i],q[i+1]),e=room-f;
+if(e<=-k)continue;
+sdfD(bone,q[i],q[i+1],f);
+const d=(e<k?(e+k)*(e+k)/(4*k):e)/(hyp($N[52],sgY)||1);
+q[i]+=$N[52]*d;q[i+1]+=sgY*d}
+const r=mkShape(q,sh.band,sh.h,true,[sh.x0,sh.y0],c,sh.L);r.cum=c;return r
+}
+function endMoved(p,band,L,X,Y){
+const c=polyCount(p),n=p.length/2,d=L-c[n];let k=0,b=1e9;
+for(let i=0;i<n;i++){const e=hyp(p[2*i]-X,p[2*i+1]-Y);if(e<b){b=e;k=i}}
+for(let i=k+1;i<=n;i++)c[i]+=d;
+const r=mkShape(p,band,0,true,null,c,L);r.cum=c;return r
 }
 function buildCoronal(){
 ORG=[];$N[804]=0;
@@ -22937,24 +22963,24 @@ const smv=NEW(add('Superior mesenteric vein',mkShape(strokeP([[-4,705],[-4.25,71
 radS([4.05,4.05,3.74,3.04,1.93]),0.38,true),1.5,0.15,true),0.37,vessel,{w:370,art:false}));
 const sma=NEW(add('Superior mesenteric artery',mkShape(strokeP([[8,704],[6.14,709.8],[4.8,715],[2.52,719.9]],
 radS([3.1,3.05,2.93,2.32,1.45]),0.38,true),1.2,0.15,true),0.55,vessel,{w:550,art:true}));
-const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
+const dP=[[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[16.3,727.8],[20.5,725.7],[23.6,722.4],[26,717.9]];
+const dQ=[],dT=[],c=crSpline(dP,false,1.2);for(let i=0;i<c.length;i+=2)dQ.push([c[i],c[i+1]]);
+const [dX,dY]=dQ[dQ.length-1],dA=atan2(dY-dQ[dQ.length-2][1],dX-dQ[dQ.length-2][0]),dE=[dX,dY,cos(dA),sin(dA)],dB=[14,706.5,36,730.5];dE.line=[0,0,4.5,0,0,4.5];
+for(let k=0,x=dX,y=dY,a=dA;k<58;k++){const t=(k<28?2.5:0.22)*PI/180;a+=t;x+=0.541*cos(a);y+=0.541*sin(a);a+=t;dT.push([x,y])}
+const duo=NEW(tubeOrg('Duodenum',endMoved(strokeP(dQ.concat(dT.slice(0,4)),4.5,9),4,425.07927924869716,31,713),'gi',
 {seed:941,muc:mucSmall,height:800,gob:0.09,tm:300,tsm:900,vil:930,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
 {const b=bulge(duo.sh,5.5,-40.8,710.3,2.8,[4,6.5]);duo.pap=duo.sh;duo.papB=[-49000,700000,-32000,721000];duo.sh=b.sh;duo.bend=smoothCount(duo.sh);duo.calm=foldCalm(duo);duo.ext+=2.8;
 duo.sK=[5130.5*62-(32*62-b.sK[1])/2,b.sK[1]];duo.flat=[312700,5000,7600,5600,9500]}
-{const dC=mkCurve(crSpline([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],false,0.5),10,0.25),at=(X,Y)=>{curveAt(dC,X,Y);return $N[54]},l0=at(-41,724),l1=at(8,730.5);
+{const dC=mkCurve(crSpline(dP,false,0.5),10,0.25),at=(X,Y)=>{curveAt(dC,X,Y);return $N[54]},l0=at(-41,724),l1=at(8,730.5);
 const lobules=(u,v)=>{
 const X=u/1000,Y=v/1000;
 if(X>20&&Y<685)return sstep(0.18,1.3,sdf(S.stomach,X,Y)-sdf(duo.sh,X,Y));
 return curveAt(dC,X,Y)===false?1:1-sstep(l0,l1,$N[54])};
 duo.sub=(x,y,px,g,t)=>brunner(x,y,px,g,t,lobules)}
 gastrinomas(duo);
-const jP=[[24.2,714.5],[26,709.8],[30,708.6],[35,712],[38.6,719],[40.2,727.5],[40,735]],jM={muc:mucSmall,height:950,gob:0.13,tm:300,tsm:400,tmp:700,tad:150,vil:1090,fA:1700,cut:30,mH:0.175,mE:0.41};
-const jej=NEW(tubeOrg('Jejunum',ST(jP,[4.5,4.5,4.4,4.3,4.1,3.6,2.8],6,true),'gi',Object.assign({seed:956,fP:5200,axial:true},jM,tipF('Jejunum',jP,jM))));
-obSet(jej,jP,4.5,0.6,14,22);
-{const P=[29.4075,713.7737,29.4385,713.66,29.469,713.5501,29.4808,713.518,29.4991,713.4852,29.5274,713.4605,29.5633,713.4521,29.6,713.4457,29.6386,713.4411,29.66,713.4393,29.6806,713.4387],n=P.length,C=[0];
-for(let i=2;i<n;i+=2)C.push(C[i/2-1]+hyp(P[i]-P[i-2],P[i+1]-P[i-1]));
-const a=C[1],b=C[n/2-1]-C[n/2-2];
-jej.spur={pts:P,cum:C,L:C[n/2-1],ux:(P[2]-P[0])/a,uy:(P[3]-P[1])/a,vx:(P[n-2]-P[n-4])/b,vy:(P[n-1]-P[n-3])/b,t0:35.5*62,t1:74.5*62,k:1.08,mid:713.84}}
+const jP=dQ.slice(-3).concat(dT),jM={muc:mucSmall,height:950,gob:0.13,tm:300,tsm:400,tmp:700,tad:150,vil:1090,fA:1700,cut:30,mH:0.175,mE:0.41};
+const jej=NEW(tubeOrg('Jejunum',mkShape(strokeP(jP,[4.5,4.5,4.5,4.4,4.15,3.6,2.8],1.25,true),6,0,true),'gi',Object.assign({seed:968,fP:5200,axial:true},jM,tipF('Jejunum',jP,jM))));
+obSet(jej,jP,4.5,0.6,17,24);
 S.adR=mkShape(crSpline([[-71.5,694.5],[-68,687.5],[-63,680.5],[-58.3,684.5],[-56.6,688.6],[-58.3,691.4],[-60.2,688.3],[-62.7,686.7],[-65.6,691],[-68.6,696.2]],true,0.3),3,0,true);
 S.adL=mkShape(crSpline([[59,687.8],[62.8,683.5],[70,679],[77.5,677.5],[83.5,680.5],[82,683.9],[77,682.2],[71,683.5],[66,686.5],[62.2,689]],true,0.3),3,0,true);
 addACC();
@@ -23022,8 +23048,9 @@ const apx=NEW(tubeOrg('Appendix',ST([[-116,826],[-106,834],[-97,846],[-94.5,860]
 sub:follSub,galt:1,vil:150}));
 const ile=NEW(tubeOrg('Ileum',ST([[-91,814],[-100,809],[-108,805],[-114.5,803.5]],3.2,7.5,true),'gi',
 {muc:mucSmall,height:410,gob:0.215,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.175,mE:0.41,axial:true,seed:950,sub:follSub,galt:2}));
-const asc=tubeOrg('Ascending colon',haustra([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],
-[[732,9,1.65],[759,10,2.15],[786,9,1.8]],[[727.5,8,1.3],[741.5,6.5,1.35],[771,8,1.55],[784,7.8,1.1]]),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
+const wing=mkShape(strokeP(WNP,WNR),7);
+const asc=tubeOrg('Ascending colon',yieldTo(haustra([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],
+[[732,9,1.65],[759,10,2.15],[786,9,1.8]],[[727.5,8,1.3],[741.5,6.5,1.35],[771,8,1.55],[784,7.8,1.1]]),mirS(wing),3.2),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
 apx.join=[asc.sh];ile.join=[asc.sh];apx.mrg=[asc];ile.mrg=[asc];asc.mrg=[apx,ile];apx.ext=ile.ext=asc.ext=asc.ext+0.45;
 ile.valve=asc.valve=ileocecalValve(ile,asc);
 ile.mrg[0]=Object.assign(Object.create(asc),{j0:2850,j1:4310});
@@ -23033,11 +23060,11 @@ const fB=[-141,686,-106,736],hP=[[-124,716],[-123.93,713.08],[-123.66,710.17],[-
 hfl=NEW(tubeOrg('Hepatic flexure',mkShape(strokeP(hP,radS([10,10,9.88,9.49,9.01,8.32,7.62,6.68,5.76,4.85,4]),0.3,true),9,0,true),'gi',Object.assign({},colon,{seed:957},tipF('Hepatic flexure',hP,colon))));
 obSet(hfl,hP,10,0.45,8,16,1.5);
 asc.join.push({sh:hfl.sh,bx:fB});hfl.join=[asc.sh];{const e=[-124,716,0.0227,-0.9997];asc.mrg.push(me(hfl,fB,e));hfl.mrg=[me(asc,fB,e)]}hfl.mrgR=0;
-const dsc=tubeOrg('Descending colon',haustra([[126,690],[127,760],[125,815]],9.5,
-[[717,9,1.4],[741.5,10,2.0],[758,9.5,1.2],[788,9.5,1.75]],[[718,8,1.35],[732,8.5,1.6],[760,10,2.1],[775,9,1.45]]),'gi',colon);
+const dsc=tubeOrg('Descending colon',yieldTo(haustra([[126,690],[127,760],[125,815]],9.5,
+[[717,9,1.4],[741.5,10,2.0],[758,9.5,1.2],[788,9.5,1.75]],[[718,8,1.35],[732,8.5,1.6],[760,10,2.1],[775,9,1.45]],0.7),wing,3.2),'gi',colon);
 const sB=[108,654,143,710],sP=[[126,690],[125.89,686.87],[125.31,683.79],[124.05,680.93],[122.16,678.43],[119.75,676.44],[116.95,675.05],[113.9,674.34],[110.77,674.2],[107.64,674.2],[104.5,674.2]],
 sfl=NEW(tubeOrg('Splenic flexure',mkShape(strokeP(sP,radS([9.5,9.41,8.86,8.17,7.37,6.55,5.73,5.11,4.53,3.96,3.4]),0.3,true),9,0,true),'gi',Object.assign({},colon,{seed:958},tipF('Splenic flexure',sP,colon))));
-const gB=[106,796,143,844],gP=[[125,815],[124.75,822],[121.5,832],[114,846],[100,857],[84,863],[68,866.5],[54,869.5],[42,874]],sig=tubeOrg('Sigmoid colon',ST(gP,[9.5,9.5,9.2,8.7,8.3,8,7.6,6.3,4.4],9,true,true),'gi',Object.assign({},colon,tipF('Sigmoid colon',gP,colon)));
+const gB=[106,796,143,844],gP=[[125,815],[124.75,822],[121.5,832],[114,846],[100,857],[84,863],[68,866.5],[54,869.5],[42,874]],sig=tubeOrg('Sigmoid colon',yieldTo(ST(gP,[9.5,9.5,9.2,8.7,8.3,8,7.6,6.3,4.4],9,true,true),wing,3.2),'gi',Object.assign({},colon,tipF('Sigmoid colon',gP,colon)));
 obSet(sfl,sP,9.5,0.45,8,16,1.5);
 obSet(sig,gP,8,0.5,70,90);
 dsc.join=[{sh:sfl.sh,bx:sB},{sh:sig.sh,bx:gB}];sfl.join=[dsc.sh];sig.join=[dsc.sh];{const e=[126,690,-0.0143,-0.9999],f=[125,815,-0.0363,0.9993];dsc.mrg=[me(sfl,sB,e),me(sig,gB,f)];sfl.mrg=[me(dsc,sB,e)];sig.mrg=[me(dsc,gB,f)]}sfl.mrgR=sig.mrgR=dsc.mrgR=0;
@@ -23068,8 +23095,8 @@ const pdC=[[74,694],[50,696.6],[22,699.5],[-4,701.5],[-18,703.5],[-27,707.5],[-3
 const pdu=pan.main=pancreaticDuct(ST(pdC,prof(pdC,(l,L)=>mn(0.5+0.004*l,0.85)-0.2*sstep(L-5,L,l)),3,true),
 (x,y,px,g)=>bileLum(x,y,px,mx(g,sdf(cbd.sh,x/1000,y/1000)*1000-600)));
 const amB=[-46,702,-37,716];
-gb.join=[cyd.sh];cyd.join=[gb.sh,cbd.sh];lhd.join=[cbd.sh];pdu.join=[cbd.sh];cbd.join=[lhd.sh,cyd.sh,pdu.sh];duo.join=[S.stomach,{sh:cbd.sh,bx:amB},{sh:jej.sh,bx:[14,700,36,724]}];jej.join=[duo.sh];
-gb.mrg=[cyd];cyd.mrg=[gb,cbd];lhd.mrg=[cbd];pdu.mrg=[Object.assign(Object.create(cbd),{yl:1})];cbd.mrg=[lhd,cyd,pdu,Object.assign(mb(duo,amB,false,120),{lip:1,fill:1.05})];duo.mrg=[Object.assign(mb(cbd,amB,true,120),{lip:1,ext:1.05,j0:700,j1:2200,mt:1200}),mb(jej,[14,700,36,724],false)];jej.mrg=[mb(duo,[14,700,36,724],false)];jej.mrgW=1;jej.ext=mx(jej.ext,2.45);
+gb.join=[cyd.sh];cyd.join=[gb.sh,cbd.sh];lhd.join=[cbd.sh];pdu.join=[cbd.sh];cbd.join=[lhd.sh,cyd.sh,pdu.sh];duo.join=[S.stomach,{sh:cbd.sh,bx:amB},{sh:jej.sh,bx:dB,tie:0.025}];jej.join=[{sh:duo.sh,tie:0.025}];
+gb.mrg=[cyd];cyd.mrg=[gb,cbd];lhd.mrg=[cbd];pdu.mrg=[Object.assign(Object.create(cbd),{yl:1})];cbd.mrg=[lhd,cyd,pdu,Object.assign(mb(duo,amB,false,120),{lip:1,fill:1.05})];duo.mrg=[Object.assign(mb(cbd,amB,true,120),{lip:1,ext:1.05,j0:700,j1:2200,mt:1200}),Object.assign(me(jej,dB,dE),{ew:-1,j0:800,j1:5000})];jej.mrg=[Object.assign(me(duo,dB,dE),{ew:1,j0:800,j1:5000})];jej.mrgW=1;jej.ext=mx(jej.ext,2.45);
 const pyl=other=>Object.assign(mb(other,[13,650,45,686],false),{pyl:true});
 duo.mrg.push(pyl(stomach));stomach.mrg=[pyl(duo)];
 gallFolds(gb.sh);gb.mrgW=0;gb.ext=1.45;gb.cystic=cyd.sh;
@@ -23914,8 +23941,9 @@ const R=J.hip&&r===J.r?r-1.8*bump(u,-14,13):r;
 P.push([J.x-R*cos(v),J.y-R*sin(v)])}
 return P}
 function ballShape(P,band,h,lat){return mkShape(crSpline(P,true,0.38),band,h,false,lat)}
+const WNP=[[146,812],[132,848],[110,876]],WNR=[5,7,10];
 function hipSocket(J){
-const P=strokeP([[146,812],[132,848],[110,876]],[5,7,10]),W=mkShape(P,4);
+const P=strokeP(WNP,WNR),W=mkShape(P,4);
 let i=0,k=P.length-2;while(P[i+1]<869.5)i+=2;while(P[k+1]<861)k-=2;
 const Q=[[P[i-2],P[i-1]],[P[i],P[i+1]],[101.1,871.2],[98.4,873.1],[92,875.1],[84,877.8],
 [76,881.3],[70.5,887.9],[67.2,896],[65.8,904.6],[65.9,914.5],[67.2,923.7],[68,933],[68.1,941],[69.4,946.9],[72.6,949.2],
@@ -26858,7 +26886,7 @@ const liv=add('Liver',mkShape(crSpline([[-72,504],[-52,522],[-32,525],[-27,542],
 const mainDuct=pancreaticDuct(EL(-34,635,0.78,0.91,0.24,1.5,true));
 const pan=add('Pancreas',EL(-35,634,6.5,10.5,0,2),0,pancreas,{main:mainDuct});
 const sb={muc:mucSmall,tm:300,vil:1090,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};
-const duo=tubeOrg('Duodenum',EL(-27.7,688,2.6,6.5,0,3.8,true),'gi',Object.assign({},sb,{height:800,gob:0.09,fA:640,fP:4600,tight:0.17,tsm:450,sub:(x,y,px,g,t)=>brunner(x,y,px,g,t,()=>0.2)}));
+const duo=tubeOrg('Duodenum',mkShape(strokeP([[-27.95,682.6],[-28.28,687.6],[-28.62,692.6]],[1.68,1.76,1.9],0.4,true),3.8,0,true),'gi',Object.assign({},sb,{height:800,gob:0.09,fA:640,fP:4600,tight:0.17,tsm:450,sub:(x,y,px,g,t)=>brunner(x,y,px,g,t,()=>0.2)}));
 const colicCoat=(X,Y)=>{
 const a=atan2(Y-676,X+64);
 return 930+690*sstep(0.34,0.095,mn(abs(a+0.45),mn(abs(a+2.47),abs(a-1.57))))
@@ -60636,7 +60664,7 @@ if(o.tcl)o.tcl(o,cx,cy,R,px);
 tc[tcN++]=o}}
 P.tsub=null;const SB=P.sub;if(SB)for(let i=0;i<SB.length;i++){const a=SB[i];if(a.x1>=x0&&a.x0<=x1&&a.y1>=y0&&a.y0<=y1){P.tsub=SB;break}}
 }
-function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex||j.bx&&(X<j.bx[0]||Y<j.bx[1]||X>j.bx[2]||Y>j.bx[3]))continue;if(sdf(j.sh||j,X,Y)<t)return true}return false}
+function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex||j.bx&&(X<j.bx[0]||Y<j.bx[1]||X>j.bx[2]||Y>j.bx[3]))continue;if(sdf(j.sh||j,X,Y)<t-(j.tie||0))return true}return false}
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<(u.uR||u.ext)&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 function tissueAt(x,y,px,dB,app,P){
 const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[1554]=dB;
