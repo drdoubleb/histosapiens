@@ -50,9 +50,9 @@ Compare the two dark cell layers of the **Eccrine duct** with the paler secretor
 
 ![Open ampulla and the columnar lining at the upper and lower lips](refine-papilla.webp)
 
-**A loop below the right kidney.** The [lower pole of the right kidney](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-74&y=806&zoom=0.2) lay over part of a loop of small bowel, so that villi ran straight into the renal capsule. The loop now lies 15 mm lower. Its wall is complete, and the perirenal fat separates it from the kidney. The upper row shows [the slide after #256](https://github.com/drdoubleb/histosapiens/commit/a6274b5).
+**A loop below the right kidney.** The [lower pole of the right kidney](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-74&y=806&zoom=0.2) lay over part of a loop of small bowel, so that villi ran straight into the renal capsule. The loop now lies 15 mm lower. Its wall is complete, and the perirenal fat separates it from the kidney. Where the [jejunum turns out of the section](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=36.5&y=711&zoom=0.4), single villi can now be told apart from as far away as in the rest of the small bowel. They used to blur into a pale band. The upper row shows [the slide after #256](https://github.com/drdoubleb/histosapiens/commit/a6274b5).
 
-![The lower pole of the right kidney over a loop of small bowel, and the loop below it in the present slide](refine-bowel-loop.webp)
+![A loop of small bowel below the right kidney, the lower pole of that kidney, and the villi of the turning jejunum at low power](refine-bowel-loop.webp)
 
 ## Openings, linings and channels
 
@@ -100,6 +100,7 @@ Centres are in millimetres. Widths are in micrometres. For example, after runnin
 | Lower ampullary lip | Coronal | −42.93 | 710.915 | 340 |
 | Loop below the right kidney | Coronal | −74.000 | 806.000 | 64000 |
 | Lower pole of the right kidney | Coronal | −78.000 | 807.000 | 12000 |
+| Turning jejunum | Coronal | 36.500 | 711.000 | 12000 |
 | Mouth of a colonic crypt | Sagittal | −55.335 | 673.807 | 200 |
 | Foot of a villus | Coronal | −8.543 | 758.051 | 180 |
 | Inner edge of the flexure | Coronal | 29.620 | 713.720 | 1000 |

@@ -845,14 +845,7 @@ function obUnder(c,j,sd){
 }
 function mucSmallRows(t,gm,px,x,y,tm,height,gob){
   vilKap=gm<-1?(tSc-1)/gm:0;vilDeep=0;vilFine=px<6;
-  const R=vilR,z=-gm;let best=-1e9,X=0,V=0,Y=0,r=0,r0=0,W=0,F=0,k=0,m=-1,K=0.46,J=1;
-  {const Pr=obRow(220);
-    for(let sd=0;sd<2;sd++){if(sd&&obVm-obV>140)break;const vv=sd?obV2:obV,tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
-      for(let j=j0-1;j<=j0+1;j++){const dv=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dv)>(gm< -30?118:150))continue;   // (none is broader than that; on the floor the nearest counts)
-        const at=obVillusAt(j,sd);
-        if(!vilRod(tt+at,gm,at))continue;
-        const dj=dv*roV,q=hyp(roX,dj),e=z>roY?roR-hyp(q,z-roY):roW-q;
-        if(e>best){best=e;X=roX;V=dj;K=roV;Y=roY;r=roR;r0=roQ;W=roW;F=roF;k=roK;m=roM;J=roJ}}}}
+  const R=vilR,z=-gm,best=obRod(t,gm),[X,V,K,Y,r,r0,W,F,k,m,J]=obR;
   // Towards a junction it is the rod that shortens: the end stays round. Shorter than its own half-width, it is the top of that round end, a low mound.
   const rv=hyp(X,V),U=Y<8?sqrt(mx(0,(r+8)*(r+8)-(8-Y)*(8-Y))):F+8;
   let di=best,zone=0;
@@ -917,12 +910,30 @@ function vilRing(c){
   const n=bcTurn(),h=mx(6,rwR-14),q1=h*n+mx(0,rwY-8);
   return c<h*n?mx(3,rwR-17)*sin(c/h):c<q1?mx(4,rwW-17):rwU-25*cos((c-q1)/25+PI/2-n)
 }
-// How much of a place above the floor is tissue, from far off: the outlines of the villi themselves while they can be told apart, then their mean.
+// The villus nearest to a point above such a wall: how far inside it the point lies, um (below 0: outside it; -1e9: there is none). Leaves its measures in obR: the place of the
+// point across it, in both directions, and how the second is drawn together; the middle of its round end, and the radius there on a bend and off it; half its girth; how far
+// beyond that its foot reaches; its slot and its profile (-1: none); and the share of its height that it keeps.
+const obR=new Float64Array(11);
+function obRod(t,gm){
+  const z=-gm,Pr=obRow(220);let best=-1e9;
+  obR[2]=0.46;obR[9]=-1;obR[10]=1;obR[0]=obR[1]=obR[3]=obR[4]=obR[5]=obR[6]=obR[7]=obR[8]=0;
+  for(let sd=0;sd<2;sd++){if(sd&&obVm-obV>140)break;const vv=sd?obV2:obV,tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
+    for(let j=j0-1;j<=j0+1;j++){const dv=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dv)>(gm< -30?118:150))continue;   // (none is broader than that; on the floor the nearest counts)
+      const at=obVillusAt(j,sd);
+      if(!vilRod(tt+at,gm,at))continue;
+      const dj=dv*roV,q=hyp(roX,dj),e=z>roY?roR-hyp(q,z-roY):roW-q;
+      if(e>best){best=e;obR[0]=roX;obR[1]=dj;obR[2]=roV;obR[3]=roY;obR[4]=roR;obR[5]=roQ;obR[6]=roW;obR[7]=roF;obR[8]=roK;obR[9]=roM;obR[10]=roJ}}}
+  return best
+}
+// How much of a place above the floor is tissue, from far off: the outlines of the villi themselves while they can be told apart, then their mean. (Where the tube leaves the
+// plane they stand in rows, and fill less of the section the farther they are from the floor.)
 function vilCover(t,g,px,height,edge){
   if(g>=0)return 1;
-  const far=vilMean(-g/height/vilJ/(vilIll?1-0.73*illMuch(t):1));
-  if(px>=105||obOn)return far;
-  vilH=height;vilKap=vilCurve(vilIll===2?g-celRise(t):g);vilFine=px<6;vilAt(t,g,edge||gutEnd(t,300));
+  const u=-g/height/vilJ/(vilIll?1-0.73*illMuch(t):1),rows=obOn&&t>vilO.tilt[0]&&t<vilO.tilt[1],far=rows?mix(vilMean(u),0.4*sstep(1.15,0.1,u),sstep(100,400,obV)):vilMean(u);
+  if(px>=105)return far;
+  vilH=height;
+  if(rows){vilKap=g<-1?(tSc-1)/g:0;vilFine=false;return mix(far,aa(obRod(t,g),px),sstep(105,26,px))}
+  vilKap=vilCurve(vilIll===2?g-celRise(t):g);vilFine=px<6;vilAt(t,g,edge||gutEnd(t,300));
   return mix(far,aa(vD,px),sstep(105,26,px))
 }
 function vilMean(u){return 0.46*sstep(1.06,0.6,u)+0.05*sstep(0.15,0,u)}
