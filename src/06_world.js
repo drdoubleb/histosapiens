@@ -62,11 +62,12 @@ function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra|
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
 function NEW(o){seedOff++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-seedOff,vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-seedOff,vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150,hold:null,fix:null,low:null,bare:null,cs:1,wrap:0,seam:0,calm:0,bend:null,tight:0},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
   if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
   o.jm=(o.fA+o.vil)/1000+0.25;   // how far its mucosa reaches into its own lumen (see `join` in the sampler)
+  if(o.muc===mucSmall){o.bend=smoothCount(sh);o.calm=foldCalm(o)}
   ORG.push(o);return o;
 }
 // The original forearm shafts run about 0.16 mm laterally per mm down the slide.
@@ -407,7 +408,7 @@ function buildCoronal(){
     radS([3.1,3.05,2.93,2.32,1.45]),0.38,true),1.2,0.15,true),0.55,vessel,{w:550,art:true}));
   const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
     {seed:941,muc:mucSmall,height:550,gob:0.09,tm:300,tsm:900,vil:680,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
-  {const b=bulge(duo.sh,5.5,-40.8,710.3,2.8,[4,6.5]);duo.pap=duo.sh;duo.papB=[-49000,700000,-32000,721000];duo.sh=b.sh;duo.ext+=2.8;
+  {const b=bulge(duo.sh,5.5,-40.8,710.3,2.8,[4,6.5]);duo.pap=duo.sh;duo.papB=[-49000,700000,-32000,721000];duo.sh=b.sh;duo.bend=smoothCount(duo.sh);duo.calm=foldCalm(duo);duo.ext+=2.8;
    // Resume the old count between crypts, on the flat approach to the
    // outlet. Resetting at the end of the bulge cut through a villus.
    // The added length is just short of 32 crypt pitches (62 µm each).
@@ -420,7 +421,7 @@ function buildCoronal(){
      const X=u/1000,Y=v/1000;
      if(X>20&&Y<685)return sstep(0.18,1.3,sdf(S.stomach,X,Y)-sdf(duo.sh,X,Y));
      return curveAt(dC,X,Y)===false?1:1-sstep(l0,l1,cvS)};
-   duo.sub=(x,y,px)=>brunner(x,y,px,0,0,lobules)}
+   duo.sub=(x,y,px,g,t)=>brunner(x,y,px,g,t,lobules)}
   gastrinomas(duo);
   // The fourth part of the duodenum rises to the duodenojejunal flexure, below the body of the pancreas, and turns sharply forward and down as the
   // jejunum, which leaves the plane of section. Its wall has no Brunner glands; its circular folds stand taller and closer.

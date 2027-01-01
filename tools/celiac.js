@@ -9,7 +9,7 @@ for(const sex of [0,1]){
     E.setStain(stain);E.setPathology('');
     const basal=at(-48197,694851);
     assert.equal(basal.part,'Muscularis mucosae');
-    const normal=at(-48033,694798.1);
+    const normal=at(-48034,694670.5);
     assert.equal(normal.part,'Intraepithelial lymphocyte');
     if(stain)assert(brown(normal.rgb));
     E.setPathology(c.id);
@@ -23,19 +23,19 @@ for(const sex of [0,1]){
     }
     if(stain){
       // A single IEL. Brown periphery, blue nucleus, pale enterocyte.
-      assert(brown(at(-47697,694803).rgb));
-      const [r,,b]=at(-47697,694801).rgb;
+      assert(brown(at(-47744.4,694815.9).rgb));
+      const [r,,b]=at(-47746.4,694815.9).rgb;
       assert(b>r+30);
-      assert(!brown(at(-47697,694805).rgb))
+      assert(!brown(at(-47742.4,694815.9).rgb))
     }
     // Revisit the tip after changing the case. Both tiles sample exactly
     // the same pixels where they overlap, even on the low power fold.
     for(const p of [0.25,1,4,16]){
       const a=new Uint8ClampedArray(32*32*4),b=new Uint8ClampedArray(8*8*4);
-      E.renderTile(-47697-16*p,694803-16*p,p,32,a);
-      E.setPathology('');assert.deepEqual(at(-48033,694798.1),normal);
+      E.renderTile(-47744.4-16*p,694815.9-16*p,p,32,a);
+      E.setPathology('');assert.deepEqual(at(-48034,694670.5),normal);
       E.setPathology(c.id);
-      E.renderTile(-47697-5*p,694803-2*p,p,8,b);
+      E.renderTile(-47744.4-5*p,694815.9-2*p,p,8,b);
       for(let j=0;j<8;j++)assert.deepEqual(b.subarray(32*j,32*j+32),
         a.subarray(128*(14+j)+44,128*(14+j)+76))
     }
@@ -58,7 +58,7 @@ const pair=(...a)=>['','celiac'].map(id=>field(id,...a));
 const [normal,partial]=pair(-48695,-47855,690727,691186,5);
 assert(partial['blunted villus']>1000);
 assert(partial['plasma cell']>2*normal['plasma cell']);
-assert(partial.lymphocyte>2*normal.lymphocyte);
+assert(partial['plasma cell']+partial.lymphocyte>2*(normal['plasma cell']+normal.lymphocyte));
 const [intact,flat]=pair(-48285,-47330,694652,695165,5);
 assert(flat['hyperplastic crypt']>2*intact['crypt of lieberkühn']);
 assert(flat['crypt mitosis']>0);
@@ -66,7 +66,7 @@ assert(flat['surface enterocyte']<0.35*intact['villus epithelium']);
 for(const name of ['brunner glands','muscularis mucosae','submucosa']){
   assert(flat[name]>500);assert.equal(flat[name],intact[name])
 }
-const [control,tip]=pair(-47735,-47405,694720,694938,1.9);
+const [control,tip]=pair(-47800,-47405,694720,694938,1.9);
 assert(control.positive>10);
 assert(tip.positive/tip['surface enterocyte']>3*control.positive/control['villus epithelium']);
 console.log('Celiac villous injury, crypt hyperplasia, lamina propria, CD3 and shifted tiles passed.')

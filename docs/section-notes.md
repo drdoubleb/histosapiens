@@ -246,6 +246,17 @@ Transverse cases `polymyositis`, `dermatomyositis`, `ibm`, `mitochondrial-myopat
 - **Cost.** Tiles in the normal block take 2.0 to 3.0 ms. With a case open they take 3 to 6.6 ms, most in inclusion body myositis at 4 µm per pixel, where each cell and vacuole has to find its place. The degenerated tract takes 6.7 ms, against 5.0 for normal white matter cut across. The block adds about 30 ms to setting up the transverse slide. Lengthwise muscle takes 15 to 30% longer than before at 1 µm per pixel (2.3 to 2.5 ms) and 5 to 10% at 4 to 20 µm. From 48 µm the narrow septa are left out, and the cost is as before.
 - Adult-sized fibers in Duchenne dystrophy are deliberate, so that all six cases share one block.
 
+## Lining of the gut
+
+- **Places that must stay put** are listed in `gutPrep` (`src/05_tissues_gut.js`): the pylorus, the papilla, the ends of the two duodenal adenomas and of the three stretches of celiac disease, the Peyer’s domes, the valve lips and the closing gap of the rectum. A new lesion in the small bowel should begin and end at a crypt named there. In the colon it can begin between any two 78 µm slots.
+- **Celiac disease and ileitis** change the records of the normal villi (`ill` in `vilNew`) instead of drawing a mucosa of their own. `celReach` and `ibdVilli` give the severity along the wall. In celiac disease `celRise` lifts the surface as the crypts grow, and each crypt has one length, so that its cells stay whole.
+- **Colonic crypts never branch in Normal**, because branching belongs to colitis. About one in eight begins below the surface or leaves the section for a stretch, never two side by side.
+- **Brunner’s glands** (`src/05_tissues_brunner.js`) are cells of one lattice, each kept or left out by its middle. Septa join the sites of the submucosal vessels (`bruRoom`), so a vessel lies where septa meet. `bruMate` joins some acini in pairs. A lesion that takes one must take both, as `gastrinoma` does, and sets `bruOff` to have only the stroma drawn there.
+- **Domes of the appendix** are 5 to 15 crypts wide (`gutDomeAt`). The middle of a follicle may lie beside that of its dome (`lwOff`). The lymphocytes need to know this as well as the tissue they lie in.
+- **Trophozoites of Giardia** ask whether they have room on their side of the gap between two villi. After any change to the villi, find the five guided fields again.
+- **Sex and plane.** The seeds of the bowel loops differ between planes and are the same in both sexes. What is kept for one loop therefore never serves another.
+- **The stalk of the adenoma** at (121, 745.3) has the muscularis mucosae of the wall on either side (`stalkMuscle`). It joins the wall 1014 µm from the axis, where the pattern of the colon is held still. The mucosa of the head ends at its strands (`deep` in `colonicAdenomas`). The juvenile polyps keep the muscle straight under their stalks, which are lamina propria.
+
 ## Follicular lymphoma, and β-catenin in the bowel
 
 Coronal case `fl`, and the bowel of `fap` in the coronal and sagittal sections.

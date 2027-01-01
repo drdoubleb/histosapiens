@@ -380,13 +380,13 @@ These are two representative patterns. Treated UC can become patchy, Crohn’s c
 
 ## Celiac disease
 
-[Start on a duodenal fold](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=duodenal-folds). The large fold remains, but its fine fringe of villi has shortened. Choose **Normal** and compare the height of a villus with the depth of a crypt. In the case, the crypts grow longer as the villi become broad and low. Farther down the wall the surface is nearly flat. The pale Brunner glands beneath the mucosa help orient the section.
+[Start on a duodenal fold](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=duodenal-folds). The large fold remains, but its fine fringe of villi has shortened. Choose **Normal** and compare the height of a villus with the depth of a crypt. In the case, the crypts grow longer as the villi become broad and low. Some villi are only stumps while others nearby keep part of their height. Farther down the wall the surface is nearly flat. Each crypt that opens to the surface in **Normal** opens at the same place here, so you can compare them one by one. The pale Brunner glands beneath the mucosa help orient the section.
 
 ![Matched normal and celiac duodenum showing shortened villi, long crypts and a mitotic figure](celiac.webp)
 
-[At the tip of a villus](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=tip-lymphocytes), look for small round lymphocytes interspersed among taller epithelial cells. Select [CD3](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=cd3&stain=cd3) and look for the brown staining around small T-cell nuclei along the epithelial row. Separate these cells from those in the lamina propria beneath it. Some intraepithelial T cells are normal. The increase here accompanies crypt hyperplasia and villous injury. Interpretation also depends on gluten exposure, serology and clinical context.
+[Along the flattened surface](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=tip-lymphocytes), look for small round lymphocytes interspersed among taller epithelial cells. Plasma cells fill the stroma beneath. Select [CD3](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=cd3&stain=cd3) and look for the brown staining around small T-cell nuclei along the epithelial row. Separate these cells from those in the lamina propria beneath it. Some intraepithelial T cells are normal. The increase here accompanies crypt hyperplasia and villous injury. Interpretation also depends on gluten exposure, serology and clinical context.
 
-![H&E and CD3 in the inflamed lamina propria and at two villus tips](celiac-cd3.webp)
+![H&E and CD3 in the inflamed lamina propria and along the flattened surface](celiac-cd3.webp)
 
 ## Giardiasis
 
@@ -414,9 +414,11 @@ Choose **Tubular adenoma** under **Digestive** to compare two conventional adeno
 
 [Compare the stalk insertion and sessile margin with the normal bowel wall.](adenoma-before.webp)
 
-At **Stalk to head**, follow each surface of the stalk as it curves into the head. The regularly spaced crypts with pale goblet cells give way to longer dysplastic tubules. The lower row shows the corrected junction on both sides. The streaks in the upper row came from measuring crypt positions against a distant fold in the bowel wall.
+At **Stalk to head**, follow each surface of the stalk as it curves into the head. The regularly spaced crypts with pale goblet cells give way to longer dysplastic tubules. A thin muscularis mucosae runs beneath the crypts. It turns up from the wall at the root of the stalk and frays out under the first glands of the head. The core between the two sides is submucosa. In a polyp like this, glands below the muscle are invasive, or have been displaced there by torsion. Neither is present here.
 
-![Stalk and head with close-ups of the upper and lower junctions before and after the correction](adenoma-stalk.webp)
+![Root of the stalk, stalk and head, and the upper and lower necks of the polyp. Before the muscularis mucosae was carried up the stalk above, now below.](adenoma-muscularis.webp)
+
+[An earlier plate](adenoma-stalk.webp) shows how the crypts of stalk and head were joined. The streaks in its upper row came from measuring crypt positions against a distant fold in the bowel wall.
 
 Both polyps show low-grade dysplasia confined to the mucosa. Compare the orderly basal orientation of these nuclei with the loss of polarity and branching, fused glands over the invasive focus in the malignant polyp and at the ulcer margins in advanced cancer. The cases are independent examples. Most adenomas never progress to carcinoma.
 
@@ -2086,7 +2088,7 @@ Select [AL at the same location](https://www.drdoubleb.com/histosapiens/#case=am
 
 #### How to read the immunostains
 
-**CD138 also stains many epithelial tissues.** Select **View esophagus** in the [CD138 controls](cd138-viewer.jpg) to examine the [squamous lining](https://www.drdoubleb.com/histosapiens/#case=myeloma&stain=cd138&x=37.202&y=565.999&zoom=32). Follow the brown borders of the intermediate cells and compare them with the paler flattened surface cells. Use Back to return to the exact field you left. This example is available in all three cases and in their Normal comparisons.
+**CD138 also stains many epithelial tissues.** Select **View esophagus** in the [CD138 controls](cd138-viewer.jpg) to examine the [squamous lining](https://www.drdoubleb.com/histosapiens/#case=myeloma&stain=cd138&x=37.2025&y=565.999&zoom=32). Follow the brown borders of the intermediate cells and compare them with the paler flattened surface cells. Use Back to return to the exact field you left. This example is available in all three cases and in their Normal comparisons.
 
 ![CD138 in the esophagus, oral cavity and pharynx. The upper row shows the previous model and the lower row shows the added epithelial staining.](cd138-epithelium.webp)
 

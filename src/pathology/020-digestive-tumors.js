@@ -116,7 +116,7 @@ register([
       {id:'pedunculated-adenoma',t:"Pedunculated adenoma",site:"Pedunculated adenoma",x:124,y:745,w:10500,pl:0,
         s:"Follow the stalk from the polyp head to the colonic mucosa. The dysplastic glands stay within the mucosa."},
       {id:'stalk-to-head',t:"Stalk to head",x:122.35,y:745.19,w:3850,pl:0,
-        s:"Follow the short, evenly spaced crypts on both sides of the stalk. Where the head flares outward, the lining changes to crowded dysplastic tubules."},
+        s:"Follow the short, evenly spaced crypts on both sides of the stalk. The thin muscularis mucosae beneath them turns up from the wall, and the core between is submucosa. Where the head flares outward, the lining changes to crowded dysplastic tubules."},
       {id:'crowded-tubules',t:"Crowded tubules",x:124.41,y:744.7,w:850,pl:0,
         s:"In the head, a cut across the tubules shows round and oval gland profiles. Only narrow strips of lamina propria separate them."},
       {id:'low-grade-dysplasia',t:"Low-grade dysplasia",x:126.38,y:744.7,w:240,pl:0,

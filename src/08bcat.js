@@ -30,9 +30,9 @@ function bcCell(b,side,cyto,free,px,mean,w,bend=0.5){
 let bcEdge=1;
 function bcTilt(){return obZ/hyp(obZ,obNn)}   // 0: the section is square to the wall, 1: it runs along the wall
 function bcGap(f,cw,px){
-  const u=abs(f),a=abs(bkU),b=abs(bkV),fan=(SHR-shA)*0.2588;   // (30 degrees to a cell)
+  const u=abs(f),a=abs(bkU),b=abs(bkV),fan=(SHR-shA)*sin(shHalf);   // (mostly 30 degrees to a cell)
   bcEdge=1;
-  if(colK===1)return fan-u*0.9659;
+  if(colK===1)return fan-u*cos(shHalf);
   if(colK===2)return shW/2-u;
   if(colK===3)return vfHalf-u;
   if(colK===5){
@@ -46,11 +46,10 @@ function bcGap(f,cw,px){
   if(d<cw/2-a)bcEdge=hyp(0.447,0.894*bcTilt());
   return d<0?-d:mn(d,cw/2-a)
 }
-// The radius of a ring of cells c um from the pole, as in cryptRing and mucSmallRows.
+// The radius of a ring of cells c um from the pole, as in cryptRing and vilRing.
 function bcRadius(c){
   if(colK===4)return c<10*PI?19*sin(c/20):19;
-  const tip=vrLo>-8?atan2(vrU,vrLo+8):PI/2,q=36*tip+mx(0,-8-vrLo);
-  return c<36*tip?33*sin(c/36):c<q?33:vrU-25*cos((c-q)/25+PI/2-tip)
+  return vilRing(c)
 }
 // Cells in rings meet halfway between their middles, with neighbours in their own ring and the next on either side. Of the borders of the nearest cell
 // the one that shows most at the point counts.
@@ -91,7 +90,7 @@ function bcAcinus(dx,dy,at,px){
   bcReset();
   if(w)for(let p=at;p<at+6*ACN;p+=6){
     const u=acVal[p],v=acVal[p+1],l=hyp(u,v),q=(dy*u-dx*v)/l;
-    if(dx*u+dy*v>0)bcNext(abs(q),q<0?v/l:-v/l,q<0?-u/l:u/l)
+    if(u<1e5&&dx*u+dy*v>0)bcNext(abs(q),q<0?v/l:-v/l,q<0?-u/l:u/l)
   }
   bcN=n;
   bcCell(bcSide(),0.44,0.07,0,px,0.09,w)

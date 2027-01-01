@@ -19,8 +19,84 @@ const SQN=1024,sqI=new Int32Array(SQN),sqK=new Int32Array(SQN),sqD=new Int32Arra
   sqX=new Float64Array(SQN),sqY=new Float64Array(SQN),sqZ=new Float64Array(SQN),sqN=new Float64Array(78);
 let sqU=0,sqV=0,sqS=1,sqA=0,sqC=0;   // (with sqJ: how much of the wave of the base is in it, and of the wave under the red margin of the lip)
 function sqWave(t){return 60*sin(TAU*t/260+3*vnoise(t/700,1,391))}
+// The papillae of the esophagus are tall or low, and near or far from one another. Where one leans out of the plane, the section meets its tip as an island
+// inside the epithelium. Each has a slot of its own. sqE: 1 in the esophagus. ewW: the wave of the base there; ewP: its slope; ewI: the record of the slot; ewO: whether there is an island in it.
+// The record: the left edge of the slot, its width, how far the papilla rises, and how many basal cells line it; the middle of the island along the lining and above
+// the base, half its width and height (0: none), and its lean; then the length along the base up to each sixteenth of the slot.
+const EWP=205,EWN=64,EWF=26,ewK=new Int32Array(EWN).fill(-1e9),ewR=new Float64Array(EWN*EWF);
+let sqE=0,ewW=0,ewP=0,ewI=0,ewO=0;
+function esoEdge(k){return (k+0.52*(h2(k,0,1991)-0.5))*EWP}
+function esoSlot(k){
+  const i=(k&(EWN-1))*EWF,R=ewR;
+  if(ewK[i/EWF]===k)return i;
+  ewK[i/EWF]=k;
+  const b=esoEdge(k),w=esoEdge(k+1)-b,h=h2(k,1,1991),low=h2(k,2,1991)<0.3&&w>150;
+  let a=mn(0.56*w,18+122*h),l=0;
+  R[i+6]=R[i+7]=0;
+  if(low){
+    a=mn(a,42);R[i+6]=9+6*h2(k,3,1991);R[i+7]=R[i+6]*(1.3+1.1*h2(k,4,1991));
+    R[i+4]=b+w*(0.42+0.16*h2(k,5,1991));R[i+5]=a+R[i+7]+26+50*h2(k,6,1991);R[i+8]=0.5*(h2(k,7,1991)-0.5)}
+  R[i]=b;R[i+1]=w;R[i+2]=a;R[i+9]=0;
+  for(let q=0;q<16;q++){const s=sin(PI*(q+0.5)/16);l+=w/16*hyp(1,3*PI*a/w*s*s*cos(PI*(q+0.5)/16));R[i+10+q]=l}
+  R[i+3]=Math.round(l/6.3);
+  return i
+}
+// In the sagittal plane the lining of the pharynx passes into that of the esophagus on its back and front walls. How far beyond that
+// border a point is along the lining, and how much of the way it has gone.
+function esoPast(t){return gPl?t<6.8e5?t-271900:1088660-t:1e5}
+function esoShare(t){return sstep(0,1500,esoPast(t))}
+function esoAt(t){
+  let k=floor(t/EWP);
+  if(t<esoEdge(k))k--;else if(t>=esoEdge(k+1))k++;
+  const i=ewI=esoSlot(k),a=PI*(t-ewR[i])/ewR[i+1],s=sin(a),q=3*PI*ewR[i+2]/ewR[i+1],e=esoShare(t);
+  ewW=10+40*vnoise(t/900,5,391)-ewR[i+2]*s*s*s;ewP=-q*s*s*cos(a);
+  if(e<1){ewW=mix(sqWave(t),ewW,e);ewP=mix((sqWave(t+1)-sqWave(t-1))/2,ewP,e)}
+  ewO=ewR[i+6]>0&&(!gPl||esoShare(ewR[i])===1&&esoShare(ewR[i]+ewR[i+1])===1)?1:0
+}
+function esoWave(t){esoAt(t);return ewW}
+// The row of basal cells follows the base round every papilla. For a point q um above the base at t (after esoAt): how far it lies from it, the shortest way. Leaves the
+// cell of the row in efC, how far along the row the point lies from its middle in efF, and with find where along the lining that middle is, in efT.
+let efC=0,efF=0,efT=0;
+function esoFoot(t,q,find){
+  const R=ewR,i=ewI,p=ewP*esoK,l=sqrt(1+p*p),n=R[i+3],L=R[i+25],f=mn(15.999,mx(0,16*(t-p*q/(l*l)-R[i])/R[i+1])),k=floor(f),
+    s=R[i+9+k]+(f-k)*(R[i+10+k]-R[i+9+k]);
+  efC=mn(n-1,floor(s/L*n));efF=s-(efC+0.5)*L/n;
+  if(find){const m=(efC+0.5)*L/n;let j=0;while(R[i+10+j]<m)j++;efT=R[i]+R[i+1]/16*(j+(m-R[i+9+j])/(R[i+10+j]-R[i+9+j]))}
+  return q/l
+}
+// An island: a core of lamina propria with its capillary, in a row of basal cells of its own. Its border is a slanting line widened to half its breadth all round, a
+// little uneven. u, v: from its middle. Returns how far a point lies outside that row.
+function esoOut(u,v){const r=ewR[ewI+6];return hyp(u-ewR[ewI+8]*v,mx(0,abs(v)-ewR[ewI+7]+r))-r-8+5*(vnoise((u+ewR[ewI])/17,v/17,1993)-0.5)}
+function esoIsland(t,gm,px){
+  const R=ewR,i=ewI,r=R[i+6],u=t-R[i+4],v=(330+ewW+R[i+2]*sin(PI*(t-R[i])/R[i+1])**3-R[i+5])*esoK-gm,d=esoOut(u,v);
+  if(d>=0)return false;
+  const x=u-R[i+8]*v,y=abs(v),h=R[i+7]-r,b=hi(floor(R[i]),3,1992);
+  if(d>-8){
+    const c=r+4.5,Q=h+c*PI/2,q=y<h?y:h+c*atan2(y-h,abs(x)),m=Math.round(4*Q/6.2),f=((v>0?x>0?q:2*Q-q:x>0?4*Q-q:2*Q+q)/(4*Q)+(b&255)/256)*m;
+    gLab='Basal layer';oE+=0.5;oH+=0.25+mix(0.8,nucl(d+3.8+0.7*(h2(floor(f)%m,b&1023,1992)-0.5),(f-floor(f)-0.5)*4*Q/m,3.3,2.1,1,0,px,2,0.3),det(px,1.5,5));
+    return true}
+  gLab='Lamina propria';oE+=0.4+0.12*speck(gX/5,gY/5)*secDetail;oH+=0.03;
+  // The capillary runs along the core. A flat nucleus of its wall lies on one side of it and a fibroblast on the other.
+  const w=det(px,1.35,5.5),k=mn(4.6,0.4*r),l=0.8*h+1,a=x+0.9*sin(v/7+(b>>>8&7)),e=hyp(a,mx(0,y-l))-k,z=b&256?1:-1;
+  if(e<0){
+    if(w>0.5)gLab='Papillary capillary';
+    const f=mn(1,-e/0.9),j=Math.round(v/5.7);
+    oE+=w*(0.12-0.42*f);oR+=0.35*(1-w);
+    if(abs(j)*5.7<=l+0.4)oR+=w*1.25*redFree(a+0.9*((b>>>9+3*(j&3)&7)/3.5-1),v-5.7*j,px,mn(2.8,0.8*k),b+j*7919)}
+  else if(w&&d<-9)oH+=w*(nucl(z*a-k-1.2,v-0.3*l,1.05,3.6,1,0,px,1.8,0.2)+nucl(-z*a-k-1.9,v+0.45*l,1.2,3.1,1,0,px,1.8,0.2));
+  oH+=0.05*(1-w);
+  return true
+}
+// A cell of the epithelium that would reach into the island keeps no nucleus. T, V: its middle, as in squamous.
+function esoClear(T,V){
+  esoAt(T);
+  if(!ewO)return;
+  const R=ewR,i=ewI;
+  const a=(330+ewW)*esoK,v=(330+ewW+R[i+2]*sin(PI*(T-R[i])/R[i+1])**3-R[i+5])*esoK-sqDepth(V,a);
+  if(esoOut(T+sqU-R[i+4],v)<3.6)sqS=0
+}
 function sqBase(T,t){ // the depth of the base at T, near t
-  if(!(sqJ>0))return (330+sqWave(T))*esoK;
+  if(!(sqJ>0))return (330+(sqE?esoWave(T):sqWave(T)))*esoK;
   return sqJ+(sqA?sqA*(sqWave(T)-sqWave(t)):0)+(sqC?sqC*(lipWave(T)-lipWave(t)):0)
 }
 // The depth at which a cell lies, from its v. j: how deep the epithelium is there.
@@ -55,35 +131,40 @@ function sqFit(i,j,seed,a,b,low=1e9,T=0,t=0){
 // The same for the cell that voro() or voroB() has just found in the lining. t: where along it the point lies. room: how far above the base.
 function sqNucleus(t,room,a=3,b=2.5){
   const T=t-vDx;let low=1e9;
-  if(room<26){const J=sqBase(T,t),q=9/J;low=Math.round(64*(J-9+2.2*J*(1-q*q*q)/3))/64}   // (rounded, so that all points of a cell find the same)
+  if(room<26||sqE&&!(sqJ>0)&&room<70){const J=sqBase(T,t),q=9*(sqE&&!(sqJ>0)?hyp(1,ewP*esoK):1)/J;low=Math.round(64*(J*(1-q)+2.2*J*(1-q*q*q)/3))/64}   // (rounded, so that all points of a cell find the same)
   sqFit(vI,vJ,392,a,b,low,T,t)
 }
 function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, down to its basal layer: false below it
-  const j=sqJ>0?sqJ:(330+sqWave(t))*esoK;
-  if(gm>=j){if(gm<j+7&&px<CELL_PX)cellEdge=true;return false}   // (no cell of the stroma is cut by the basal row)
-  const f=gm/j;
-  if(j-gm<9){
+  const eso=sqE&&!(sqJ>0),j=sqJ>0?sqJ:(330+(eso?esoWave(t):sqWave(t)))*esoK;
+  if(gm>=j){if(gm<j+7*(eso?hyp(1,ewP*esoK):1)&&px<CELL_PX)cellEdge=true;return false}   // (no cell of the stroma is cut by the basal row)
+  const f=gm/j,z=eso?esoFoot(t,j-gm,false):j-gm;
+  if(z<9){
     gLab='Basal layer';oE+=0.5;oH+=0.25;
-    const k=floor(t/6.2),ff=t-(k+0.5)*6.2,w=det(px,1.5,5);
-    oH+=mix(0.8,nucl((j-gm)-4.5,ff,3.4,2.1,1,0,px,2,0.3),w);
+    const k=floor(t/6.2),ff=eso?efF:t-(k+0.5)*6.2,w=det(px,1.5,5);
+    oH+=mix(0.8,nucl(z-4.5,ff,3.4,2.1,1,0,px,2,0.3),w);
     if(stainMode==='cd138')sqCD138(f,3.1-abs(ff),px,w,true);
     return true
   }
+  const isle=eso&&ewO;
+  if(isle&&esoIsland(t,gm,px))return true;
   gLab='Stratified squamous epithelium';
   const fl=1+2.2*(1-f)*(1-f),v=gm+2.2*j*(1-(1-f)*(1-f)*(1-f))/3,w=det(px,2,7);
   voroB(t,v,12.5,0.85,392);
-  if(px<2.5)sqNucleus(t,j-gm);else{sqU=sqV=0;sqS=1}
+  if(px<2.5){sqNucleus(t,j-gm);if(isle&&sqS)esoClear(t-vDx,v-vDy)}else{sqU=sqV=0;sqS=1}
   const n=sqS?nucl(vDx-sqU,(vDy-sqV)/fl,3*sqS,2.5*sqS/sqrt(fl),1,0,px,1.7,0.5):nM=0;
   oE+=mix(0.62,sqG<1?mix(0.62,0.3,sqG):0.3,sstep(0.75,0.3,f))-0.2*line(vB,0.45,px)*w-SQE*(1-w);oH+=0.08+mix(SQH,n,w);
   if(stainMode==='cd138')sqCD138(f,vB,px,w,false);
   return true;
 }
+function esoMuscle(t){return 70*sqrt(mn(1,mx(0,esoPast(t)/2600)))}   // the muscularis mucosae begins as a thin edge below the pharynx
 function mucEso(t,gm,px,x,y,tm){
+  sqE=gOrg==='Esophagus'?1:0;
   if(activeDisease&&!gPl&&pathOn('hsv')&&hvEsophagus(t,gm,px,x,y,tm))return;
   if(gm<0){gLab='Lumen';return}
   if(squamous(t,gm,px))return;
-  if(gm>tm-70){gLab='Muscularis mucosae';smusCoat(t,gm,px,gm-tm+70,tm-gm);return}
-  if(gm>tm-76&&px<CELL_PX)cellEdge=true;
+  const mm=sqE?esoMuscle(t):70;
+  if(gm>tm-mm){gLab='Muscularis mucosae';smusCoat(t,gm,px,gm-tm+mm,tm-gm);return}
+  if(gm>tm-mm-6&&px<CELL_PX)cellEdge=true;
   gLab='Lamina propria';lamina(x,y,px);
 }
 // In a lengthwise section the inner circular fibres are cut across.

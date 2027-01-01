@@ -54,7 +54,7 @@ Compare the two dark cell layers of the **Eccrine duct** with the paler secretor
 
 A cell at the edge of a tissue is now drawn whole or left out. The upper row of the first two plates shows [the slide after #224](https://github.com/drdoubleb/histosapiens/commit/935d517), and that of the third [the slide after #225](https://github.com/drdoubleb/histosapiens/commit/66d33b9).
 
-**Openings and linings.** At the [mouth of a colonic crypt](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-55.3256&y=673.7708&zoom=40), the lip is rounded and the surface cells fan out around it. In the [small intestine](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-8.5&y=758&zoom=40), one row of cells runs from the tip of a villus down into the crypt. [Endometrial glands](https://www.drdoubleb.com/histosapiens/#plane=sagittal&sex=female&x=-23.554&y=851.785&zoom=40) open onto the surface in the same way. In a [fungiform papilla](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-60.9457&y=160.4558&zoom=8), the connective tissue core opens into the lamina propria below. The [basal cells of the tongue](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-62.2254&y=160.6107&zoom=60) stand in one even row.
+**Openings and linings.** At the [mouth of a colonic crypt](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-55.335&y=673.807&zoom=40), the lip is rounded and the surface cells fan out around it. In the [small intestine](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-8.543&y=758.051&zoom=40), one row of cells runs from the tip of a villus down into the crypt. (The [lining of the bowel](normal-histology.md#one-villus-is-not-like-the-next) has been redrawn since, so these two links lead to openings beside those on the plate.) [Endometrial glands](https://www.drdoubleb.com/histosapiens/#plane=sagittal&sex=female&x=-23.554&y=851.785&zoom=40) open onto the surface in the same way. In a [fungiform papilla](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-60.9457&y=160.4558&zoom=8), the connective tissue core opens into the lamina propria below. The [basal cells of the tongue](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-62.2254&y=160.6107&zoom=60) stand in one even row.
 
 ![Mouth of a colonic crypt, foot of a villus, mouth of an endometrial gland, fungiform papilla and basal row of the tongue](refine-openings.webp)
 
@@ -90,8 +90,8 @@ Centres are in millimetres. Widths are in micrometres. For example, after runnin
 | Lower ileocecal lip | Coronal | −115.65 | 805.86 | 2400 |
 | Upper ampullary lip | Coronal | −43.18 | 709.738 | 340 |
 | Lower ampullary lip | Coronal | −42.93 | 710.915 | 340 |
-| Mouth of a colonic crypt | Sagittal | −55.3256 | 673.7708 | 200 |
-| Foot of a villus | Coronal | −8.5 | 758.0 | 180 |
+| Mouth of a colonic crypt | Sagittal | −55.335 | 673.807 | 200 |
+| Foot of a villus | Coronal | −8.543 | 758.051 | 180 |
 | Mouth of an endometrial gland | Sagittal | −23.554 | 851.785 | 240 |
 | Fungiform papilla | Sagittal | −60.9457 | 160.4558 | 1400 |
 | Basal row of the tongue | Sagittal | −62.2254 | 160.6107 | 110 |

@@ -117,7 +117,7 @@ function hvUlcer(t){
 }
 // Undermined, slightly ragged margin of the squamous epithelium.
 function hvEdge(t,v){return hvUlcer(t)+22*(vnoise(v/47,hvC,9084)-0.5)+16*(vnoise(v/15,hvC+t/40,9085)-0.5)+9*sin(v/90+hvC)}
-function hvJ0(t){return (330+sqWave(t))*esoK}
+function hvJ0(t){return (330+(sqE?esoWave(t):sqWave(t)))*esoK}
 // The floor lies in the lamina propria, where the papillae have gone.
 // Fibrin and pus cover it, thickest away from the margin.
 function hvFloor(t){return 318+58*(vnoise(t/310,2,9086)-0.5)+17*(vnoise(t/63,4,9086)-0.5)}
@@ -134,6 +134,11 @@ function hvBand(t,g){
   const l=hvLoad(t,g);
   hvBH=0.09+0.16*l;hvBE=0.315;return 3
 }
+// The base of the epithelium runs on a slope beside every papilla, so what must keep clear of it asks in all directions, once for each cell: a multinucleated
+// cell in the epithelium above it, a cell or a capillary in the stroma below it.
+function hvAbove(T,G){let m=1e9;for(let a=-32;a<=32;a+=4)m=mn(m,hyp(a,mx(0,hvJ0(T+a)-G)));return m}
+function hvBelow(T,G){let m=1e9;for(let a=-10;a<=10;a+=2.5)m=mn(m,hyp(a,mx(0,G-hvLid(T+a))));return m}
+function hvBelowFar(T,G){let m=1e9;for(let a=-28;a<=28;a+=4)m=mn(m,hyp(a,mx(0,G-hvLid(T+a))));return m}
 // The multinucleated cells. They stay near the margin, or are shed.
 let hmR=0;
 function hvGiantAt(t,g){
@@ -142,7 +147,7 @@ function hvGiantAt(t,g){
   hmR=0;vI=i;vJ=j;vDx=dx;vDy=dy;vF=f;
   const z=h2(i,j,9089);
   if(a<0){
-    if(a< -R*0.6&&a> -430&&G>R+16&&G<J-R-13&&z<0.86*exp((a+R)/135))hmR=R
+    if(a< -R*0.6&&a> -430&&G>R+16&&G<J-R-10&&z<0.86*exp((a+R)/135)&&unitOnce(i,j,9107,T,G,hvAbove)>R+11)hmR=R
   }else if(G>hvTop(T)+R*0.8&&G<hvFloor(T)-R*0.7&&z<0.34&&a>R)hmR=0.86*R;
   return hmR
 }
@@ -188,8 +193,11 @@ function hvEsophagus(t,g,px,x,y,tm){
   if(g<j&&a0<60){
     // A multinucleated cell on the margin stays whole.
     const whole=px<9&&a0> -30&&hvGiantAt(t,g)&&vF<hmR+1&&hvEdge(t-vDx,g-vDy)<0;
-    if(j-g<9){
-      const T=(floor(t/6.2)+0.5)*6.2;
+    esoAt(t);   // (the basal row follows the papillae: see esoFoot)
+    const isle=ewO&&hvUlcer(ewR[ewI+4])< -90,foot=esoFoot(t,j-g,true),T0=efT;
+    if(isle&&foot>=9&&esoIsland(t,g,px))return true;
+    if(foot<9){
+      const T=T0;
       if(hvEdge(T,hvJ0(T)-4)<0){squamous(t,g,px);return true}
     }else{
       const f=g/j,fl=1+2.2*(1-f)*(1-f),v=g+2.2*j*(1-(1-f)*(1-f)*(1-f))/3;
@@ -199,7 +207,7 @@ function hvEsophagus(t,g,px,x,y,tm){
       if(a<0){
         // Cells swell and part from one another beside the ulcer.
         const w=det(px,2,7),gap=0.45+1.5*exp(a/60)*h2(i,k,9095),sick=a> -420?unitOnce(i,k,9096,T,V,hvSwollen):0,r=sick||3;
-        if(px<2.5)sqNucleus(t,j-g,r,sick?r:2.5);else{sqU=sqV=0;sqS=1}
+        if(px<2.5){sqNucleus(t,j-g,r,sick?r:2.5);if(isle&&sqS)esoClear(T,V)}else{sqU=sqV=0;sqS=1}
         const nx=dx-sqU,ny=dy-sqV,nr=hvNR=sqS*r,
           bare=!nr||fine&&a> -470&&hyp(nx,ny)<(sick?16:4)+px&&unitOnce(i,k,px<2.5?9090:9091,T,V,hvBare)>0;
         gLab='Stratified squamous epithelium';
@@ -224,7 +232,7 @@ function hvEsophagus(t,g,px,x,y,tm){
   if(bed&&g<mx(j,hvFloor(t))+22){
     voro(t,g,10.8,0.55,8715);
     const T=t-vDx,G=g-vDy;
-    if(G<hvFloor(T)||hvUlcer(T)<0&&G<hvJ0(T)-8){
+    if(hvUlcer(T)<0?G<hvJ0(T)-8:G<hvFloor(T)){   // (under the epithelium beside it the stroma of a papilla may reach higher than the floor)
       if(G<hvTop(T)){gLab='Lumen';return true}
       ibdSlough(t,g,px,px<9&&hvUnder(T,G,4.2));
       if(stainMode==='hsv')oMarker=mx(oMarker,0.05);
@@ -259,7 +267,7 @@ function hvInfiltrate(t,g,px,x,y,tm,a0){
   voro(t,g,83,0.7,9099);
   const vx=vDx,vy=vDy,vf=vF,vr=h2(vI,vJ,9100)<0.72*hvLoad(t-vx,g-vy)?5+6*h2(vI,vJ,9101):0,vk=vI+17*vJ,G=g-vy;
   let R=0;
-  if(vr&&G-hvLid(t-vx)>vr+15&&G<tm-70-vr-6){
+  if(vr&&G<tm-70-vr-6&&unitOnce(vI,vJ,9108,t-vx,G,hvBelowFar)>vr+13){
     R=vr;
     if(vf<vr){
       const e=oE,h=oH;oE=oH=0;vesselRing(x,y,px,vx,vy,vf,vr,1.9,vk);
@@ -268,7 +276,7 @@ function hvInfiltrate(t,g,px,x,y,tm,a0){
   }
   voro(0.8*t-0.6*g,0.6*t+0.8*g,9.6,0.66,9102);
   const i=vI,k=vJ,f=vF,dx=0.8*vDx+0.6*vDy,dy=0.8*vDy-0.6*vDx,T=t-dx,g1=g-dy,z=h2(i,k,9103),p=0.74*hvLoad(T,g1);
-  if(z>p||f>6||g1-hvLid(T)<6.5||g1>tm-77||R&&hyp(vx-dx,vy-dy)<R+5)return;
+  if(z>p||f>6||g1>tm-77||R&&hyp(vx-dx,vy-dy)<R+5||unitOnce(i,k,9109,T,g1,hvBelow)<5.6)return;
   const s=z/p,fit=cellInr(i,k,9.6,0.66,9102),h=oH,e=oE;
   if(s<0.36&&fit>3.2){
     const q=6.3/mn(4.7,fit),m=leuko(q*dx,q*dy,q*f,q*px,0.59*h2(i,k,9104));

@@ -20,7 +20,17 @@ Use **Villus at high power** to compare a plasma cell, with an eccentric nucleus
 
 ![Villus, colonic and duodenal crypts, gastric glands and a submucosal ganglion](normal-bowel.webp)
 
-Compare **Duodenum**, **Small intestine**, **Paneth cells** and **Colon**. The model gives jejunal villi greater height and ileal villi more goblet cells. It keeps the Brunner glands, Paneth cells and lymphoid aggregates. In the three test fields, goblet cell labels occupied 3.3%, 7.9% and 22.1% of sampled epithelium in duodenum, ileum and colon respectively. Those are sampled areas, not percentages of cells. The intermediate loops are representative cuts, and tangential sections show less detail.
+Compare **Duodenum**, **Small intestine**, **Paneth cells** and **Colon**. The model gives jejunal villi greater height and ileal villi more goblet cells. It keeps the Brunner glands, Paneth cells and lymphoid aggregates. In the three test fields, goblet cell labels occupied 3.0%, 8.4% and 21.3% of sampled epithelium in duodenum, ileum and colon respectively. Those are sampled areas, not percentages of cells. The intermediate loops are representative cuts, and tangential sections show less detail.
+
+### One villus is not like the next
+
+The lining varies along the wall, as it does in a real section. Broad, leaf-shaped villi stand among slender ones. Some share a trunk. Some lean out of the section, so that their tip lies free in the lumen. Crypts between them are cut lengthwise, obliquely or across, and the lacteal is in view in some villi only. In the colon the crypts stay straight and parallel. Each is a little wider, deeper or shallower than its neighbour, and here and there the section passes beside a mouth. Gastric pits differ in depth and width, and the ridges between them in height. In the appendix broad domes of lymphoid tissue alternate with narrow ones, and the groups of crypts between them with them. Papillae of the esophagus are tall or low. The section meets the tips of some of them as small round islands within the epithelium, each with a capillary.
+
+Under the mucosa of the duodenum the glands of Brunner stand in lobules. Thin septa run between them, with vessels and an occasional duct at their crossings. Round acini lie among short tubules cut lengthwise. Loose tissue separates the lobules from the muscle, and its width changes along the wall.
+
+![Seven fields before the change above and after it below: duodenum, jejunum, ileum, appendix, ascending colon, gastric antrum and esophagus](gut-lining.webp)
+
+Use the variation when you teach orientation. A free tip or a crypt without an opening is a matter of the plane of section, not an injury. Judge villous height where several villi in a row are cut from base to tip, then switch to [celiac disease](pathology/README.md#celiac-disease) and find the same crypts under a flattened surface.
 
 ### Where the ampulla opens
 
@@ -100,8 +110,8 @@ These are centre coordinates in millimetres. Use the tour names above in the bro
 | Glomerular capillary | Coronal | −100.445 | 752.146 | 100 |
 | Juxtaglomerular cells | Coronal | −100.263 | 752.177 | 155 |
 | Papillary duct | Coronal | −74.63 | 751.43 | 460 |
-| Villus plasma cell | Coronal | 38.800 | 807.648 | 165 |
-| Intraepithelial lymphocyte | Coronal | 38.790 | 807.591 | 100 |
+| Villus plasma cell | Coronal | 38.793 | 807.454 | 165 |
+| Intraepithelial lymphocyte | Coronal | 38.787 | 807.467 | 100 |
 | Goblet-rich ileum | Coronal | −99.944 | 812.036 | 1800 |
 | Submucosal ganglion | Coronal | −114.232 | 761.751 | 170 |
 | Sphincter of Oddi | Coronal | −42.505 | 708.541 | 1300 |

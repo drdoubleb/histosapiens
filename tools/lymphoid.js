@@ -18,8 +18,8 @@ for(const sex of [0,1]){
     [155324.3,394979.4,'Tingible body macrophage','Germinal centre'],
     [155250,394325,'Lymphatic sinus lining','Subcapsular sinus'],
     [151662,399548,'Lymphatic sinus lining','Medullary sinus'],
-    [-115259,760347,'Eosinophil','Lamina propria'],
-    [-100315,812222,'Eosinophil','Villus core']]){
+    [-115449.5,760225,'Eosinophil','Lamina propria'],
+    [-100141.4,812167.7,'Eosinophil','Villus core']]){
     for(const px of [0.25,1])assert.equal(at(x,y,px).part,name);
     assert.equal(at(x,y,8).part,bed)}
 }

@@ -29,7 +29,7 @@ function profile(x,y,part,bed){
 // cut profiles of the gland distinct from the lumen of the duct.
 function analCanal(sex){
   const at=(x,y)=>E.identify(x,y,1).part;
-  const [x,y]=sex?[-14568,923793]:[7229,923626];
+  const [x,y]=sex?[-14572,923793]:[7209,923606];
   assert.equal(at(x,y),'Anal duct lumen');
   const queue=[[x,y]],visited=new Set(),parts=new Set();
   for(let i=0;i<queue.length;i++){
@@ -41,7 +41,7 @@ function analCanal(sex){
       queue.push([a-5,b],[a+5,b],[a,b-5],[a,b+5])}
   for(const p of ['Lumen','Anal crypt','Anal duct'])assert.ok(parts.has(p),'expected anal duct to meet '+p);
   assert.ok(!parts.has('Anal gland lumen'),'separate sections merged');
-  const gland=sex?[-14703,924084]:[7171,923791];
+  const gland=sex?[-14689,924084]:[7171,923791];
   assert.equal(at(...gland),'Anal gland');
   const transition=sex?[-14661,923585]:[7277,923282];
   assert.equal(at(...transition),'Anal transitional epithelium')
@@ -67,8 +67,8 @@ function gutFollicles(){
         assert.ok(!seen.has(p),organ+' dome crossed by '+p);
       assert.equal(at(1.06,px).part,'Lumen')}
     for(const px of [16,64,128])assert.equal(at(0,px).part,organ==='Ileum'?"Peyer's patch":'Lymphoid follicle')}
-  profile(38876,807590,'Villus capillary','Villus core');
-  assert.equal(E.identify(38865.7,807614.7,1).part,'Lacteal');
+  profile(38806,807420,'Villus capillary','Villus core');
+  assert.equal(E.identify(38787.5,807441,1).part,'Lacteal');
 }
 // Arterioles run between the acini of Brunner's glands. None is covered by one.
 function submucosalVessels(){
@@ -78,21 +78,21 @@ function submucosalVessels(){
 }
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);gutFollicles();submucosalVessels();
-  profile(38800,807648,plasma,'Villus core');
-  profile(38821,807632,lymph,'Villus core');
-  profile(38790,807591,iel,'Villus epithelium');
-  profile(-115085,760677,lymph,'Lamina propria');
-  profile(-115460,759840,plasma,'Lamina propria');
-  profile(113618,612409,plasma,'Lamina propria');
-  profile(49139,673867,lymph,'Lamina propria');
+  profile(38793,807454,plasma,'Villus core');
+  profile(38828,807438.5,lymph,'Villus core');
+  profile(38787,807467,iel,'Villus epithelium');
+  profile(-115077.8,760666.8,lymph,'Lamina propria');
+  profile(-115474.4,759843,plasma,'Lamina propria');
+  profile(113645.3,612314.8,plasma,'Lamina propria');
+  profile(49194.3,673837.9,lymph,'Lamina propria');
   profile(-114224,761770,plexus,'Submucosa');
   profile(-114232,761734,ganglion,'Submucosa');
   const duodenum=field('Duodenum',-48900,693000),ileum=field('Ileum',-100000,812000),colon=field('Ascending colon',-115300,760000);
   assert.ok(duodenum<ileum&&ileum<colon,'expected increasing goblet fraction towards colon');
   console.log(sex?'Male':'Female','epithelial area labelled goblet cell, duodenum / ileum / colon',...[duodenum,ileum,colon].map(p=>(100*p).toFixed(1)+'%'));
   E.setPlane(1);analCanal(sex);
-  profile(-64244,645552,lymph,'Lamina propria');
-  profile(-62327,682128,plasma,'Lamina propria');
+  profile(-64218.1,645532.7,lymph,'Lamina propria');
+  profile(-62330.2,682159.9,plasma,'Lamina propria');
   profile(-62994,684230,ganglion,'Submucosa');
   profile(-63007,684216,plexus,'Submucosa')}
 console.log('Normal mucosal cells and submucosal ganglia passed in both anatomies and abdominal sections.');

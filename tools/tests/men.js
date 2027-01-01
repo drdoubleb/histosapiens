@@ -94,7 +94,7 @@ for(const sex of [0,1]){
     E.setPathology(id);
     assert.equal(point(12600,666580).part,'Brunner glands');
     assert.equal(point(12000,666000).part,'Muscularis propria');
-    assert.equal(point(11986,668821).part,'Crypt of Lieberkühn');
+    assert.equal(point(12048,668816).part,'Crypt of Lieberkühn');
     for(const mode of ['gastrin','chga']){
       E.setStain(mode);
       brown(12019,667585,true);brown(8800,668563,true);
@@ -102,15 +102,15 @@ for(const sex of [0,1]){
       if(id==='men1')brown(24856,693856.9,mode==='chga')
     }
     E.setStain('gastrin');
-    assert.equal(point(11986,668821).part,'Gastrin-positive G cell');
-    brown(11986,668821,true);E.setStain('')
+    assert.equal(point(12048,668816).part,'Gastrin-positive G cell');
+    brown(12048,668816,true);E.setStain('')
   }
   E.setStain('gastrin');
   const {x,y}=E.stains.get('gastrin').example;
   for(const id of ['men1','']){
     E.setPathology(id);
     assert.equal(point(x*1000,y*1000).part,'Gastrin-positive G cell');
-    brown(x*1000,y*1000,true);brown(48323,673931,false);brown(48331,673927,false)
+    brown(x*1000,y*1000,true);brown(48349,673917.5,false);brown(48357,673909.5,false)
   }
   spared(1,'men1',[[-11000,112000],[-94770,175512]]);
   E.setStain('reticulin');

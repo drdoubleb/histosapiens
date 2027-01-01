@@ -25,9 +25,9 @@ function lining(px){
   }
   if(px<26)assert.ok(mouths>50,'Open crypts around the lumen');
   assert.ok(Math.min(...radii)<0.72&&Math.max(...radii)>0.97,'Preserve the folds');
-  // A point should be within 5 µm of the radial interpolation between
-  // its two neighbours half a degree away, even at the tip of a fold.
-  for(let i=0;i<n;i++)assert.ok(Math.abs(2*radii[i]-radii[(i+n-1)%n]-radii[(i+1)%n])<0.001,
+  // The surface undulates by some 15 µm from one group of crypts to the next. A point should be within 20 µm of the radial
+  // interpolation between its two neighbours half a degree away, even at the tip of a fold.
+  for(let i=0;i<n;i++)assert.ok(Math.abs(2*radii[i]-radii[(i+n-1)%n]-radii[(i+1)%n])<0.004,
     'Notch in the transverse colon at ray '+i)
 }
 // Locate the mesothelium 2 µm inside the normal outline. Where the

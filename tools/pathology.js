@@ -308,7 +308,7 @@ for(const sex of [0,1]){
   assert(hof>10&&hof<140,'prominent hof area '+hof);
   for(const id of ['','myeloma','amyloid','myeloma-al']){
     E.setPathology(id);E.setPlane(0);
-    for(const [x,y,chain] of [[151889.2,399323.1,'lambda'],[151927,399238,'kappa'],[38804,807638,'lambda']]){
+    for(const [x,y,chain] of [[151889.2,399323.1,'lambda'],[151927,399238,'kappa'],[38747,807463,'lambda']]){
       for(const stain of ['cd138','kappa','lambda']){
         E.setStain(stain);
         const q=E.identify(x,y,0.25);
@@ -319,7 +319,7 @@ for(const sex of [0,1]){
     // Esophageal, oral and pharyngeal membranes are CD138-positive controls
     // even with an empty case ID. A nearby epithelial nucleus stays blue.
     const {x,y}=E.stains.get('cd138').example;
-    for(const [pl,u,v] of [[0,x*1000,y*1000],[0,44010,574496],[1,-85909,172999],[1,-14329,185004]]){
+    for(const [pl,u,v] of [[0,x*1000,y*1000],[0,44006.7,574497.1],[1,-85909,172999],[1,-14329,185004]]){
       E.setPlane(pl);
       for(const stain of ['cd138','kappa','lambda']){
         E.setStain(stain);
@@ -328,7 +328,7 @@ for(const sex of [0,1]){
       }
     }
     E.setPlane(0);E.setStain('cd138');
-    const [r,,b]=E.identify(43940,574453,0.25).rgb;
+    const [r,,b]=E.identify(43936.4,574450.4,0.25).rgb;
     assert(b>r+30)
   }
   E.setStain();E.setPathology('')
@@ -1784,7 +1784,9 @@ for(const sex of [0,1]){
   assert(small.solid>large.solid+0.12&&large.open>small.open+0.04,'liver differentiation')
 }
 // Follow both sides of the pedunculated adenoma from normal stalk
-// crypts into dysplasia. Crypt pitch is 78 µm. A frozen wall projection
+// crypts into dysplasia. Crypt pitch is 78 µm, and the section may pass
+// beside the mouth of one crypt but never of two in a row, which would leave
+// 223 µm. Near the neck the crypts lean. A frozen wall projection
 // produced long, unbroken stain bands at the join instead of crypts.
 E.setPathology('adenoma'); E.setPlane(0);
 for(const sex of [0,1])for(const px of [0.5,3.11]){
@@ -1803,7 +1805,7 @@ for(const sex of [0,1])for(const px of [0.5,3.11]){
         head=true
       }
     }
-    assert(head&&widest>0&&widest<156,'crypt gap '+widest+' µm on stalk at offset '+offset)
+    assert(head&&widest>0&&widest<210,'crypt gap '+widest+' µm on stalk at offset '+offset)
   }
 }
 // Sample the field of polyps beyond the tour, on both walls in each

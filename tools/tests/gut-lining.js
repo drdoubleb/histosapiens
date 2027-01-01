@@ -1,0 +1,91 @@
+// The lining of the gut varies from place to place. No two villi are alike, and the glands of Brunner stand in lobules, here close to the muscle and there further
+// off. The same field comes out the same whatever was drawn before it: a measure left over from the last villus once cut trophozoites of Giardia in half.
+const assert=require('node:assert/strict'),{engine,BUILD}=require('../lib.js');
+const E=engine(process.env.ENGINE||BUILD);
+// The separate pieces of a tissue in a field, each a list of points on a grid, and whether it runs out of the field.
+function pieces(x,y,w,step,px,part){
+  const n=Math.round(w/step),on=new Uint8Array(n*n),seen=new Uint8Array(n*n),out=[],at=p=>[x+(p%n-n/2)*step,y+((p-p%n)/n-n/2)*step];
+  for(let p=0;p<n*n;p++)if(part.test(E.identify(...at(p),px).part))on[p]=1;
+  for(let q=0;q<n*n;q++)if(on[q]&&!seen[q]){
+    const list=[q];let edge=false;seen[q]=1;
+    for(let k=0;k<list.length;k++){
+      const p=list[k],X=p%n,Y=(p-X)/n;
+      if(!X||!Y||X===n-1||Y===n-1)edge=true;
+      for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const u=X+a,v=Y+b,c=v*n+u;
+        if(u>=0&&v>=0&&u<n&&v<n&&on[c]&&!seen[c]){seen[c]=1;list.push(c)}}}
+    out.push({edge,at:list.map(at)})}
+  return out
+}
+// Whole profiles of villi in a field: how long and how wide they are, um
+const villi=(x,y,w)=>pieces(x,y,w,6,1,/^(Villus|Lacteal)/).filter(p=>!p.edge).map(p=>{
+  const X=p.at.map(a=>a[0]),Y=p.at.map(a=>a[1]),long=Math.hypot(Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y));
+  return {long,wide:p.at.length*36/long}}).filter(v=>v.long>90);
+const spread=v=>{const m=v.reduce((a,b)=>a+b)/v.length;return Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)/m};
+const seen=[];
+// (Before the villi were given shapes of their own the spreads were 8 and 4% in the duodenum and 9 and 9% in the ileum.)
+for(const [name,x,y,l,w] of [['duodenum',-48500,694200,0.15,0.13],['ileum',-100350,812300,0.115,0.15]]){
+  const v=villi(x,y,2600);
+  const long=spread(v.map(q=>q.long)),wide=spread(v.map(q=>q.wide));
+  seen.push(name+' '+(100*long).toFixed(0)+'/'+(100*wide).toFixed(0)+'%');
+  assert(v.length>7,name+': too few whole villi, '+v.length);
+  assert(long>l,name+': villi of one length, spread '+long.toFixed(3));
+  assert(wide>w,name+': villi of one width, spread '+wide.toFixed(3))}
+// From the muscle of the second part inwards to the first gland: loose tissue of uneven width.
+const free=[];
+for(let y=687000;y<703000;y+=400){
+  let x=-53000,at=0;
+  for(;x<-46000;x+=12){
+    const p=E.identify(x,y,1).part;
+    if(p==='Muscularis propria')at=x;
+    else if(at&&p==='Brunner glands')break}
+  if(at&&x<-46000)free.push(x-at)}
+free.sort((a,b)=>a-b);
+const near=free[free.length>>3],far=free[free.length-1-(free.length>>3)];
+assert(free.length>30,'too few places with glands over the muscle, '+free.length);
+assert(near<140&&far>220,'the glands end at one depth, '+near+' to '+far+' um from the muscle');
+// The lymphocytes of each dome lie in its lymphoid tissue and not beside it, at either edge. (A follicle beside the middle of its dome once pulled them along.)
+let least=1,domes=0;
+for(const [name,x,y,w,ax,ay] of [['appendix',-97900,845800,3000,0.44,0.9],['ileum',-98300,806200,4200,0.9,0.44]])
+  for(const dome of pieces(x,y,w,5,0.5,/^Subepithelial dome/)){
+    if(dome.edge||dome.at.length<1400)continue;
+    domes++;
+    for(const k of [-30,30]){
+      let n=0,more=0;
+      for(const [X,Y] of dome.at){
+        const q=E.identify(X+k*ax,Y+k*ay,0.5);
+        if(q.part==='Lamina propria'){n++;more+=(E.identify(X,Y,0.5).rgb[0]<125)-(q.rgb[0]<125)}}
+      assert(n>150,name+': too few places at the edge of a dome, '+n);
+      least=Math.min(least,more/n);
+      assert(more/n>0.035,name+': the lymphocytes lie beside the dome at '+dome.at[0].map(v=>v.toFixed(0))+', '+(more/n).toFixed(3))}}
+assert(domes>3,'too few domes, '+domes);
+// The polyp on a stalk. Its core is the submucosa of the wall, and the muscularis mucosae turns up on either side of it.
+E.setPathology('adenoma');
+const names=(n,at)=>{const o=[];for(let k=0;k<n;k++){const p=E.identify(...at(k),1).part;if(p!==o[o.length-1])o.push(p)}return o};
+const core=names(900,k=>{const v=k*3-900;return [119880+v,745210-0.081*v]});
+assert(!core.includes('Muscularis mucosae')&&core.includes('Submucosa')&&core.some(p=>p.endsWith('fibrovascular stalk')),'the stalk is closed off from the wall: '+core);
+for(const x of [120400,121000,121600]){
+  const across=names(1000,k=>[x,744200+2*k]).filter(p=>/^Muscularis|stalk$/.test(p)).filter((p,i,a)=>p!==a[i-1]);
+  assert(across.length===3&&across[0]==='Muscularis mucosae'&&across[2]===across[0],'the muscularis mucosae of the stalk at '+x+': '+across)}
+E.setPathology('');
+// Draw a field from its first tile to its last, then backwards with a tile from elsewhere before each. Every pixel must be the same.
+const T=64,A=new Uint8ClampedArray(T*T*4),B=new Uint8ClampedArray(T*T*4);
+let fields=0;
+function anyOrder(plane,id,stain,x,y,px,n=5){
+  E.setPlane(plane);E.setPathology(id);E.setStain(stain);
+  const at=(i,j,t)=>E.renderTile(x*1000+(i-n/2)*T*px,y*1000+(j-n/2)*T*px,px,T,t),first=[];
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){at(i,j,A);first.push(A.slice())}
+  for(let k=n*n-1;k>=0;k--){
+    const i=k%n,j=(k-i)/n;
+    at((i+3)%n+0.31,(j+2)%n+0.17,B);at(i,j,B);
+    for(let q=0;q<B.length;q++)if(B[q]!==first[k][q]){
+      const u=(q>>2)%T,v=(q>>2)/T|0,X=x*1000+((i-n/2)*T+u+0.5)*px,Y=y*1000+((j-n/2)*T+v+0.5)*px;
+      assert.fail((id||'normal')+' '+E.identify(X,Y,px).part+' at '+X.toFixed(1)+', '+Y.toFixed(1)+' depends on what was drawn before it')}}
+  fields++
+}
+for(const px of [0.7,2.5]){
+  anyOrder(0,'','',-48.6,693.9,px);anyOrder(0,'','',38.9,807.5,px);anyOrder(0,'','',-43.3,708.8,px);   // (the papilla, where villi grow short)
+  anyOrder(0,'','',-110.9,804,px);anyOrder(0,'','',-115.2,760,px);anyOrder(0,'','',49,673.9,px);anyOrder(1,'','',-7.45,431.8,px);
+  anyOrder(0,'','beta-catenin',-49.4,693.6,px);anyOrder(0,'gastrinoma','',px<1?10.85:12,667.6,px);anyOrder(1,'','',-22.5,692.5,px);
+  anyOrder(0,'adenoma','',122.4,745.2,px);anyOrder(0,'celiac','cd3',-47.8,694.85,px);anyOrder(0,'giardia','giemsa',-47.46,695.1,px);anyOrder(0,'crohn','',-100.4,812.35,px)}
+console.log('Gut lining: spread of villous length/width '+seen.join(', ')+'. Loose tissue under the glands of Brunner '+near+' to '+far+' um. At the edges of '+domes+' domes nuclei cover at least '+(100*least).toFixed(0)+'% more within than without. '+fields+' fields the same in any order.')
