@@ -21,8 +21,8 @@ function gastrinoma(x,y,px,d,o){
     let u=x,v=y;
     if(!o.small){
       const dx=x-12000,dy=y-667430,t=0.986*dx-0.167*dy,z=0.167*dx+0.986*dy;
-      if(abs(t)>2650||z<=-1130||z>=2410)return false;
-      const lift=1540*(1-(t/2650)**2)**3*sstep(-1060,1150,z)*sstep(2410,2080,z);
+      if(abs(t)>2650||z<=-1130||z>=2760)return false;
+      const lift=1540*(1-(t/2650)**2)**3*sstep(-1060,1150,z)*sstep(2760,2430,z);   // (to beyond the tips of the villi)
       u-=0.167*lift;v-=0.986*lift
     }
     // Bend the adjoining Brunner acini towards the advancing edge.

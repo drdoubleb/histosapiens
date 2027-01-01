@@ -32,15 +32,15 @@ register([
       click:[
         {at:'lateral-profile',find:'a Giardia trophozoite',parts:['Giardia · trophozoite','Giardia · lateral profile','Giardia · oblique profile','Giardia · nucleus'],clue:'Look for a blue, sickle-shaped or pear-shaped body near the brush border.',core:true}]},
     stops:[
-      {id:'duodenal-villi',t:"Duodenal villi",site:"Duodenal giardiasis",x:-47.464,y:695.085,w:1110,pl:0,
+      {id:'duodenal-villi',t:"Duodenal villi",site:"Duodenal giardiasis",x:-47.5493,y:695.0855,w:1110,pl:0,
         s:"The villi are well preserved in this example. Look for tiny clusters on the luminal side of the epithelium. Some stretches of brush border are bare."},
-      {id:'between-villi',stain:'giemsa',t:"Between the villi",x:-47.464,y:695.085,w:247,pl:0,
+      {id:'between-villi',stain:'giemsa',t:"Between the villi",x:-47.2114,y:695.0588,w:247,pl:0,
         s:"Giemsa stains the cytoplasm of pear-shaped trophozoites blue. Compare their pale profiles in H&E. The organisms remain outside the enterocytes."},
-      {id:'lateral-profile',stain:'giemsa',t:"Along the brush border",x:-47.522,y:694.983,w:87,pl:0,
-        s:"Seen from the side, a trophozoite has a curved outline. Its concave ventral surface faces the epithelium. Compare this shape with the broader free profile to the upper left."},
-      {id:'paired-nuclei',stain:'giemsa',t:"Paired nuclei",x:-47.4115,y:695.0795,w:64,pl:0,
+      {id:'lateral-profile',stain:'giemsa',t:"Along the brush border",x:-47.6252,y:694.9914,w:87,pl:0,
+        s:"Seen from the side, a trophozoite has a curved outline. Its concave ventral surface faces the epithelium. Compare this shape with the broader profile to its left."},
+      {id:'paired-nuclei',stain:'giemsa',t:"Paired nuclei",x:-47.642,y:695.0927,w:64,pl:0,
         s:"This section passes through both nuclei near the broad end. Look for a dark dot in each nucleus and a curved median body toward the tapering end."},
-      {id:'oblique-profile',stain:'giemsa',t:"An oblique section",x:-47.5416,y:694.9778,w:93,pl:0,
+      {id:'oblique-profile',stain:'giemsa',t:"An oblique section",x:-47.771,y:694.9979,w:93,pl:0,
         s:"Only one nucleus is visible in this profile. Follow the edge of the villus to find other trophozoites in different planes of section."}
     ]},
   {id:'hpylori',name:'Helicobacter pylori gastritis',short:'H. pylori gastritis',type:'Infections',system:'Digestive',stains:['hpylori','warthin-starry','giemsa'],

@@ -380,7 +380,7 @@ These are two representative patterns. Treated UC can become patchy, Crohn’s c
 
 ## Celiac disease
 
-[Start on a duodenal fold](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=duodenal-folds). The large fold remains, but its fine fringe of villi has shortened. Choose **Normal** and compare the height of a villus with the depth of a crypt. In the case, the crypts grow longer as the villi become broad and low. Some villi are only stumps while others nearby keep part of their height. Farther down the wall the surface is nearly flat. Each crypt that opens to the surface in **Normal** opens at the same place here, so you can compare them one by one. The pale Brunner glands beneath the mucosa help orient the section.
+[Start on a duodenal fold](https://www.drdoubleb.com/histosapiens/#case=celiac&finding=duodenal-folds). The large fold remains, but its fine fringe of villi has shortened. Choose **Normal** and compare the height of a villus with the depth of a crypt, about 3 to 1. In the case, the crypts grow longer as the villi become broad and low. Some villi are only stumps while others nearby keep part of their height. Farther down the wall the surface is nearly flat. Each crypt that opens to the surface in **Normal** opens at the same place here, so you can compare them one by one. The pale Brunner glands beneath the mucosa help orient the section.
 
 ![Matched normal and celiac duodenum showing shortened villi, long crypts and a mitotic figure](celiac.webp)
 

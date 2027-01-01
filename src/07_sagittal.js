@@ -768,8 +768,8 @@ function buildSagittal(){
   // in the angle between the artery and the aorta, cut across here; below that it leaves the plane in the root of the mesentery.
   const mainDuct=pancreaticDuct(EL(-34,635,0.78,0.91,0.24,1.5,true));
   const pan=add('Pancreas',EL(-35,634,6.5,10.5,0,2),0,pancreas,{main:mainDuct});
-  const sb={muc:mucSmall,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};
-  const duo=tubeOrg('Duodenum',EL(-27.7,688,2.6,6.5,0,3.8,true),'gi',Object.assign({},sb,{height:550,gob:0.09,fA:640,fP:4600,tight:0.17,tsm:450,sub:(x,y,px,g,t)=>brunner(x,y,px,g,t,()=>0.2)}));   // (by the third part few Brunner glands are left)
+  const sb={muc:mucSmall,tm:300,vil:1090,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};
+  const duo=tubeOrg('Duodenum',EL(-27.7,688,2.6,6.5,0,3.8,true),'gi',Object.assign({},sb,{height:800,gob:0.09,fA:640,fP:4600,tight:0.17,tsm:450,sub:(x,y,px,g,t)=>brunner(x,y,px,g,t,()=>0.2)}));   // (by the third part few Brunner glands are left)
   // Three longitudinal bands on the transverse colon. The mesocolic
   // band faces the mesocolon, the omental band the greater omentum and
   // the free band the cavity below. Thin longitudinal fibres link them.
@@ -800,7 +800,7 @@ function buildSagittal(){
   }
   const loops=[],displaced=new Set();   // each [[x,y,rx,ry,male only,tilt],organ]: their mesenteries are drawn with the cavity, below
   for(const l of [[-64,718,9.5,8],[-40.25,725,10.4,7.1,0,-0.48],[-63,746,9.5,9],[-40,751.5,9.6,9.7,0,0.64],[-64,774,9.5,9],[-40.5,778,9.75,7.35,0,-0.22],[-16,768,7.3,9.7,0,-0.42],[-60,801,9.5,8.5],[-36,805,9.5,8.5],[-44,836,9,8.5,1],[-20,832,9,8,1]]){
-    const k=sstep(718,836,l[1]),p=Object.assign({},sb,{height:640-200*k,gob:0.13+0.075*k});if(l[4])p.sex=1;loops.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[5]??0.2,3.5,true),'gi',p)])}
+    const k=sstep(718,836,l[1]),p=Object.assign({},sb,{height:950-510*k,gob:0.13+0.075*k});if(l[4])p.sex=1;loops.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[5]??0.2,3.5,true),'gi',p)])}
   {const aoD=ORG.find(o=>o.name==='Descending aorta');
    const cel=NEW(add('Coeliac trunk',ST([[-15,604],[-19.5,604.3],[-22.5,605.2]],[3,2.9,2.8],3,true),0.6,vessel,{w:600,art:true}));   // (it ends where it divides: the common hepatic and splenic arteries run out of the plane, to either side)
    const lga=NEW(add('Left gastric artery',ST([[-21,603],[-18.6,598],[-16.4,592],[-15.4,586],[-15.6,580.5]],[1,0.95,0.9,0.9,0.85],2.5,true),0.3,vessel,{w:300,art:true}));   // (up behind the stomach to the cardia, where it turns along the lesser curvature)

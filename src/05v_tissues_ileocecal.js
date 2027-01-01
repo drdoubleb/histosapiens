@@ -65,8 +65,8 @@ function valveStroma(x,y,px,V,l,dir,base){
 function valveTissue(x,y,px,V){
   const X=x/1000,Y=y/1000,up=Y<803.55,l=up?V.top:V.bottom,dir=up?1:-1;
   if(!curveAt(l.c,X,Y))return false;
-  const s=cvS,e=l.c.L-s;
   let g=-dir*cvN;
+  const s=cvAlong(l.c,X,Y,cvS),e=l.c.L-s;   // (smoothly round the corners of its polyline: a jump there would slice every cell it crosses)
   if(s<=0.002||e<=0.002||!(g> -0.55&&g<2.3))return false;
   const I=V.ile,C=V.asc,gi=sdf(I.sh,X,Y),gc=sdf(C.sh,X,Y),base=valveBase(gi,gc);
   const z=s-l.t,small=z<0,o=small?I:C;
@@ -83,6 +83,7 @@ function valveTissue(x,y,px,V){
   if(g<tm){t+=gutSway(o,t,g,tm);g=gutDepth(o,t,g,tm)}
   if(g<tm){
     const j=sstep(0,-0.9,z),cut=o.cut;
+    lipD=dir;lipT=small?l.ti:l.tc;lipA=I.tm;lipB=C.tm;
     // Even at 32 µm per pixel there are several pixels across each
     // villus. Keep its silhouette after the individual cells disappear,
     // then ease it into the mean coverage when the gaps close.
@@ -105,7 +106,7 @@ function valveTissue(x,y,px,V){
     const muscle=valveMuscle(l.axis,X,Y)<0;
     if(muscle){gLab='Circular smooth muscle';smusX(x,y,px)}
     else if(!valveStroma(x,y,px,V,l,dir,base))return false}
-  vilJ=1;
+  vilJ=1;lipD=0;
   if(gLab!=='Lumen')gOrg=up?'Ileocecal valve · upper lip':'Ileocecal valve · lower lip';
   else if(!small)gOrg=up?C.name:'Caecum';
   return true

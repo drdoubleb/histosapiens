@@ -52,7 +52,7 @@ Compare the two dark cell layers of the **Eccrine duct** with the paler secretor
 
 ## Openings, linings and channels
 
-A cell at the edge of a tissue is now drawn whole or left out. The upper row of the first two plates shows [the slide after #224](https://github.com/drdoubleb/histosapiens/commit/935d517), and that of the third [the slide after #225](https://github.com/drdoubleb/histosapiens/commit/66d33b9).
+A cell at the edge of a tissue is now drawn whole or left out. The upper row of the first two plates shows [the slide after #224](https://github.com/drdoubleb/histosapiens/commit/935d517), that of the third [the slide after #225](https://github.com/drdoubleb/histosapiens/commit/66d33b9) and that of the fourth [the slide after #255](https://github.com/drdoubleb/histosapiens/commit/0668ad2).
 
 **Openings and linings.** At the [mouth of a colonic crypt](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-55.335&y=673.807&zoom=40), the lip is rounded and the surface cells fan out around it. In the [small intestine](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-8.543&y=758.051&zoom=40), one row of cells runs from the tip of a villus down into the crypt. (The [lining of the bowel](normal-histology.md#one-villus-is-not-like-the-next) has been redrawn since, so these two links lead to openings beside those on the plate.) [Endometrial glands](https://www.drdoubleb.com/histosapiens/#plane=sagittal&sex=female&x=-23.554&y=851.785&zoom=40) open onto the surface in the same way. In a [fungiform papilla](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-60.9457&y=160.4558&zoom=8), the connective tissue core opens into the lamina propria below. The [basal cells of the tongue](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-62.2254&y=160.6107&zoom=60) stand in one even row.
 
@@ -65,6 +65,10 @@ A cell at the edge of a tissue is now drawn whole or left out. The upper row of 
 **Marrow beside bone, and vessels.** Where marrow meets the cortex of the [sacrum](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=58.292&y=826.653&zoom=60) or a [vertebra](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=29.6&y=594.59&zoom=60), megakaryocytes, blood cell precursors and red cells are whole. The same holds beside a tumor in bone, such as [follicular carcinoma in the ilium](https://www.drdoubleb.com/histosapiens/#plane=coronal&sex=female&x=-121.888&y=854.165&zoom=40&case=ftc). In the duodenal submucosa, [arterioles and venules](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=13.56&y=666.17&zoom=20) run between the Brunner glands. The glands used to cover them.
 
 ![Megakaryocytes, blood cell precursors and plasma cells beside bone, a megakaryocyte beside a metastasis, and two vessels among Brunner glands](refine-marrow-edges.webp)
+
+**Turns and joins of the bowel.** At the [duodenojejunal flexure](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=29.62&y=713.72&zoom=10) the wall folds back on itself. A single row of cells covers the rounded edge. The jejunum then [turns out of the section](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=39.25&y=715.85&zoom=8), and each villus is a complete round or oval profile. At the [foot of the papilla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-40.7&y=713.35&zoom=5) the villi stand upright and in order, as they do on every fold. In the crypts beside the [outlet of the ampulla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-43.07&y=708.56&zoom=60) and on the [lips of the ileocecal valve](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-115.77&y=806.03&zoom=40), the nuclei are whole. On both lips of the [pylorus](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=25.95&y=664.05&zoom=18) the last gastric ridge meets the duodenal surface at one height. Where [two segments of the colon](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=116.38&y=690.28&zoom=24) join, the line between them runs between two crypts. It once cut a crypt lengthwise.
+
+![The inner edge of the flexure, jejunal villi cut across, the foot of the papilla, a crypt beside the outlet of the ampulla, a lip of the valve, the pylorus, and the join of descending colon and splenic flexure](refine-bowel-joins.webp)
 
 ## Revisit a field
 
@@ -92,6 +96,13 @@ Centres are in millimetres. Widths are in micrometres. For example, after runnin
 | Lower ampullary lip | Coronal | −42.93 | 710.915 | 340 |
 | Mouth of a colonic crypt | Sagittal | −55.335 | 673.807 | 200 |
 | Foot of a villus | Coronal | −8.543 | 758.051 | 180 |
+| Inner edge of the flexure | Coronal | 29.620 | 713.720 | 1000 |
+| Jejunum cut across | Coronal | 39.250 | 715.850 | 1500 |
+| Foot of the papilla | Coronal | −40.700 | 713.350 | 2600 |
+| Crypt beside the outlet | Coronal | −43.070 | 708.560 | 160 |
+| Lip of the ileocecal valve | Coronal | −115.770 | 806.030 | 260 |
+| Pylorus | Coronal | 25.950 | 664.050 | 560 |
+| Descending colon and splenic flexure | Coronal | 116.380 | 690.280 | 420 |
 | Mouth of an endometrial gland | Sagittal | −23.554 | 851.785 | 240 |
 | Fungiform papilla | Sagittal | −60.9457 | 160.4558 | 1400 |
 | Basal row of the tongue | Sagittal | −62.2254 | 160.6107 | 110 |

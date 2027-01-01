@@ -21,7 +21,7 @@ let vilKap=0;   // how fast that changes with the depth
 function vilCurve(g){return g<-1?(tSc-1)/g:0}   // (g: the depth for which tSc was found, below the surface before celiac disease lifts it)
 function vilScale(g){return g<-18?mx(0.3,1+vilKap*g*sstep(-18,-60,g)):1}
 // ----- where the pattern has to be regular -----
-// Once for each bowel: its fixed crypts (o.fix, by number) and o.hold.
+// Once for each bowel: its fixed crypts (o.fix, by number), o.hold and, where it leaves the plane of section, o.tilt.
 function gutPrep(o){
   const n=o.name,L=o.sh.L*1000,H=[],F=[];
   if(n==='Small intestine'||gPl===1&&n==='Duodenum'){
@@ -39,8 +39,94 @@ function gutPrep(o){
   }else if(n==='Rectum'){const e=4*156;H.push(e,Math.round(L/156)*156+e)}
   else if(n==='Transverse colon')H.push(0,L*o.cryptScale,49335-2145,49335+2145,4290,39468);   // (its ring closes there; the two carcinomas meet it at the others)
   else H.push(0,L);
+  if(o.muc===mucColon)gutJoins(o,H);
   if(o.valve)for(const l of [o.valve.top,o.valve.bottom]){const t=o.muc===mucSmall?l.ti:l.tc;H.push(t);if(o.muc===mucSmall)F.push(3*Math.round((t-31)/186))}
+  if(o.ob&&o.muc===mucSmall){
+    // Between these two places its crypts and villi are cut at an angle (see mucSmallRows). Each lies midway between two crypts, on a floor where no villus stands.
+    const b=o.ob,T=o.tilt=[];
+    for(let j=1;j<=b.nL;j++){
+      const on=b.LI[j]>b.l0,s=j/b.nL*b.Lo;
+      if(on===b.LI[j-1]>b.l0)continue;
+      // (On the side of a fold crypts and villi stand square to its surface. So far along the wall they reach back over the place where it begins to tilt.)
+      vilBend(o,s);const u=(s+(on?1:-1)*(vbSlope>0===on?1100:330)*1.25*abs(vbSlope)/hyp(1,vbSlope))/VC-0.5;
+      T.push(VC*((on?Math.ceil(u):floor(u))+0.5))}
+    o.ends=T.concat(o.spur?[o.spur.t0,o.spur.t1]:[]);H.push(...o.ends)}
   o.fix=F;o.hold=H
+}
+// Two tubes that meet end to end (J.ee) have almost the same outline round the join, so that now the one lumen is nearer and now the other. In the lining a single line on
+// either wall divides them, where both are equally near. It is kept with the place of the join and serves both tubes: for each wall where it crosses the bowel at the surface
+// (mm along it from the join), how that changes with the distance from the axis, and how far from the axis the surface lies. J.ew: on which side of the line the tube o is.
+function endLine(o,J){
+  const E=J.ee,at=(u,p)=>{const x=E[0]-E[3]*p+E[2]*u,y=E[1]+E[2]*p+E[3]*u;return sdf(o.sh,x,y)-sdf(J.sh,x,y)};
+  let L=E.line;
+  if(!L){
+    L=[];
+    for(const q of [-1,1]){
+      let r=0;while(r<40&&sdf(o.sh,E[0]-E[3]*q*r,E[1]+E[2]*q*r)<0)r+=0.005;
+      const s=at(-0.4,q*(r+0.25))<0,cross=g=>{let u=-0.4;while(u<0.4&&at(u,q*(r+g))<0===s)u+=0.002;return u},u=cross(0.02),k=(cross(0.48)-u)/0.46;
+      L.push(u-0.02*k,k,r)}
+    E.line=L}
+  J.ew=at(0.4,L[2]+0.25)<0?1:-1
+}
+function endOwn(o,J,X,Y){
+  if(!J.ew)endLine(o,J);
+  const E=J.ee,L=E.line,x=X-E[0],y=Y-E[1],p=E[2]*y-E[3]*x,i=p<0?0:3,v=x*E[2]+y*E[3]-L[i]-L[i+1]*(abs(p)-L[i+2]);
+  return J.ew>0?v>=0:v<0
+}
+// The crypts of the colon are counted from that line, so that it runs between two crypts on both sides. Kept for each wall: its place along the lining (t) and in the pattern (e: a
+// whole number of pairs, so that the crypts of colitis end there too), which way the lining runs from there (d), where it is on the slide (x, y), the direction into this tube
+// (a, b) and its slant (k). The lining may begin and end within reach of it. It is then counted as it is farther from the line.
+function gutJoins(o,H){
+  for(const J of o.mrg||[])if(J.ee){
+    if(!J.ew)endLine(o,J);
+    const E=J.ee,L=E.line,w=J.ew,W=1000*o.sh.L;
+    for(const i of [0,3]){
+      const p=(i?1:-1)*L[i+2],u=L[i],s=v=>1000*sarc(o.sh,E[0]-E[3]*p+E[2]*(u+w*v),E[1]+E[2]*p+E[3]*(u+w*v)),near=(q)=>q-W*Math.round(q/W),
+        d=near(s(0.3)-s(0.2))>0?1:-1,f=s(1.25),t=(f-d*1250+near(s(0.2)-200*d-f+1250*d))*o.cs;
+      (o.joins=o.joins||[]).push({t,e:156*Math.round(t/156),d,c:0,x:1000*(E[0]-E[3]*p+E[2]*u),y:1000*(E[1]+E[2]*p+E[3]*u),a:E[2]*w,b:E[3]*w,k:L[i+1]*w})}}
+  // Round the mouth of the appendix the line between the two walls halves the corner. c: how fast the place along the lining changes with the difference between the distances
+  // from the two lumens (measured on the slide, as is the place of the line).
+  const c=o.name==='Ascending colon'?[138484,138528,1,0.7,136012,136032,-1,0.62]:o.name==='Appendix'?[82142,82134,-1,0.73,5275,5304,1,0.65]:[];
+  for(let i=0;i<c.length;i+=4)(o.joins=o.joins||[]).push({t:c[i],e:c[i+1],d:c[i+2],c:c[i+3],x:0,y:0,a:0,b:0,k:0});
+  for(const j of o.joins||[])H.push(j.t)
+}
+// The place along the pattern near such a line, for a point at t and g um deep. m: by how much it is nearer to this tube than to the other, where they share a corner.
+// Leaves the place of the line, if its crypts are within reach, or 0.
+let gjE=0;
+function gutJoin(o,t,g,x,y,m){
+  gjE=0;
+  const W=1000*o.sh.L*o.cs;
+  for(let i=0;i<o.joins.length;i++){
+    const j=o.joins[i];let q=t-j.t;if(q>W/2)q-=W;else if(q<-W/2)q+=W;
+    if(abs(q)>1300)continue;
+    if(j.c&&m>1400)break;
+    const v=mx(0.01,j.c?m*j.c:(x-j.x)*j.a+(y-j.y)*j.b-j.k*g);   // (um into this tube)
+    if(v<160)gjE=j.e;
+    return mix(j.e+j.d*v,j.t+q,sstep(j.c?30:100,j.c?900:1100,v))}
+  return t
+}
+// Where the lining passes from one way of drawing to another: the nearest such place, or 0 if none is within reach.
+function gutEnd(t,reach){const T=vilO.ends;if(T)for(let i=0;i<T.length;i++)if(abs(t-T[i])<reach)return T[i];return 0}
+// The place along the lining at a sharp edge where two stretches of wall meet back to back (o.spur). The outline doubles back on itself there. On either side the place is
+// told from the straight wall, and round the edge from a line that follows the surface.
+function gutSpur(S,x,y,t){
+  const X=x/1000,Y=y/1000,P=S.pts,n=P.length,a=X-P[0],b=Y-P[1],c=X-P[n-2],d=Y-P[n-1];
+  if(a*a+b*b>0.64)return t;
+  const u=-1000*(a*S.ux+b*S.uy),v=1000*(c*S.vx+d*S.vy);   // (um beyond the edge along either wall)
+  if(u<0&&v<0)return S.t0+1000*mx(0,mn(S.L,cvAlong(S,X,Y,S.L/2)));
+  return v<0||u>=0&&X-Y<P[n-2]-S.mid?mix(S.t0-u,t,sstep(250,450,u)):mix(S.t1+v/S.k,t,sstep(150,400,v))
+}
+// Round the edge: a single row of cells over the lamina propria.
+function gutEdge(t,g,px,x,y,tm,gob,S){
+  if(g<0){gLab='Lumen';return}
+  const q=t-S.t0,L=1000*S.L,near=mn(q,L-q);
+  if(g<23){
+    gLab='Surface epithelium';levelCell(q,L-q,L,6.4);
+    colK=2;colCell(2e5+shC,shF,g,23,px,mn(shW,6.8),gob,49,0.6,0.05,g);
+    if(g<1.7)oE+=0.3*det(px,0.5,2.5);return}
+  if(g>tm-38){gLab='Muscularis mucosae';smusCoat(x,g,px,g-tm+38,tm-g);return}
+  if(px<CELL_PX&&(g<36||near<16||g>tm-50))cellEdge=true;
+  gLab='Lamina propria';lamina(x,y,px)
 }
 // Distance along an outline is told by its nearest point, and beside a corner of its polyline that is one and the same for a whole wedge. Out in the lumen, as
 // far off as the tip of a villus, the count then moves in steps. Here each point of the grid is placed by the normals to the outline, which turn smoothly from
@@ -55,7 +141,7 @@ function smoothCount(sh){
   // (only as far as the folds and villi reach, and the crypts on the other side)
   for(let k=0,j=0;j<ny;j++)for(let q=0;q<nx;q++,k++){
     const e=d[k];
-    if(e>0.6||e< -2.7||abs(e)>=band-1e-4)continue;
+    if(e>0.6||e< -2.9||abs(e)>=band-1e-4)continue;
     const X=x0+q*h,Y=y0+j*h,c=cs[k],w=sn[k];
     let s=atan2(w,c)/TAU*L;if(s<0)s+=L;
     let i=mn(n-1,floor(s/L*n));
@@ -157,7 +243,29 @@ function cryptOf(c){
   R[i+2]=top;R[i+3]=end;return i
 }
 // The nearest crypt to a point: how far outside its lumen the point lies. The lumen is a little wider in one place than in another.
-let cyI=0,cyC=0,cyX=0,cyTop=0,cyEnd=0;
+let cyI=0,cyC=0,cyX=0,cyTop=0,cyEnd=0,cyLong=0;   // (cyLong: the depth of its base at its own axis, by which its cells are counted)
+// On a lip of the ileocecal valve the mucosa thickens from that of the ileum to that of the colon. A crypt there is as long as the mucosa is deep at its own axis, t um
+// along the lining: its cells are counted along that length. lipD: 1 or -1 there, as the count runs, and 0 elsewhere; lipT: where the margin lies.
+let lipD=0,lipT=0,lipA=0,lipB=0;
+function gutLip(t,tm){return lipD?mix(lipA,lipB,sstep(-820,820,lipD*(t-lipT))):tm}
+// Where the bowel shares its wall with another tube its mucosa is thinner or thicker (o.mrg in the tube). How deep it is at the axis of the crypt c, um.
+function gutThin(o,c){
+  const small=o.muc===mucSmall,G=small?VC:CO,L=o.thin||(o.thin=new Float32Array(Math.ceil(o.sh.L*1000/G)+80));
+  if(c<0||c>=L.length)return o.tm;
+  if(!L[c]){
+    const P=o.sh.poly,C=o.sh.cum,n=P.length/2;let s=(small?c:c+0.5)*G/o.cs,i=0,k=n-1,v=o.tm;if(o.sK&&s>o.sK[0])s+=o.sK[1];
+    while(i<k){const m=(i+k+1)>>1;if(C[m]*1000<=s)i=m;else k=m-1}
+    const e=(i+1)%n,x=P[2*e]-P[2*i],y=P[2*e+1]-P[2*i+1],l=hyp(x,y)||1,u=s/1000-C[i],A=P[2*i]+x/l*u,B=P[2*i+1]+y/l*u,q=sdf(o.sh,A-y/l*0.17,B+x/l*0.17)>0?1:-1;
+    for(let h=0;h<2;h++){   // (told well down the crypt: its length depends on the thickness, so once more)
+      const d=0.00065*v*q,X=A-y/l*d,Y=B+x/l*d;v=o.tm;
+      for(const J of o.mrg||[]){
+        if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;
+        if(J.pyl){v=300+700*sstep(-1.5,2.5,pylorusBack(X,Y));continue}
+        const b=sdf(J.sh,X,Y)*1000,a=abs(b-sdf(o.sh,X,Y)*1000),lim=(J.sh.band-0.1)*1000,far=sstep(lim,lim-600,b);
+        if(b<lim)v=J.mt?mix(v,J.tm,sstep(J.mt,0,a)*far):mix(v,J.tm,(o.mrgW===undefined?0.5:o.mrgW)*sstep(o.mrgL||2500,0,a)*far)}}
+    L[c]=v}
+  return L[c]
+}
 let vilDeep=0;   // how much deeper than 300 um the mucosa is here: towards a junction with another tube the crypts are longer or shorter
 function cryptNear(t,g,edge){
   const m=floor(t/VC),R=cryR;let dl=1e9;
@@ -165,26 +273,26 @@ function cryptNear(t,g,edge){
     if(edge&&(c*VC-edge)*(t-edge)<0)continue;   // (none beyond the free margin of a lip)
     const i=cryptOf(c),x=t-R[i],r=R[i+1];let top=R[i+2],end=R[i+3];
     if(top>500)continue;
-    if(vilDeep){end+=vilIll===2?celRise(c*VC):vilDeep;top=mn(top,end-4)}   // (in celiac disease each crypt has a length of its own)
+    let long=end;if(vilDeep){const own=!vilIll&&!lipD;if(own)long+=gutThin(vilO,c)-300;end+=vilIll===2?celRise(c*VC):gutLip(c*VC,300+vilDeep)-300;top=mn(top,end-4);if(!own)long=end}   // (in celiac disease and on the valve each crypt has a length of its own)
     let d=hyp(x,mx(0,mx(top-g,g-end)))-r;if(vilFine)d-=0.24*r*sin(g/16.3+2.1*c);
-    if(R[i+5]&&!vilDeep){const d2=hyp(x,mx(0,mx(R[i+5]-g,g-R[i+6])))-r;if(d2<d){d=d2;top=R[i+5];end=R[i+6]}}
-    if(d<dl){dl=d;cyI=i;cyC=c;cyX=x;cyTop=top;cyEnd=end}}
+    if(R[i+5]&&!vilDeep){const d2=hyp(x,mx(0,mx(R[i+5]-g,g-R[i+6])))-r;if(d2<d){d=d2;top=R[i+5];long=end=R[i+6]}}
+    if(d<dl){dl=d;cyI=i;cyC=c;cyX=x;cyTop=top;cyEnd=end;cyLong=long}}
   return dl
 }
 // The cells of an open crypt, a whole number from the shoulder on one side round the base to that on the other. a, b: where these begin (um below the floor).
 function cryptOpenQ(g,x,k,end,a,b){
   const l=end-a+10*PI,m=end-b+10*PI,q=g>=end?atan2(x,g-end)*20:(x>0?1:-1)*(end-g+10*PI);
-  return 6.6*((q+l)/(l+m)*Math.round((l+m)/6.6)+k*148)
+  return 6.6*((q+l)/(l+m)*Math.round((l+m+2*(cyLong-end))/6.6)+k*148)
 }
 // ----- villi -----
 // Between two gaps lie one or two bodies: a villus, two that share a trunk, one cut free of its foot, or the stump of one with its upper part above it.
 // A gap has a middle line that leans and bends, much as its neighbours do. The two walls of a body keep their distances from the lines on either side of it,
 // so that neighbours never touch. All of this is worked out once and kept.
-const VLN=128,VHD=37,VBD=42,VLF=VHD+2*VBD,vilK=new Float64Array(VLN).fill(-1),vilR=new Float64Array(VLN*VLF);
+const VLN=128,VHD=38,VBD=42,VLF=VHD+2*VBD,vilK=new Float64Array(VLN).fill(-1),vilR=new Float64Array(VLN*VLF);
 // The head of a record. 0, 1: where the gaps begin; 2 to 5: lean and bend of their lines; 6: kind (0 one villus, 1 a cleft between two, 2 a stump, where the
 // villus leaves the section, and a piece above it, where it comes back, 4 none); 7: number of the first crypt, 8 of the last; 9: height of the middle of the round end of the cleft, or between
 // stump and piece; 10: place of the cleft; 11: its share of the way between the gaps; 12: its half-width. From 14 and from 24 the two feet (see vilFoot).
-// 13: the share of goblet cells. 34, 35: slope and shift of the cleft at its round end.
+// 13: the share of goblet cells. 34, 35: slope and shift of the cleft at its round end. 36: how severe the disease is there. 37: how sharply the wall bends, in steps.
 // A body. 0: height; 1: where its taper ends; 2: middle of its round end; 3 to 8 the left wall: line, share of the way between the gaps, distance from the
 // line, taper, two phases; 9 to 14 the right wall; 15, 16: the lines at the round end; 17: slope of the axis there; 18, 19: distances from the lines there;
 // 20: how the width follows a bend of the wall; 21: middle of the round lower end, or -1; 22 to 26 the same as 15 to 19 there; 27, 28: cells of either row;
@@ -199,7 +307,7 @@ function vilLines(k,z){   // where the lines of the two gaps run at the height z
 let vlA=0,vlB=0,vlP=0,vlQ=0;
 // The walls of a body are asked about at almost every point. For the closer views (vilFine) they are worked out once, every 8 um up its height. From farther off
 // their ripple is finer than a pixel and is left out.
-const VWN=88,vwT=new Float32Array(VLN*2*VWN*6),vwK=new Uint8Array(VLN*2);
+const VWN=136,vwT=new Float32Array(VLN*2*VWN*6),vwK=new Uint8Array(VLN*2);
 let vilFine=true;
 function vilWall(k,m,z){
   if(!vilFine){vilWalls(k,m,z,1,false);return}
@@ -207,7 +315,7 @@ function vilWall(k,m,z){
   if(!vwK[b]){
     vwK[b]=1;
     for(let i=0,q=o;i<VWN;i++,q+=6){vilWalls(k,m,i*8,1,true);T[q]=wlL-vilR[k];T[q+1]=wlX;T[q+2]=wlS;T[q+3]=wrL-vilR[k];T[q+4]=wrX;T[q+5]=wrS}}
-  const u=mn(z,690)*0.125,i=u|0,f=u-i,q=o+i*6,g=1-f,x=vilR[k];
+  const u=mn(z,1074)*0.125,i=u|0,f=u-i,q=o+i*6,g=1-f,x=vilR[k];
   wlL=x+T[q]*g+T[q+6]*f;wlX=T[q+1]*g+T[q+7]*f;wlS=T[q+2]*g+T[q+8]*f;
   wrL=x+T[q+3]*g+T[q+9]*f;wrX=T[q+4]*g+T[q+10]*f;wrS=T[q+5]*g+T[q+11]*f
 }
@@ -237,7 +345,7 @@ function vilFeet(i,a,r,k){   // (k: 1, falling to 0 where the villi are short: t
 const vilTmp=VLN*VLF-VLF;   // (the last record is kept for feet that change from point to point)
 function vilSlot(c){
   let a=c;while(!vilGap(a))a--;
-  const o=vilO,key=(((a+64)*8192+o.seed)*2+(vilH>o.height-1?1:0))*2+vilIll,n0=((a*3+o.seed)&(VLN-1))%(VLN-1),k=n0*VLF;
+  const o=vilO,key=(((a+64)*8192+o.seed)*2+(vilH>o.height-1?1:0))*2+vilIll,n0=((a*5+floor(a/132)*37+o.seed)&(VLN-1))%(VLN-1),k=n0*VLF;
   if(vilK[n0]===key)return k;
   vilK[n0]=key;vwK[2*n0]=vwK[2*n0+1]=0;vilNew(k,a,o);return k
 }
@@ -249,7 +357,7 @@ function vilLine(i,c,o){
 // Where the villi are short their pattern stays simple: none is cut free of its foot there.
 function vilPlain(o,a,b){
   const L=o.low||(o.low=vilLow(o));
-  for(let c=a;c<=b;c++)if(L[c])return true;
+  for(let c=a;c<=b;c++)if(L[c]<1)return true;
   return false
 }
 function vilBare(o,a,b){
@@ -257,27 +365,40 @@ function vilBare(o,a,b){
   if(d)for(let i=0;i<d.length;i+=2)if(a>=d[i]&&b<=d[i+1])return true;
   return false
 }
+// For each crypt along the wall, the share of their height that villi keep there (jt in the tube): 1, or just less where they soon begin to shorten.
 function vilLow(o){
-  const L=new Uint8Array(Math.ceil(o.sh.L*1000/VC)+80);
-  if(!o.mrg&&!o.valve)return L;
-  const P=o.sh.poly,C=o.sh.cum,n=P.length/2;
+  const L=new Float32Array(Math.ceil(o.sh.L*1000/VC)+80).fill(1);
+  if(!o.mrg)return L;
+  const P=o.sh.poly,C=o.sh.cum,n=P.length/2;let was=-1,had=1;
   for(let i=0;i<n;i++){
     const j=(i+1)%n,l=C[i+1]-C[i],m=Math.ceil(l/0.06);
     for(let q=0;q<m;q++){
-      const X=P[2*i]+(P[2*j]-P[2*i])*q/m,Y=P[2*i+1]+(P[2*j+1]-P[2*i+1])*q/m;let low=false;
-      for(const J of o.mrg||[]){
+      const X=P[2*i]+(P[2*j]-P[2*i])*q/m,Y=P[2*i+1]+(P[2*j+1]-P[2*i+1])*q/m;let v=1;
+      for(const J of o.mrg){
         if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;
-        const lim=(J.sh.band-0.1)*1000,e=J.ee,to=J.j1||(e?9000:mn(6800,lim-700));
-        if((e?abs((X-e[0])*e[2]+(Y-e[1])*e[3])*1000:sdf(J.sh,X,Y)*1000)<to+500)low=true}
-      if(low){const s=(C[i]+l*q/m)*1000,c=floor((o.sK?sKs(o.sK,s):s)*(o.cs||1)/VC);for(let e=-1;e<2;e++)if(L[c+e]!==undefined)L[c+e]=1}}}
+        const lim=(J.sh.band-0.1)*1000,e=J.ee,to=J.j1||(e?9000:mn(6800,lim-700)),d=e?abs((X-e[0])*e[2]+(Y-e[1])*e[3])*1000:sdf(J.sh,X,Y)*1000;
+        if(d<to+500)v=mn(v,mn(0.9999,o.valve?1:sstep(J.j0||(e?1500:900),to,d)))}
+      const s=(C[i]+l*q/m)*1000,c=(o.sK?sKs(o.sK,s):s)*(o.cs||1)/VC;
+      for(let k=Math.ceil(was);k<=c;k++)if(k>=0&&k<L.length)L[k]=was<0?v:mix(had,v,(k-was)/(c-was||1));
+      was=c;had=v}}
   return L
 }
+function vilShare(o,t){
+  const L=o.low||(o.low=vilLow(o)),u=t/VC,i=floor(u);
+  return i<0||i>L.length-2?1:mix(L[i],L[i+1],u-i)
+}
 // How sharply the folded wall bends at t (per um, above 0 in a valley, where the villi draw together towards their tips). In a tight valley they are shorter.
+let vbSlope=0,vbRoom=0;   // (how steeply the fold rises there, and how much room there is beyond it)
+function vilFold(o,s,r){   // how high the fold stands at s (r: the same place as its outline is counted)
+  const h=foldRoom(o,r,o.fA,0,o.tight>0);
+  return h*(0.5+0.5*sin(TAU*s/o.fP+2.4*vn1pd(s/o.fP*0.5,o.fN/2,o.seed)))
+}
 function vilBend(o,t){
-  const s=t/o.cs,r=o.sK&&s>o.sK[0]?s+o.sK[1]:s;let k=o.bend?foldBend(o,r):0;
+  const s=t/o.cs,r=o.sK&&s>o.sK[0]?s+o.sK[1]:s;let k=o.bend?foldBend(o,r):0;vbSlope=0;vbRoom=1e4;
   if(o.fA&&o.sh.poly){
-    const h=foldRoom(o,r,o.fA,0,false),p=TAU*s/o.fP+2.4*vn1pd(s/o.fP*0.5,o.fN/2,o.seed),d=(TAU+1.2*vnD)/o.fP,e=h*0.5*cos(p)*d;
-    k=k/mx(0.4,1-h*(0.5+0.5*sin(p))*k)-h*0.5*sin(p)*d*d/(1+e*e)**1.5}
+    const f=vilFold(o,s,r),a=vilFold(o,s-120,r-120),b=vilFold(o,s+120,r+120),e=(b-a)/240;
+    vbSlope=e;vbRoom=1000*(CLV+o.clr[mx(0,mn(o.clr.length-1,floor(r/(o.sh.L*1000)*o.clr.length)))])-f;
+    k=k/mx(0.4,1-f*k)+(a+b-2*f)/14400/(1+e*e)**1.5}
   return k
 }
 function vilNew(k,a,o){
@@ -292,8 +413,13 @@ function vilNew(k,a,o){
     ar=n===2?17.5+10*z(3):kind===1?21+(n===3?8:20)*z(3):n===3?24+25*z(3):28+27*z(3);
   if(n===4&&kind!==1&&z(4)<0.5){const e=9*z(5);al+=e;ar+=9-e}
   if(ill){R[k+13]*=1-(vilIll===2?0.42:0.72)*ill;al=mix(al,17+0.35*(al-17),ill);ar=mix(ar,17+0.35*(ar-17),ill)}   // (broad and short, with few goblet cells)
-  const tall=h*(0.665+0.345*z(6))*(vilIll===2&&ill?mix(1-0.42*ill,0.2,flat):1-ill*(0.62+0.22*z(12))),H=mn(mn(o.vil-6-(vilIll===2?celRise((T0+T1)/2):0),0.5/mx(1e-4,vilBend(o,(T0+T1)/2))),mx(tall*(1+0.24*(vnoise(a*VC/1700,s*0.618,1956)-0.5)),ill?(W-al-ar)/2+26:0)),room=W-al-ar-63,
+  // As tall as the villi of this bowel are, unless a bend of the wall or the space in front of it leaves less room (and in celiac disease they begin higher up).
+  const bend=vilBend(o,(T0+T1)/2);R[k+37]=Math.round(bend*4e4);
+  const free=mn(mn(0.5/mx(1e-4,bend),vbRoom-40),o.vil-6-(vilIll===2?celRise((T0+T1)/2):0)),
+    tall=(vilIll===2&&ill?mix(h,550,sstep(0,0.3,ill)):h)*(0.665+0.345*z(6))*(vilIll===2&&ill?mix(1-0.42*ill,0.2,flat):1-ill*(0.62+0.22*z(12)))*(1+0.24*(vnoise(a*VC/1700,s*0.618,1956)-0.5)),
+    H=mn(free,mx(tall,ill?(W-al-ar)/2+26:0)),room=W-al-ar-63,
     most=mn(n===2?4:n===3?14:25,room/2),fan=kind===1?9:n===2?7:n===3?20:23;
+  if(free<(W-al-ar)/2+30)kind=4;
   let el=mn(most,most-fan*z(7)),er=mn(most,most-fan*z(8));
   if(ill){el=mn(el,0.05*H);er=mn(er,0.05*H)}   // (a short one hardly tapers)
   const m=k+VHD,M=m+VBD,ph=i=>TAU*z(i),
@@ -381,7 +507,7 @@ function vilAt(t,g,edge){
   vlN=k/VLF;vlK=vilK[vlN];vlS=own;
   const kind=R[k+6];let m=k+VHD;
   vRec=k;
-  if(kind===4||edge&&(R[k]-edge)*(R[k+1]-edge)<0){vilFloor(t,g,k,edge);return}
+  if(kind===4||vilEnds(k,edge)){vilFloor(t,g,k,edge);return}
   if(kind===2&&z>R[k+9]||kind===1&&t>R[k+10]+(z>20?mix(vlA,vlB,R[k+11]):0))m+=VBD;
   const low=R[m+21];
   if(low>=0&&z<=0){vilFloor(t,g,k,0);return}
@@ -477,9 +603,10 @@ function vilFootAt(i,c,g,y,r,at){
 }
 // The floor where no villus stands: between two crypts that open side by side, or up to a margin (edge).
 // vX and vnY then count um from either shoulder.
+function vilEnds(k,edge){return !!edge&&(vilR[k]-edge)*(vilR[k+1]-edge)<0}   // does the lining end between these two gaps?
 function vilFloor(t,g,k,edge){
-  const R=vilR;let el=t-R[k],er=R[k+1]-t;
-  if(edge){if(R[k]<edge)er=1e4+edge-t;else el=1e4+t-edge}
+  const R=vilR;let el=t-R[k],er=R[k+1]-t;edge=vilEnds(k,edge)?edge:0;
+  if(edge){if(t<edge)er=1e4+edge-t;else el=1e4+t-edge}   // (beyond its end there is no crypt)
   const l=el<er,c=l?el:er,r0=R[k+23],r1=R[k+33],a=(l?r0:r1)+24-c,b=24-g;
   vnSide=l?0:1;vnBody=-1;vFoot=0;vnMid=0;
   if(a<=0){vZone=2;vD=g;vX=el-r0-24;vnY=er-r1-24;if(edge){if(l)vnY=edge-t;else vX=t-edge}}
@@ -577,8 +704,8 @@ function vilLamina(x,y,px,t,g,tm,edge){
   oE+=secDetail?0.3+0.166*speck(x*0.05-y*0.06,y*0.27+x*0.21)*secDetail:0.3;
   const w=det(px,1.35,5.5);let n=0;
   if(w){
-    // Over a bend of the wall each villus keeps its own width, and so do the cells in it.
-    const R=vilR,k=vRec,up=g<-18,T=up?(R[k]+R[k+1])/2:0,bend=up&&vilKap?Math.round(vilKap*4e4):0,kap=vilKap;
+    // Over a bend of the wall each villus keeps its own width, and so do the cells in it. (One measure for the whole villus: a step within it would cut them.)
+    const R=vilR,k=vRec,up=g<-18,T=up?(R[k]+R[k+1])/2:0,bend=up?R[k+37]:0,kap=vilKap;
     vilKap=bend/4e4;
     const u=bend?T+(t-T)*vilScale(g):t;
     if(ill)illCells(u,g);else voro(u,g,10.6,0.59,132);
@@ -601,7 +728,9 @@ function crypt23(g,q,dl,px,gob,k,base,left,v,x,y){
 }
 function mucSmall(t,g,px,x,y,tm,height,gob,edge){
   vilH=height;
-  if(obOn){mucSmallRows(t,g,px,x,y,tm,height,gob);return}
+  if(obOn&&t>vilO.tilt[0]&&t<vilO.tilt[1]){mucSmallRows(t,g,px,x,y,tm,height,gob);return}
+  if(!edge)edge=gutEnd(t,300);
+  if(vilO.spur&&t>vilO.spur.t0&&t<vilO.spur.t1-60){gutEdge(t,g,px,x,y,tm,gob,vilO.spur);return}
   vilDeep=tm-300;vilKap=vilCurve(vilIll===2?g-vilDeep:g);vilFine=px<6;
   const R=vilR,o=vilO;let k=0,m=-1;
   if(g<62){
@@ -634,9 +763,9 @@ function mucSmall(t,g,px,x,y,tm,height,gob,edge){
       const i=cyI,c=cyC,open=cyTop<0;let q;
       if(open){
         // The row of cells runs from one shoulder to the other, which may lie at different depths.
-        const a=vilSlot(c-1),b=vilSlot(c),h=(n,f)=>vilJ<1||R[n+6]===4?24:R[f+2];
+        const a=vilSlot(c-1),b=vilSlot(c),h=(n,f)=>vilJ<1||R[n+6]===4||vilEnds(n,edge)?24:R[f+2];
         q=cryptOpenQ(g,cyX,c,cyEnd,h(a,a+24),h(b,b+14))
-      }else q=cryptQ(g,cyX,c,cyEnd,cyTop);
+      }else q=cryptQ(g,cyX,c,cyEnd,cyTop,false,cyLong);
       crypt23(g,q,d,px,gob*(0.7+0.6*h2(c,o.seed,1976))*(vilIll?1-(vilIll===2?0.42:0.72)*illMuch(c*VC):1),c,cyEnd-vilDeep>190?cyEnd+4-cryR[i+4]:1e9,cyX<0,0,x,y);
       return}}
   const mm=gutMM(o,t,38);
@@ -648,33 +777,82 @@ function mucSmall(t,g,px,x,y,tm,height,gob,edge){
 }
 // Where the tube leaves the plane of section (see mucColon) villi and crypts stand in staggered rows round the wall too, and each row has its own part of the
 // pattern. The row in the plane has the one it would have there anyway. Each villus is a leaf, broader round the wall than along it.
-let roX=0,roW=0,roY=0,roR=0,roF=0,roK=0,roM=0;   // um from the middle of the villus; its half-width here; height of the middle of its round end, radius of that; its half-width at the foot; where it is kept
+let roX=0,roW=0,roY=0,roR=0,roF=0,roK=0,roM=0,roV=1,roQ=0;   // um from the middle of the villus; its half-width here; height of the middle of its round end, radius of that; its half-width at the foot; where it is kept; how much broader it is round the wall than along it (1/roV); the radius of its end on an even wall
 let rwR=0,rwU=0,rwY=0,rwW=0;   // the same of the villus being drawn, and how far from its axis the hollow at its foot lies: for the rings of cells (bcRadius)
-function vilRod(t,g){
-  const z=-g,R=vilR,sg=vilScale(g),j=vilJ;let k=vilSlot(floor((z>20?t-vilShift(vilO,t,z):t)/VC));
+let roJ=1;   // the share of its height that it keeps near a junction: one for the whole villus, so that the rings of its cells can be counted
+function vilRod(t,g,at){   // (at: how far along the wall from there its part of the pattern was taken)
+  const z=-g,R=vilR,sg=vilScale(g);let k=vilSlot(floor((z>20?t-vilShift(vilO,t,z):t)/VC));
   for(let i=0;i<4;i++){
     if(z>20)vilLines(k,z);else vlA=vlB=0;
     if(t<R[k]+vlA)k=vilSlot(R[k+7]-1);
     else if(t>=R[k+1]+vlB)k=vilSlot(R[k+8]);
     else break}
-  if(R[k+6]===4)return false;
-  const m=k+VHD,y=R[m+2],top=z>y;
-  roR=(R[m+16]-R[m+19]-R[m+15]-R[m+18])/2/hyp(1,R[m+17]);
-  roY=y-R[m]*(1-j);roF=(R[k+1]-R[k]-R[m+5]-R[m+11])/2;roK=k;roM=m;
-  vilWalls(k,m,top?y:mx(0,z),1,true);
-  const a=wlL+wlX,b=wrL-wrX;
-  roX=(t-(a+b)/2)*sg;roW=(b-a)/2;
+  const kind=R[k+6],e=gutEnd(t-at,700);
+  if(kind===4)return false;
+  if(e){vilLines(k,R[k+VHD]);if(R[k]+mn(0,vlA)-at<e&&R[k+1]+mx(0,vlB)-at>e)return false}   // (nor does one stand or lean across the place where the wall begins to tilt)
+  // Towards a junction the villus is cut short, and its end is as wide as it is there. Of two halves beside a cleft one is drawn, and what the plane of the
+  // other lining cuts free of its foot is one whole villus here.
+  roJ=vilShare(vilO,(R[k]+R[k+1])/2-at);
+  const m=k+VHD+(kind===2?VBD:0);
+  if(at)roJ=mn(roJ,vilTall(vilO,(R[k]+R[k+1])/2-at)/R[m]);
+  const y=R[m+2]-R[m]*(1-roJ);
+  if(roJ===1){wlL=R[m+15];wrL=R[m+16];wlS=wrS=R[m+17];wlX=R[m+18];wrX=R[m+19]}   // (kept with the villus)
+  else vilWalls(k,m,mx(0,y),1,false);
+  const la=wlL,lb=wrL,lean=(wlS+wrS)/2,c=vilKap&&y>18?mx(0.3,1-vilKap*y*sstep(18,60,y)):1;   // (on a bend of the wall it is wider or narrower: see vilEnd)
+  let a=wlX,b=wrX,h=hyp(1,lean);
+  roQ=(lb-la-a-b)/2/h;
+  if(c!==1){const d=(c-1)*R[m+20];a=mx(5,a+d);b=mx(5,b+d)}
+  roR=((lb-la)*c-a-b)/2/h;roY=y;roK=k;roM=m;
+  roF=((kind===1?R[k+10]-R[k+12]:R[k+1]-R[m+11])-R[k]-R[m+5])/2;
+  const v=mx(0.4,mx(roF+8,roQ+2)/107);   // (so that it ends short of the next row, whatever its breadth on a bend)
+  if(z>y){roX=((t-(la+lb)/2-(a-b)/2/c)*sg-lean*(z-y))/h;roW=roR;roV=v*roR/roQ;return true}   // (across its axis, which may lean)
+  vilRodWalls(k,m,z,y,roJ);a=wlX;b=wrX;h=hyp(1,(wlS+wrS)/2);
+  const w=wrL-wlL-a-b;
+  if(sg!==1){const d=(sg-1)*R[m+20];a=mx(5,a+d);b=mx(5,b+d)}
+  const ul=(t-wlL)*sg-a,ur=(wrL-t)*sg-b;
+  roX=(ul-ur)/2/h;roW=(ul+ur)/2/h;roV=v*(ul+ur)/w;
   return true
 }
+// Its walls at the height z. Their outline ripples, but not beside its round end, at y. j: the share of its height that it keeps.
+function vilRodWalls(k,m,z,y,j){
+  z=mx(0,z);
+  if(j===1){vilWall(k,m,z);return}
+  const f=sstep(4,60,y-z);
+  if(f<1)vilWalls(k,m,z,1,false);
+  if(f>0){
+    const a=wlX,b=wrX,p=wlS,q=wrS;vilWalls(k,m,z,1,true);
+    if(f<1){wlX=mix(a,wlX,f);wrX=mix(b,wrX,f);wlS=mix(p,wlS,f);wrS=mix(q,wrS,f)}}
+}
+// How tall a villus can be there, above a bend of the wall (see vilNew). Kept for each crypt along the tilted stretch.
+function vilTall(o,t){
+  const n=Math.round(t/VC),L=o.tall||(o.tall=new Float32Array(Math.ceil(o.sh.L*1000/VC)+80));
+  if(n<0||n>=L.length)return 1e3;
+  if(!L[n]){const b=vilBend(o,n*VC);L[n]=mx(1,mn(0.5/mx(1e-4,b),vbRoom-40))}
+  return L[n]
+}
+// Half the girth of such a rod at the height z.
+function vilRodWide(k,m,z,y,j){vilRodWalls(k,m,z,y,j);return (wrL-wrX-wlL-wlX)/2/hyp(1,(wlS+wrS)/2)}
+// Does a villus stand over the mouth of crypt c of row j, or so near that the crypt would open into its foot? Found once for each crypt.
+const obuK=new Float64Array(512).fill(-1),obuV=new Uint8Array(512);
+function obCryptAt(j,sd){return (j||sd?VS*(j*13+sd*31+5):0)-(j&1)*VC*0.5}   // (how far along the wall from there a row of crypts has its pattern, and a row of villi)
+function obVillusAt(j,sd){return (j||sd?VS*(j*11+sd*29+3):0)-(j&1)*93}
+function obUnder(c,j,sd){
+  const n=(c*7+j*61+sd*29+vilO.seed*3)&511,key=(((c+4096)*128+j)*2+sd)*8192+vilO.seed;
+  if(obuK[n]===key)return obuV[n];
+  const t=cryR[cryptOf(c)]-obCryptAt(j,sd),v=j*obRow(VC*0.866),P=obRow(220),j0=Math.round(v/P);let r=0;
+  for(let q=mx(0,j0-1);q<=j0+1;q++){const at=obVillusAt(q,sd);if(vilRod(t+at,0,at)&&roW-hyp(roX,(v-q*P)*roV)>-17)r=1}
+  obuK[n]=key;obuV[n]=r;return r
+}
 function mucSmallRows(t,gm,px,x,y,tm,height,gob){
-  vilKap=gm<-1?(tSc-1)/gm:0;vilDeep=0;
-  const R=vilR,z=-gm;let best=-1e9,X=0,V=0,Y=0,r=0,W=0,F=0,k=0,m=-1,K=0.46;
+  vilKap=gm<-1?(tSc-1)/gm:0;vilDeep=0;vilFine=px<6;
+  const R=vilR,z=-gm;let best=-1e9,X=0,V=0,Y=0,r=0,r0=0,W=0,F=0,k=0,m=-1,K=0.46,J=1;
   {const Pr=obRow(220);
     for(let sd=0;sd<2;sd++){if(sd&&obVm-obV>140)break;const vv=sd?obV2:obV,tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
-      for(let j=j0-1;j<=j0+1;j++){const dv=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dv)>150)continue;
-        if(!vilRod(tt-(j&1)*93+(j||sd?VS*(j*11+sd*29+3):0),gm))continue;
-        const dj=dv*mx(0.4,roF/107),q=hyp(roX,dj),e=z>roY?roR-hyp(q,z-roY):roW-q;
-        if(e>best){best=e;X=roX;V=dj;K=mx(0.4,roF/107);Y=roY;r=roR;W=roW;F=roF;k=roK;m=roM}}}}
+      for(let j=j0-1;j<=j0+1;j++){const dv=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dv)>(gm< -30?118:150))continue;   // (none is broader than that; on the floor the nearest counts)
+        const at=obVillusAt(j,sd);
+        if(!vilRod(tt+at,gm,at))continue;
+        const dj=dv*roV,q=hyp(roX,dj),e=z>roY?roR-hyp(q,z-roY):roW-q;
+        if(e>best){best=e;X=roX;V=dj;K=roV;Y=roY;r=roR;r0=roQ;W=roW;F=roF;k=roK;m=roM;J=roJ}}}}
   // Towards a junction it is the rod that shortens: the end stays round. Shorter than its own half-width, it is the top of that round end, a low mound.
   const rv=hyp(X,V),U=Y<8?sqrt(mx(0,(r+8)*(r+8)-(8-Y)*(8-Y))):F+8;
   let di=best,zone=0;
@@ -682,16 +860,18 @@ function mucSmallRows(t,gm,px,x,y,tm,height,gob){
   else if(gm>=-8){
     if(rv>=U){di=gm;zone=2}
     else if((gm+8)*U>=(U-rv)*mx(0,8-Y)){di=hyp(U-rv,gm+8)-8;zone=1}}
-  rwR=r;rwU=U;rwY=Y;rwW=W;
-  let dcap=1e9,kc=0,dxc=0,dvc=0,tc=0,ec=0,rl=4.2,pz=0;
+  rwR=r0;rwU=U;rwY=Y;rwW=W;
+  let dcap=1e9,kc=0,dxc=0,dvc=0,tc=0,ec=0,rl=4.2,pz=0;const rim=gutEnd(t,80);
   if(gm>-18){const Pr=obRow(VC*0.866),C=cryR;
     for(let sd=0;sd<2;sd++){if(sd&&obVm-obV>40)break;const vv=sd?obV2:obV,tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
       for(let j=j0-1;j<=j0+1;j++){const dj=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dj)>40)continue;
-        const tj=tt-(j&1)*VC*0.5+(j||sd?VS*(j*13+sd*31+5):0),c0=Math.round(tj/VC);
+        const tj=tt+obCryptAt(j,sd),c0=Math.round(tj/VC);
         for(let c=c0-1;c<=c0+1;c++){
           const i=cryptOf(c),dx=tj-C[i],q=hyp(dx,dj),o=C[i+1];let top=C[i+2],end=C[i+3];
           if(top>500)continue;
-          let d=hyp(q,mx(0,mx(top-gm,gm-end)))-o;
+          if(q>o+40||rim&&!sd&&abs(t-dx-rim)<30)continue;   // (none where the wall begins to tilt)
+          if(top<0&&obUnder(c,j,sd))top=mn(end-4,58+30*h2(c,j,2091));   // (a crypt under a villus does not reach the floor)
+          let d=hyp(q,mx(0,mx(top<0?-gm:top-gm,gm-end)))-o;
           if(C[i+5]){const d2=hyp(q,mx(0,mx(C[i+5]-gm,gm-C[i+6])))-o;if(d2<d){d=d2;top=C[i+5];end=C[i+6]}}
           if(d<dcap){dcap=d;kc=c;dxc=dx;dvc=dj;tc=top;ec=end;rl=o;pz=C[i+4]}}}}}
   const turn=tc<0&&dcap<SHR&&di<SHR&&di>0;
@@ -710,15 +890,19 @@ function mucSmallRows(t,gm,px,x,y,tm,height,gob){
     gLab=gm<0?'Villus epithelium':'Surface epithelium';
     if(turn)shoulderRing(rl,a,kc,px,0.86*gob,49,0.6);
     else if(zone===2){brick(t,obV,6.4);
-      colK=0;colCell(bkC,hyp(bkU,bkV),d,23,px,6.4,gob,49,0.6,m>=0&&hyp(X-bkU,V-K*bkV)<U+2.6||tc<0&&hyp(dxc-bkU,dvc-bkV)<rl+SHR+2.6?-1:0.082,d)}
+      colK=0;colCell(bkC,hyp(bkU,bkV),d,23,px,6.4,gob,49,0.6,m>=0&&hyp(X-bkU,V-K*bkV)<U+2.6||tc<0&&hyp(dxc-bkU,dvc-bkV)<rl+SHR+2.6||rim&&abs(t-bkU-rim)<3.4?-1:0.082,d)}
     else{
       // Rings from the tip of the villus to the edge of the hollow at its foot.
-      const n=bcTurn(),h=mx(6,r-14),q1=h*n+mx(0,Y-8),L=q1+n*25,w=L/(mx(1,Math.round(L/6.4-0.5))+0.5),
+      const n=bcTurn(),h=mx(6,r0-14),q1=h*n+mx(0,Y-8),L=q1+n*25,w=L/(mx(1,Math.round(L/6.4-0.5))+0.5),
         q=zone?q1+(atan2(gm+8,U-rv)-PI/2+n)*25:z>Y?h*atan2(rv,z-Y):h*PI/2+Y-z,i=Math.round(q/w),c=i*w;
+      // (a ring counts its cells by the girth of the villus at its own middle)
+      if(c>h*n&&c<q1)rwW=vilRodWide(k,m,Y-c+h*n,Y,J);
       ringCell(i,q-c,vilRing(c),atan2(V,X),R[k+7]);
-      rgW=w;colK=6;colCell(bkC,hyp(bkU,bkV),d,23,px,6.4,gob*R[k+13],2*R[k+7]+50,0.6,0.082,d)}
+      // (beside the mouth of a crypt its own rings take over, and no nucleus is cut there)
+      const e=rgA-(rgR?bkV/rgR:0),cut=tc<0&&q>q1-20&&hyp(rgR*cos(e)-X+dxc,(rgR*sin(e)-V)/K+dvc)<rl+SHR+2.6;
+      rgW=w;colK=6;colCell(bkC,hyp(bkU,bkV),d,23,px,6.4,gob*R[k+13],2*R[k+7]+50,0.6,cut?-1:0.082,d)}
     if(d<1.7)oE+=0.3*det(px,0.5,2.5);return}
-  if(px<CELL_PX&&(d<32||gm>tm-44))cellEdge=true;
+  if(px<CELL_PX&&(d<32||gm>tm-44||rim&&abs(t-rim)<12))cellEdge=true;
   if(gm<8&&m>=0){
     gLab='Villus core';
     const l=R[m+29];
@@ -738,7 +922,7 @@ function vilCover(t,g,px,height,edge){
   if(g>=0)return 1;
   const far=vilMean(-g/height/vilJ/(vilIll?1-0.73*illMuch(t):1));
   if(px>=105||obOn)return far;
-  vilH=height;vilKap=vilCurve(vilIll===2?g-celRise(t):g);vilFine=px<6;vilAt(t,g,edge);
+  vilH=height;vilKap=vilCurve(vilIll===2?g-celRise(t):g);vilFine=px<6;vilAt(t,g,edge||gutEnd(t,300));
   return mix(far,aa(vD,px),sstep(105,26,px))
 }
 function vilMean(u){return 0.46*sstep(1.06,0.6,u)+0.05*sstep(0.15,0,u)}
@@ -778,7 +962,7 @@ function gutTone(small,g,px,c,tm,t){
   if(small&&g<0){gtH=(0.162+ill)*c;gtE=0.36*c;gtY=0.028*c;return}
   if(!small&&px<60&&g>0&&!obOn){
     const k=floor(t/CO),q=colCrypt(k);
-    c*=1+sstep(60,20,px)*(0.14-1.05*aa(-colDist(q,t-(k+0.5)*CO-coR[q],g,tm),px))}
+    c*=1+sstep(60,20,px)*(0.14-1.05*aa(-colDist(q,t-(k+0.5)*CO-coR[q],g,colDeep(k,tm)),px))}
   gtMean(small?gtSmall:gtColon,g>tm/2?g+(small?300:520)-tm:g,px);   // (the deeper half is counted from the base)
   gtH=(gtH+ill)*c;gtE*=c;gtY*=c
 }
@@ -836,6 +1020,12 @@ function colCrypt(k){
   else{R[i+4]=0.14+0.2*e;R[i+5]=R[i+4]+0.16+0.06*h2(k,6,1980)}
   return i
 }
+// How deep the mucosa is at the axis of the crypt in slot k, if it is tm at the point that asks. Where it thins towards another tube a crypt has one depth throughout.
+function colDeep(k,tm){
+  if(lipD)return gutLip((k+0.5)*CO,tm);
+  if(tm===vilO.tm||obOn)return tm;
+  const v=gutThin(vilO,k);return v!==vilO.tm&&abs(v-tm)<8?v:tm   // (elsewhere it thins for reasons of its own, as towards the anal canal)
+}
 // How far a point lies outside the lumen of the crypt in slot k, x um from its axis. Leaves the ends of the profile it is nearest to.
 let coTop=0,coEnd=0;
 function colDist(i,x,g,tm){
@@ -847,8 +1037,8 @@ function colDist(i,x,g,tm){
 }
 // Match the rounded ends of the crypts. Between two adjacent crypts either one can limit the size of a stromal cell.
 function cryptRoom(t,g,tm){
-  const k=floor(t/CO),x=t-(k+0.5)*CO,i=colCrypt(k),s=x>0?1:-1,d=colDist(i,x-coR[i],g,tm),j=colCrypt(k+s);
-  return mn(mn(g-21,tm-gutMM(vilO,t,42)-1-g),mn(d,colDist(j,x-s*CO-coR[j],g,tm))-21)
+  const k=floor(t/CO),x=t-(k+0.5)*CO,i=colCrypt(k),s=x>0?1:-1,d=colDist(i,x-coR[i],g,colDeep(k,tm)),j=colCrypt(k+s);
+  return mn(mn(g-21,tm-gutMM(vilO,t,42)-1-g),mn(d,colDist(j,x-s*CO-coR[j],g,colDeep(k+s,tm)))-21)
 }
 function colonLamina(x,y,px,t,g,tm,edge){
   // Where the mucosa leaves the plane the glands have a second coordinate.
@@ -880,7 +1070,7 @@ function mucColon(t,gm,px,x,y,tm,edge){
       for(let j=j0-1;j<=j0+1;j++){const dj=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dj)>40)continue;
         const tj=tt-(j&1)*CO*0.5,q=floor(tj/CO),m=q+j*7919+sd*3571,n=colCrypt(m),u=tj-(q+0.5)*CO-R[n],e=colDist(n,hyp(u,dj),gm,tm);
         if(e<best){best=e;k=m;i=n;dx=u;dv=dj}}}}
-  dc=colDist(i,obOn?hyp(dx,dv):dx,gm,tm)-0.17*R[i+1]*sin(gm/24+2.1*k);
+  dc=colDist(i,obOn?hyp(dx,dv):dx,gm,colDeep(k,tm))-0.17*R[i+1]*sin(gm/24+2.1*k);
   const rl=R[i+1],end=coEnd,top=coTop,open=top<0,gob=0.55*R[i+6];
   if(obOn){
     const r=hyp(dx,dv),a=atan2(dv,dx),turn=open&&dc<SHR&&gm<SHR;

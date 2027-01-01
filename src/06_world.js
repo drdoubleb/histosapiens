@@ -62,7 +62,7 @@ function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra|
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
 function NEW(o){seedOff++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-seedOff,vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150,hold:null,fix:null,low:null,bare:null,cs:1,wrap:0,seam:0,calm:0,bend:null,tight:0},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-seedOff,vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150,hold:null,fix:null,low:null,thin:null,tall:null,tilt:null,ends:null,spur:null,folds:null,joins:null,bare:null,cs:1,wrap:0,seam:0,calm:0,bend:null,tight:0,flat:null},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
   if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
@@ -407,12 +407,12 @@ function buildCoronal(){
   const sma=NEW(add('Superior mesenteric artery',mkShape(strokeP([[8,704],[6.14,709.8],[4.8,715],[2.52,719.9]],
     radS([3.1,3.05,2.93,2.32,1.45]),0.38,true),1.2,0.15,true),0.55,vessel,{w:550,art:true}));
   const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
-    {seed:941,muc:mucSmall,height:550,gob:0.09,tm:300,tsm:900,vil:680,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
+    {seed:941,muc:mucSmall,height:800,gob:0.09,tm:300,tsm:900,vil:930,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
   {const b=bulge(duo.sh,5.5,-40.8,710.3,2.8,[4,6.5]);duo.pap=duo.sh;duo.papB=[-49000,700000,-32000,721000];duo.sh=b.sh;duo.bend=smoothCount(duo.sh);duo.calm=foldCalm(duo);duo.ext+=2.8;
    // Resume the old count between crypts, on the flat approach to the
    // outlet. Resetting at the end of the bulge cut through a villus.
    // The added length is just short of 32 crypt pitches (62 µm each).
-   duo.sK=[5130.5*62-(32*62-b.sK[1])/2,b.sK[1]]}   // the major duodenal papilla, on the medial wall of the second part (the ampulla opens at its tip: below)
+   duo.sK=[5130.5*62-(32*62-b.sK[1])/2,b.sK[1]];duo.flat=[312700,5000,7600,5600,9500]}   // the major duodenal papilla, on the medial wall of the second part (the ampulla opens at its tip: below)
   // Brunner glands fill the submucosa of the first and second parts, thin out along the third and are gone by the fourth.
   {const dC=mkCurve(crSpline([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],false,0.5),10,0.25),at=(X,Y)=>{curveAt(dC,X,Y);return cvS},l0=at(-41,724),l1=at(8,730.5);
    // Let the first lobules begin at different distances from the
@@ -425,9 +425,15 @@ function buildCoronal(){
   gastrinomas(duo);
   // The fourth part of the duodenum rises to the duodenojejunal flexure, below the body of the pancreas, and turns sharply forward and down as the
   // jejunum, which leaves the plane of section. Its wall has no Brunner glands; its circular folds stand taller and closer.
-  const jP=[[24.2,714.5],[26,709.8],[30,708.6],[35,712],[38.6,719],[40.2,727.5],[40,735]],jM={muc:mucSmall,height:650,gob:0.13,tm:300,tsm:400,tmp:700,tad:150,vil:680,fA:1700,cut:30,mH:0.175,mE:0.41};
+  const jP=[[24.2,714.5],[26,709.8],[30,708.6],[35,712],[38.6,719],[40.2,727.5],[40,735]],jM={muc:mucSmall,height:950,gob:0.13,tm:300,tsm:400,tmp:700,tad:150,vil:1090,fA:1700,cut:30,mH:0.175,mE:0.41};
   const jej=NEW(tubeOrg('Jejunum',ST(jP,[4.5,4.5,4.4,4.3,4.1,3.6,2.8],6,true),'gi',Object.assign({seed:956,fP:5200,axial:true},jM,tipF('Jejunum',jP,jM))));
   obSet(jej,jP,4.5,0.6,14,22);
+  // At the sharp inner edge of the flexure its outline doubles back on itself (see gutSpur). The line follows the surface round the edge, 12 um deep. The crypts end at t0
+  // and begin again at t1, um along the lining, on the far side k um apart for each um of it.
+  {const P=[29.4075,713.7737,29.4385,713.66,29.469,713.5501,29.4808,713.518,29.4991,713.4852,29.5274,713.4605,29.5633,713.4521,29.6,713.4457,29.6386,713.4411,29.66,713.4393,29.6806,713.4387],n=P.length,C=[0];
+   for(let i=2;i<n;i+=2)C.push(C[i/2-1]+hyp(P[i]-P[i-2],P[i+1]-P[i-1]));
+   const a=C[1],b=C[n/2-1]-C[n/2-2];
+   jej.spur={pts:P,cum:C,L:C[n/2-1],ux:(P[2]-P[0])/a,uy:(P[3]-P[1])/a,vx:(P[n-2]-P[n-4])/b,vy:(P[n-1]-P[n-3])/b,t0:35.5*62,t1:74.5*62,k:1.08,mid:713.84}}
   // The right kidney sits lower than the left, under the liver. The upper poles lean towards the spine, with a
   // thin layer of perirenal fat between each pole and the adrenal above its medial side.
   // In this plane an adrenal is a thin plate bent on itself: the right an inverted V, the left a crescent over the pole of its kidney. Its limbs are 4 to 6 mm
@@ -496,7 +502,7 @@ function buildCoronal(){
   // A representative gradient through the free loops, from taller jejunal villi
   // to shorter villi with more goblet cells in the distal ileum.
   const mobile=[];
-  for(const l of loops){const k=sstep(764,860,l[1]),p={muc:mucSmall,height:640-200*k,gob:0.13+0.075*k,tm:300,vil:680,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;mobile.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)])}
+  for(const l of loops){const k=sstep(764,860,l[1]),p={muc:mucSmall,height:950-510*k,gob:0.13+0.075*k,tm:300,vil:1090,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};if(maleOnly(l))p.sex=1;mobile.push([l,tubeOrg('Small intestine',EL(l[0],l[1],l[2],l[3],l[4],3.5,true),'gi',p)])}
   const colon={muc:mucColon,tm:520,tsm:500,tmp:1300,tad:250,fA:2400,fP:14000,cut:26,mH:0.155,mE:0.33,axial:true};
   // The ascending colon ends below in the caecum, from whose inner side the appendix hangs: a narrow tube with a wall full of lymphoid follicles.
   const follSub=(x,y,px)=>{   // lymphoid follicles in a submucosa (see follField)

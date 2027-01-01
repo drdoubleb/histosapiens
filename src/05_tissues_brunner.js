@@ -41,7 +41,7 @@ function bruFree(x,y,t){return 24+t*(0.03+0.34*vnoiseK(57,x/640,y/640,536)**2)} 
 function bruStands(x,y){   // whether an acinus stands at (x,y), its own centre
   if(bruThin){const k=bruThin(x,y);if(k<1&&0.6*vnoise(x/420,y/420,533)+0.4*vnoise(x/150,y/150,534)>k*1.1-0.05)return false}   // (a lobule, or part of one, left out)
   tubeDepth(tbO,x,y,tbFA);
-  if(tdGm<tbTm+24||tdG>tbEnd-bruFree(x,y,tbEnd-tbTm)||tdO<24)return false;   // (it belongs to the submucosa only if its centre does, and lies clear of a duct that runs through it: tdO)
+  if(tdGm-tdR<tbTm+24||tdG>tbEnd-bruFree(x,y,tbEnd-tbTm)||tdO<24)return false;   // (it belongs to the submucosa only if its centre does, and lies clear of a duct that runs through it: tdO)
   return bruRoom(x,y)>11&&subClear(x,y,27)   // (it makes room for the vessels of the submucosa too)
 }
 function bruK(k){return k>=1?1:k<=0?0:sstep(0.18,0.82,k)}   // (the share of the layer the kept lobules fill, for a given k: measured)
