@@ -2,6 +2,10 @@
 // off. The same field comes out the same whatever was drawn before it: a measure left over from the last villus once cut trophozoites of Giardia in half.
 const assert=require('node:assert/strict'),{engine,BUILD}=require('../lib.js');
 const E=engine(process.env.ENGINE||BUILD);
+// The throat shares its epithelium with the esophagus. Once the esophagus had been drawn, the throat took on its papillae.
+const throat=()=>[-7.49,-5.79,1.01].map(x=>E.identify(x*1000,206330,6)),before=throat();
+assert.equal(E.identify(28210,549730,1).organ,'Esophagus');
+assert.deepEqual(throat(),before,'the throat changes once the esophagus has been drawn');
 // The separate pieces of a tissue in a field, each a list of points on a grid, and whether it runs out of the field. (named: what each point of the grid is called, kept from one tissue to the next)
 function pieces(x,y,w,step,px,part,named=[]){
   const n=Math.round(w/step),on=new Uint8Array(n*n),seen=new Uint8Array(n*n),out=[],at=p=>[x+(p%n-n/2)*step,y+((p-p%n)/n-n/2)*step];

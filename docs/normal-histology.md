@@ -20,7 +20,7 @@ Use **Villus at high power** to compare a plasma cell, with an eccentric nucleus
 
 ![Villus, colonic and duodenal crypts, gastric glands and a submucosal ganglion](normal-bowel.webp)
 
-Compare **Duodenum**, **Small intestine**, **Paneth cells** and **Colon**. The model gives jejunal villi greater height and ileal villi more goblet cells. It keeps the Brunner glands, Paneth cells and lymphoid aggregates. In the three test fields, goblet cell labels occupied 3.0%, 8.4% and 21.3% of sampled epithelium in duodenum, ileum and colon respectively. Those are sampled areas, not percentages of cells. The intermediate loops are representative cuts, and tangential sections show less detail.
+Compare **Duodenum**, **Small intestine**, **Paneth cells** and **Colon**. The model gives jejunal villi the greatest height and ileal villi more goblet cells. It keeps the Brunner glands, Paneth cells and lymphoid aggregates. In the three test fields, goblet cell labels occupied 3.4%, 8.4% and 21.3% of sampled epithelium in duodenum, ileum and colon respectively. Those are sampled areas, not percentages of cells. The intermediate loops are representative cuts, and tangential sections show less detail.
 
 ### One villus is not like the next
 
@@ -31,6 +31,14 @@ Under the mucosa of the duodenum the glands of Brunner stand in lobules. Thin se
 ![Seven fields before the change above and after it below: duodenum, jejunum, ileum, appendix, ascending colon, gastric antrum and esophagus](gut-lining.webp)
 
 Use the variation when you teach orientation. A free tip or a crypt without an opening is a matter of the plane of section, not an injury. Judge villous height where several villi in a row are cut from base to tip, then switch to [celiac disease](pathology/README.md#celiac-disease) and find the same crypts under a flattened surface.
+
+### About three times as tall as the crypts are deep
+
+In the [duodenum](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-48.6&y=693.4&zoom=4) and the [upper jejunum](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-3&y=774.6&zoom=4) a typical villus is now about three times as tall as the crypts beneath it are deep. It measures 0.6 to 0.8 mm, and the crypts a little over 0.2 mm. Before, they were little more than twice as tall. Along the loops the villi grow shorter. In the [ileum](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-100.35&y=812.4&zoom=4) they are about one and a half times as tall as the crypts are deep, as they were.
+
+![Four fields before the change above and after it below: duodenum, upper jejunum, a middle loop and ileum](villus-height.webp)
+
+Ratios of [3:1 to 5:1](https://pmc.ncbi.nlm.nih.gov/articles/PMC1860495/) are usually given for normal small bowel. In [biopsies from healthy adults](https://www.hh.um.es/pdf/Vol_25/25_2/Trbojevic-Stankovic-25-153-158-2010.pdf) they averaged 2.3 to 3.2 in the jejunum and 1.2 to 1.9 in the ileum. A low ratio in the ileum is therefore no sign of disease. Single villi vary, here as in tissue. They are short in the valley between two folds, beside the papilla and where the lumen is narrow. Measure several in a row, on the side or the crest of a fold.
 
 ### Where the ampulla opens
 

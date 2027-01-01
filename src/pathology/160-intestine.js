@@ -84,7 +84,7 @@ register([
       {id:'duodenal-folds',t:"Duodenal folds",site:"Celiac disease",x:-48.339,y:693.448,w:8900,pl:0,
         s:"The large folds remain visible. Switch to Normal and look along their edges. The fine fringe of villi is much shorter in the affected mucosa."},
       {id:'villous-blunting',t:"Villous blunting",x:-48.198,y:690.908,w:1760,pl:0,
-        s:"These broad villi are shorter than the crypts beneath them. Compare the slender villi in Normal, where villous height exceeds crypt depth."},
+        s:"These broad villi are shorter than the crypts beneath them. Compare the slender villi in Normal, about three times as tall as the crypts are deep."},
       {id:'marked-atrophy',t:"More severe atrophy",x:-47.79,y:694.83,w:1510,pl:0,
         s:"Farther down the same wall, the surface is almost flat. The pale Brunner glands beneath the thin pink muscularis mucosae help identify the duodenum."},
       {id:'crypt-hyperplasia',t:"Crypt hyperplasia",x:-47.87,y:694.718,w:663,pl:0,

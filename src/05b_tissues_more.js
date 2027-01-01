@@ -158,7 +158,10 @@ function squamous(t,gm,px){ // stratified squamous epithelium, non-keratinised, 
 }
 function esoMuscle(t){return 70*sqrt(mn(1,mx(0,esoPast(t)/2600)))}   // the muscularis mucosae begins as a thin edge below the pharynx
 function mucEso(t,gm,px,x,y,tm){
-  sqE=gOrg==='Esophagus'?1:0;
+  sqE=gOrg==='Esophagus'?1:0;esoLining(t,gm,px,x,y,tm);
+  sqE=0   // (the throat and the mouth share squamous, and have papillae of their own)
+}
+function esoLining(t,gm,px,x,y,tm){
   if(activeDisease&&!gPl&&pathOn('hsv')&&hvEsophagus(t,gm,px,x,y,tm))return;
   if(gm<0){gLab='Lumen';return}
   if(squamous(t,gm,px))return;
