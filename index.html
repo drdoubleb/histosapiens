@@ -14097,14 +14097,7 @@ obuK[n]=key;obuV[n]=r;return r
 }
 function mucSmallRows(t,gm,px,x,y,tm,height,gob){
 $N[301]=gm<-1?($N[300]-1)/gm:0;$N[321]=0;vilFine=px<6;
-const R=vilR,z=-gm;let best=-1e9,X=0,V=0,Y=0,r=0,r0=0,W=0,F=0,k=0,m=-1,K=0.46,J=1;
-{const Pr=obRow(220);
-for(let sd=0;sd<2;sd++){if(sd&&$N[406]-$N[404]>140)break;const vv=sd?$N[405]:$N[404],tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
-for(let j=j0-1;j<=j0+1;j++){const dv=vv-j*Pr;if(j<0||j*Pr>$N[406]||abs(dv)>(gm< -30?118:150))continue;
-const at=obVillusAt(j,sd);
-if(!vilRod(tt+at,gm,at))continue;
-const dj=dv*$N[374],q=hyp($N[367],dj),e=z>$N[369]?$N[370]-hyp(q,z-$N[369]):$N[368]-q;
-if(e>best){best=e;X=$N[367];V=dj;K=$N[374];Y=$N[369];r=$N[370];r0=$N[375];W=$N[368];F=$N[371];k=$N[372];m=$N[373];J=$N[380]}}}}
+const R=vilR,z=-gm,best=obRod(t,gm),[X,V,K,Y,r,r0,W,F,k,m,J]=obR;
 const rv=hyp(X,V),U=Y<8?sqrt(mx(0,(r+8)*(r+8)-(8-Y)*(8-Y))):F+8;
 let di=best,zone=0;
 if(m<0){di=gm;zone=2}
@@ -14164,11 +14157,25 @@ function vilRing(c){
 const n=bcTurn(),h=mx(6,$N[376]-14),q1=h*n+mx(0,$N[378]-8);
 return c<h*n?mx(3,$N[376]-17)*sin(c/h):c<q1?mx(4,$N[379]-17):$N[377]-25*cos((c-q1)/25+PI/2-n)
 }
+const obR=new Float64Array(11);
+function obRod(t,gm){
+const z=-gm,Pr=obRow(220);let best=-1e9;
+obR[2]=0.46;obR[9]=-1;obR[10]=1;obR[0]=obR[1]=obR[3]=obR[4]=obR[5]=obR[6]=obR[7]=obR[8]=0;
+for(let sd=0;sd<2;sd++){if(sd&&$N[406]-$N[404]>140)break;const vv=sd?$N[405]:$N[404],tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
+for(let j=j0-1;j<=j0+1;j++){const dv=vv-j*Pr;if(j<0||j*Pr>$N[406]||abs(dv)>(gm< -30?118:150))continue;
+const at=obVillusAt(j,sd);
+if(!vilRod(tt+at,gm,at))continue;
+const dj=dv*$N[374],q=hyp($N[367],dj),e=z>$N[369]?$N[370]-hyp(q,z-$N[369]):$N[368]-q;
+if(e>best){best=e;obR[0]=$N[367];obR[1]=dj;obR[2]=$N[374];obR[3]=$N[369];obR[4]=$N[370];obR[5]=$N[375];obR[6]=$N[368];obR[7]=$N[371];obR[8]=$N[372];obR[9]=$N[373];obR[10]=$N[380]}}}
+return best
+}
 function vilCover(t,g,px,height,edge){
 if(g>=0)return 1;
-const far=vilMean(-g/height/$N[299]/($N[298]?1-0.73*illMuch(t):1));
-if(px>=105||$N[403])return far;
-$N[297]=height;$N[301]=vilCurve($N[298]===2?g-celRise(t):g);vilFine=px<6;vilAt(t,g,edge||gutEnd(t,300));
+const u=-g/height/$N[299]/($N[298]?1-0.73*illMuch(t):1),rows=$N[403]&&t>vilO.tilt[0]&&t<vilO.tilt[1],far=rows?mix(vilMean(u),0.4*sstep(1.15,0.1,u),sstep(100,400,$N[404])):vilMean(u);
+if(px>=105)return far;
+$N[297]=height;
+if(rows){$N[301]=g<-1?($N[300]-1)/g:0;vilFine=false;return mix(far,aa(obRod(t,g),px),sstep(105,26,px))}
+$N[301]=vilCurve($N[298]===2?g-celRise(t):g);vilFine=px<6;vilAt(t,g,edge||gutEnd(t,300));
 return mix(far,aa($N[334],px),sstep(105,26,px))
 }
 function vilMean(u){return 0.46*sstep(1.06,0.6,u)+0.05*sstep(0.15,0,u)}
@@ -22984,7 +22991,7 @@ const stomach=tubeOrg('Stomach',S.stomach,'gi',{join:[duo.sh],axial:true,muc:muc
 seroAt:(X,Y,muc)=>muc===mucStomach||(X-47.5)*0.806>(Y-576)*0.592,
 alt:(X,Y)=>sstep(1,3,(X-47.5)*-0.592+(Y-576)*-0.806),altMuc:mucEso,altName:'Esophagus'});
 const loops=[[-36,772,10,9,0],[-6,766,11,9,0.5],[24,774,10,10,0],
-[-66,864,9.5,9,0],[-72,800,15,9,-0.25],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
+[-66,864,9.5,9,0],[-71,815.5,13,6.5,-0.45],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
 [-80,838,10,9,0],[-57,836,11,9.5,0.4],[-16,830,10,9,0],[16,834,11,9,0],[-44,862,10,8.5,0]];
 const fundus=mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true);
 const rightOvary=EL(-40,846,9.5,6.5,0.2,2),leftOvary=EL(42,844,9.5,6.5,-0.2,2);
@@ -23533,7 +23540,8 @@ for(const e of earApps)e.sh.hz=hairZones(e.sh,()=>1);
 S.scrot.hz=hairZones(S.scrot,()=>2);
 both(s=>addArmWall(s));
 atheromaSites();
-return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
+const low=mobile[4][1],moved={'ov-mucinous':()=>[[low,[Object.assign({},low,{sex:1})]]]};
+return finishPlane({name:'Coronal',body:S.body,ORG,moved,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
 }
 function skullFn(x,y,px,d,o){
 if(d>0.125&&d<0.39&&cranialArachnoid(x,y,px,o.sh,250-1000*d))return;
@@ -26217,7 +26225,7 @@ h=mx(0,1-(e-d)/1.5),lim=other.sh.band-0.1;
 return d-T-0.375*h*h*sstep(lim,lim-0.6,e)
 }
 function coronalBowelSurfaces(face,loops,duo,asc,dsc,hfl,sfl,sig,ile,apx,jej){
-const direction=[-48,-90,-125,-52,-17,-86,-116,-142,-153,-46,-69,-107,-116,-113],
+const direction=[-48,-90,-125,-52,-37,-86,-116,-142,-153,-46,-69,-107,-116,-113],
 mes='Mesenteric connective tissue',free=()=>1;
 loops.forEach(([[cx,cy],o],i)=>{
 const a=direction[i]*PI/180;

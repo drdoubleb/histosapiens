@@ -479,8 +479,8 @@ function buildCoronal(){
     // The abdominal oesophagus has peritoneum on the patient's left. Its right side faces the lesser omentum.
     seroAt:(X,Y,muc)=>muc===mucStomach||(X-47.5)*0.806>(Y-576)*0.592,
     alt:(X,Y)=>sstep(1,3,(X-47.5)*-0.592+(Y-576)*-0.806),altMuc:mucEso,altName:'Esophagus'});
-  const loops=[[-36,772,10,9,0],[-6,766,11,9,0.5],[24,774,10,10,0],                    // (placed to leave the ureters a clear run down to the bladder)
-    [-66,864,9.5,9,0],[-72,800,15,9,-0.25],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
+  const loops=[[-36,772,10,9,0],[-6,766,11,9,0.5],[24,774,10,10,0],                    // (placed to leave the ureters a clear run down to the bladder, and the lower pole of the right kidney its fat)
+    [-66,864,9.5,9,0],[-71,815.5,13,6.5,-0.45],[-30,802,10.5,9.5,0],[30,804,11,9,0.3],[60,826,10,9.5,0],[92,836,10,9,0],
     [-80,838,10,9,0],[-57,836,11,9.5,0.4],[-16,830,10,9,0],[16,834,11,9,0],[-44,862,10,8.5,0]];
   // pelvic organs that depend on sex (0 female, 1 male); four bowel loops give way to the uterus and adnexa
   const fundus=mkShape(crSpline([[-8.5,829],[0,828],[8.5,829],[2,840],[0.9,848],[-0.9,848],[-2,840]],true,0.4),15.5,0.25,true);
@@ -1193,7 +1193,9 @@ function buildCoronal(){
   S.scrot.hz=hairZones(S.scrot,()=>2);   // (scattered body hairs)
   both(s=>addArmWall(s));   // the wall of each arm where it leans (06c_elbow.js): last, so that it draws what nothing else has
   atheromaSites();
-  return finishPlane({name:'Coronal',body:S.body,ORG,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
+  // The largest ovarian tumor fills the space below the right kidney. The loop of bowel there has given way to it and passes out of the section. (In the male it stays.)
+  const low=mobile[4][1],moved={'ov-mucinous':()=>[[low,[Object.assign({},low,{sex:1})]]]};
+  return finishPlane({name:'Coronal',body:S.body,ORG,moved,wall:bodyWall,apps:[{sh:S.scrot,sex:1,wall:scrotalWall}].concat(earApps),sub:[handOutline(HND[1]),handOutline(HND[-1])]});
 }
 
 function skullFn(x,y,px,d,o){

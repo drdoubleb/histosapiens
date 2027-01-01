@@ -60,6 +60,13 @@ for(const [x,y] of [[-134000,715875],[-114005,716300],[116503,690263],[135499,68
     lumens++;
     for(const [a,b] of [[10,0],[-10,0],[0,10],[0,-10]])
       assert(!/^(Lamina propria|Muscularis mucosae|Lymphocyte|Plasma cell)$/.test(E.identify(X+a,Y+b,1).part),'the lining is bare at '+X.toFixed(0)+', '+Y.toFixed(0))}
+// From farther off villi are still told apart where the jejunum turns out of the section, as they are everywhere else. (They once dissolved there into an even veil.)
+let empty=0,veil=0;
+for(let k=0;k<40000;k++){
+  const X=30000+rnd()*16000,Y=704000+rnd()*34000,q=E.identify(X,Y,1);
+  if(q.organ!=='Jejunum'||q.part!=='Lumen')continue;
+  empty++;if(E.identify(X,Y,18).rgb[1]<232)veil++}
+assert(empty>5000&&veil<0.03*empty,'a veil over '+(100*veil/empty).toFixed(1)+'% of the lumen of the jejunum');
 // From the muscle of the second part inwards to the first gland: loose tissue of uneven width.
 const free=[];
 for(let y=687000;y<703000;y+=400){

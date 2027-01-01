@@ -1132,7 +1132,7 @@ Compare the simulations with published micrographs of [CIN1](https://pmc.ncbi.nl
 
 The right ovary has two comparison menus. The epithelial cases include two benign cystadenomas, a serous borderline tumor and three carcinomas. The other menu compares two germ cell tumors with two sex cord-stromal tumors. **Normal** restores the original ovary. Where the mass extends beyond it, Normal can show fat or a neighboring structure.
 
-Start with the [whole right ovary](https://www.drdoubleb.com/histosapiens/#case=ov-serous&finding=right-ovary). Find the large pale follicle on the right and use it as a landmark as you switch cases. The smooth serous cyst expands one pole and spares the folded corpus luteum beside it. The much larger mucinous cystadenoma replaces the corpus luteum. The largest locules bulge outward, giving the mass a scalloped contour.
+Start with the [whole right ovary](https://www.drdoubleb.com/histosapiens/#case=ov-serous&finding=right-ovary). Find the large pale follicle on the right and use it as a landmark as you switch cases. The smooth serous cyst expands one pole and spares the folded corpus luteum beside it. The much larger mucinous cystadenoma replaces the corpus luteum and has pushed the loop of bowel above it out of the section. The largest locules bulge outward, giving the mass a scalloped contour.
 
 ![Ten simulated tumors in the same 51 mm field of the right ovary, showing the varying amounts of preserved ovary, solid tumor and cyst contents](ovarian-growth.webp)
 
