@@ -62,7 +62,7 @@ function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra|
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
 function NEW(o){seedOff++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-seedOff,vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150,hold:null,fix:null,low:null,thin:null,tall:null,tilt:null,ends:null,spur:null,folds:null,joins:null,bare:null,cs:1,wrap:0,seam:0,calm:0,bend:null,tight:0,flat:null},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-seedOff,vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150,hold:null,fix:null,low:null,thin:null,tall:null,tilt:null,ends:null,folds:null,joins:null,bare:null,cs:1,wrap:0,seam:0,calm:0,bend:null,tight:0,flat:null},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
   if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;
@@ -78,8 +78,9 @@ const ACS=8,ALF=[642,12],forearmLean=ACS/(740-ALF[0]),forearmSlope=0.16+forearmL
 // semilunar folds. Stagger the grooves on opposite walls and leave the ends
 // alone where the flexures, terminal ileum and sigmoid meet the colon.
 // Count arc length on the original sides so crypts and ganglia well away
-// from a groove stay in place.
-function haustra(path,radii,outer,inner){
+// from a groove stay in place. flat: how deep the closed lower end is, of a half circle (1). Inside the next stretch of colon
+// it has to stay clear of the folds of that one.
+function haustra(path,radii,outer,inner,flat){
   const p=strokeP(path,radii,0,true),n=p.length/2,q=p.slice(),c=new Float64Array(n+1);
   for(let i=0;i<n;i++){
     const j=i*2,k=(j+2)%p.length,x=p[j],y=p[j+1],side=abs(x)>124;
@@ -88,6 +89,8 @@ function haustra(path,radii,outer,inner){
       const u=(y-level)/w;
       if(abs(u)<1)q[j]+=(side?-1:1)*Math.sign(x)*h*(1-u*u)**3
     }
+    const end=path[path.length-1][1];
+    if(flat&&y>end)q[j+1]=end+(y-end)*flat
   }
   // Anchor the grid to the original outermost point. The height and
   // hence the sampling interval do not change with these lateral grooves.
@@ -95,6 +98,31 @@ function haustra(path,radii,outer,inner){
   for(let i=0;i<p.length;i+=2){x0=mn(x0,p[i]);y0=mn(y0,p[i+1]);y1=mx(y1,p[i+1])}
   const h=(y1-y0)/220,pad=4.5+2*h;
   const sh=mkShape(q,4.5,h,true,[x0-pad,y0-pad],c,c[n]);sh.cum=c;return sh
+}
+// Where bowel lies against a bone its wall gives way, so that all its coats and some fat fit between them. Each point of the outline nearer to the bone than room (mm) moves
+// straight away from it, to that distance. Those up to 2.5 mm farther off move a little, so that the wall turns gently: at a corner of the outline the crypts on a tall fold would be
+// counted from two places at once. Places along the wall are counted as before, and so its crypts, folds and ganglia stay where they were.
+function yieldTo(sh,bone,room){
+  const P=sh.poly,C=sh.cum,n=P.length/2,k=2.5,q=[],c=[],near=i=>sdf(bone,P[2*i],P[2*i+1])<room+k+0.5;
+  for(let i=0;i<n;i++){
+    const j=(i+1)%n,ex=P[2*j]-P[2*i],ey=P[2*j+1]-P[2*i+1],m=near(i)||near(j)?Math.ceil(hyp(ex,ey)/0.3):1;
+    for(let h=0;h<m;h++){q.push(P[2*i]+ex*h/m,P[2*i+1]+ey*h/m);c.push(C[i]+(C[i+1]-C[i])*h/m)}}
+  c.push(C[n]);
+  for(let i=0;i<q.length;i+=2){
+    const f=sdf(bone,q[i],q[i+1]),e=room-f;
+    if(e<=-k)continue;
+    sdfD(bone,q[i],q[i+1],f);
+    const d=(e<k?(e+k)*(e+k)/(4*k):e)/(hyp(sgX,sgY)||1);
+    q[i]+=sgX*d;q[i+1]+=sgY*d}
+  const r=mkShape(q,sh.band,sh.h,true,[sh.x0,sh.y0],c,sh.L);r.cum=c;return r
+}
+// The outline p of a tube whose far end has moved (L: how long the outline was, mm). Both walls are counted as before as far as they stayed where they were, and so is
+// everything laid out along them. What they have gained or lost is taken up at one point of the closed end, the one nearest (X, Y), inside the lumen of the next tube.
+function endMoved(p,band,L,X,Y){
+  const c=polyCount(p),n=p.length/2,d=L-c[n];let k=0,b=1e9;
+  for(let i=0;i<n;i++){const e=hyp(p[2*i]-X,p[2*i+1]-Y);if(e<b){b=e;k=i}}
+  for(let i=k+1;i<=n;i++)c[i]+=d;
+  const r=mkShape(p,band,0,true,null,c,L);r.cum=c;r.hid=[X,Y];return r   // (hid: see foldCalm)
 }
 function buildCoronal(){
   ORG=[];seedOff=0;
@@ -406,7 +434,15 @@ function buildCoronal(){
     radS([4.05,4.05,3.74,3.04,1.93]),0.38,true),1.5,0.15,true),0.37,vessel,{w:370,art:false}));
   const sma=NEW(add('Superior mesenteric artery',mkShape(strokeP([[8,704],[6.14,709.8],[4.8,715],[2.52,719.9]],
     radS([3.1,3.05,2.93,2.32,1.45]),0.38,true),1.2,0.15,true),0.55,vessel,{w:550,art:true}));
-  const duo=NEW(tubeOrg('Duodenum',ST([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],4.5,4,true),'gi',
+  const dP=[[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[16.3,727.8],[20.5,725.7],[23.6,722.4],[26,717.9]];
+  // The fourth part rises to the duodenojejunal flexure, just below the body of the pancreas. From there the course (dT) turns to the right, 5 degrees every 0.54 mm
+  // (a radius of 6.2 mm, so that the inner edge of the flexure is a round fold), and then runs almost straight down. Duodenum and jejunum meet on a straight line
+  // across it (dE: where, and the direction of the bowel there). Each outline runs on a little way beyond that line along the same course, so that there
+  // the walls of the two are one and the same.
+  const dQ=[],dT=[],c=crSpline(dP,false,1.2);for(let i=0;i<c.length;i+=2)dQ.push([c[i],c[i+1]]);
+  const [dX,dY]=dQ[dQ.length-1],dA=atan2(dY-dQ[dQ.length-2][1],dX-dQ[dQ.length-2][0]),dE=[dX,dY,cos(dA),sin(dA)],dB=[14,706.5,36,730.5];dE.line=[0,0,4.5,0,0,4.5];
+  for(let k=0,x=dX,y=dY,a=dA;k<58;k++){const t=(k<28?2.5:0.22)*PI/180;a+=t;x+=0.541*cos(a);y+=0.541*sin(a);a+=t;dT.push([x,y])}
+  const duo=NEW(tubeOrg('Duodenum',endMoved(strokeP(dQ.concat(dT.slice(0,4)),4.5,9),4,425.07927924869716,31,713),'gi',
     {seed:941,muc:mucSmall,height:800,gob:0.09,tm:300,tsm:900,vil:930,fA:1500,fP:6500,cut:30,mH:0.175,mE:0.41,sub:brunner,axial:true}));
   {const b=bulge(duo.sh,5.5,-40.8,710.3,2.8,[4,6.5]);duo.pap=duo.sh;duo.papB=[-49000,700000,-32000,721000];duo.sh=b.sh;duo.bend=smoothCount(duo.sh);duo.calm=foldCalm(duo);duo.ext+=2.8;
    // Resume the old count between crypts, on the flat approach to the
@@ -414,7 +450,7 @@ function buildCoronal(){
    // The added length is just short of 32 crypt pitches (62 µm each).
    duo.sK=[5130.5*62-(32*62-b.sK[1])/2,b.sK[1]];duo.flat=[312700,5000,7600,5600,9500]}   // the major duodenal papilla, on the medial wall of the second part (the ampulla opens at its tip: below)
   // Brunner glands fill the submucosa of the first and second parts, thin out along the third and are gone by the fourth.
-  {const dC=mkCurve(crSpline([[35,667],[12,672],[-16,676],[-38,681],[-45,696],[-44,716],[-36,729],[-10,732],[10,729],[22,718],[25,711]],false,0.5),10,0.25),at=(X,Y)=>{curveAt(dC,X,Y);return cvS},l0=at(-41,724),l1=at(8,730.5);
+  {const dC=mkCurve(crSpline(dP,false,0.5),10,0.25),at=(X,Y)=>{curveAt(dC,X,Y);return cvS},l0=at(-41,724),l1=at(8,730.5);
    // Let the first lobules begin at different distances from the
    // pylorus. Test each acinus at its centre, clear of the shared lip.
    const lobules=(u,v)=>{
@@ -423,17 +459,11 @@ function buildCoronal(){
      return curveAt(dC,X,Y)===false?1:1-sstep(l0,l1,cvS)};
    duo.sub=(x,y,px,g,t)=>brunner(x,y,px,g,t,lobules)}
   gastrinomas(duo);
-  // The fourth part of the duodenum rises to the duodenojejunal flexure, below the body of the pancreas, and turns sharply forward and down as the
-  // jejunum, which leaves the plane of section. Its wall has no Brunner glands; its circular folds stand taller and closer.
-  const jP=[[24.2,714.5],[26,709.8],[30,708.6],[35,712],[38.6,719],[40.2,727.5],[40,735]],jM={muc:mucSmall,height:950,gob:0.13,tm:300,tsm:400,tmp:700,tad:150,vil:1090,fA:1700,cut:30,mH:0.175,mE:0.41};
-  const jej=NEW(tubeOrg('Jejunum',ST(jP,[4.5,4.5,4.4,4.3,4.1,3.6,2.8],6,true),'gi',Object.assign({seed:956,fP:5200,axial:true},jM,tipF('Jejunum',jP,jM))));
-  obSet(jej,jP,4.5,0.6,14,22);
-  // At the sharp inner edge of the flexure its outline doubles back on itself (see gutSpur). The line follows the surface round the edge, 12 um deep. The crypts end at t0
-  // and begin again at t1, um along the lining, on the far side k um apart for each um of it.
-  {const P=[29.4075,713.7737,29.4385,713.66,29.469,713.5501,29.4808,713.518,29.4991,713.4852,29.5274,713.4605,29.5633,713.4521,29.6,713.4457,29.6386,713.4411,29.66,713.4393,29.6806,713.4387],n=P.length,C=[0];
-   for(let i=2;i<n;i+=2)C.push(C[i/2-1]+hyp(P[i]-P[i-2],P[i+1]-P[i-1]));
-   const a=C[1],b=C[n/2-1]-C[n/2-2];
-   jej.spur={pts:P,cum:C,L:C[n/2-1],ux:(P[2]-P[0])/a,uy:(P[3]-P[1])/a,vx:(P[n-2]-P[n-4])/b,vy:(P[n-1]-P[n-3])/b,t0:35.5*62,t1:74.5*62,k:1.08,mid:713.84}}
+  // Beyond the flexure the bowel turns sharply forward and down as the jejunum, which leaves the plane of section. Its wall has no Brunner glands; its circular folds
+  // stand taller and closer.
+  const jP=dQ.slice(-3).concat(dT),jM={muc:mucSmall,height:950,gob:0.13,tm:300,tsm:400,tmp:700,tad:150,vil:1090,fA:1700,cut:30,mH:0.175,mE:0.41};
+  const jej=NEW(tubeOrg('Jejunum',mkShape(strokeP(jP,[4.5,4.5,4.5,4.4,4.15,3.6,2.8],1.25,true),6,0,true),'gi',Object.assign({seed:968,fP:5200,axial:true},jM,tipF('Jejunum',jP,jM))));
+  obSet(jej,jP,4.5,0.6,17,24);
   // The right kidney sits lower than the left, under the liver. The upper poles lean towards the spine, with a
   // thin layer of perirenal fat between each pole and the adrenal above its medial side.
   // In this plane an adrenal is a thin plate bent on itself: the right an inverted V, the left a crescent over the pole of its kidney. Its limbs are 4 to 6 mm
@@ -516,8 +546,11 @@ function buildCoronal(){
   // The ileum opens into the medial wall where the caecum becomes the ascending colon; its wall carries Peyer's patches.
   const ile=NEW(tubeOrg('Ileum',ST([[-91,814],[-100,809],[-108,805],[-114.5,803.5]],3.2,7.5,true),'gi',
     {muc:mucSmall,height:410,gob:0.215,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.175,mE:0.41,axial:true,seed:950,sub:follSub,galt:2}));
-  const asc=tubeOrg('Ascending colon',haustra([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],
-    [[732,9,1.65],[759,10,2.15],[786,9,1.8]],[[727.5,8,1.3],[741.5,6.5,1.35],[771,8,1.55],[784,7.8,1.1]]),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
+  // The caecum and the first part of the sigmoid colon lie in the iliac fossae, each beside the bone. That leaves room for their coats (2.57 mm) and a layer of fat. (Of the
+  // descending colon only the lower end moves, which is hidden in the sigmoid.)
+  const wing=mkShape(strokeP(WNP,WNR),7);
+  const asc=tubeOrg('Ascending colon',yieldTo(haustra([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],
+    [[732,9,1.65],[759,10,2.15],[786,9,1.8]],[[727.5,8,1.3],[741.5,6.5,1.35],[771,8,1.55],[784,7.8,1.1]]),mirS(wing),3.2),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
   apx.join=[asc.sh];ile.join=[asc.sh];apx.mrg=[asc];ile.mrg=[asc];asc.mrg=[apx,ile];apx.ext=ile.ext=asc.ext=asc.ext+0.45;   // (their walls are drawn as one: see `mrg` in the tube)
   // Settle the broad folds before the bases of the lips. The ileal villi
   // continue onto the valve and shorten only at its free margins.
@@ -537,11 +570,11 @@ function buildCoronal(){
     hfl=NEW(tubeOrg('Hepatic flexure',mkShape(strokeP(hP,radS([10,10,9.88,9.49,9.01,8.32,7.62,6.68,5.76,4.85,4]),0.3,true),9,0,true),'gi',Object.assign({},colon,{seed:957},tipF('Hepatic flexure',hP,colon))));
   obSet(hfl,hP,10,0.45,8,16,1.5);
   asc.join.push({sh:hfl.sh,bx:fB});hfl.join=[asc.sh];{const e=[-124,716,0.0227,-0.9997];asc.mrg.push(me(hfl,fB,e));hfl.mrg=[me(asc,fB,e)]}hfl.mrgR=0;
-  const dsc=tubeOrg('Descending colon',haustra([[126,690],[127,760],[125,815]],9.5,
-    [[717,9,1.4],[741.5,10,2.0],[758,9.5,1.2],[788,9.5,1.75]],[[718,8,1.35],[732,8.5,1.6],[760,10,2.1],[775,9,1.45]]),'gi',colon);
+  const dsc=tubeOrg('Descending colon',yieldTo(haustra([[126,690],[127,760],[125,815]],9.5,
+    [[717,9,1.4],[741.5,10,2.0],[758,9.5,1.2],[788,9.5,1.75]],[[718,8,1.35],[732,8.5,1.6],[760,10,2.1],[775,9,1.45]],0.7),wing,3.2),'gi',colon);
   const sB=[108,654,143,710],sP=[[126,690],[125.89,686.87],[125.31,683.79],[124.05,680.93],[122.16,678.43],[119.75,676.44],[116.95,675.05],[113.9,674.34],[110.77,674.2],[107.64,674.2],[104.5,674.2]],
     sfl=NEW(tubeOrg('Splenic flexure',mkShape(strokeP(sP,radS([9.5,9.41,8.86,8.17,7.37,6.55,5.73,5.11,4.53,3.96,3.4]),0.3,true),9,0,true),'gi',Object.assign({},colon,{seed:958},tipF('Splenic flexure',sP,colon))));
-  const gB=[106,796,143,844],gP=[[125,815],[124.75,822],[121.5,832],[114,846],[100,857],[84,863],[68,866.5],[54,869.5],[42,874]],sig=tubeOrg('Sigmoid colon',ST(gP,[9.5,9.5,9.2,8.7,8.3,8,7.6,6.3,4.4],9,true,true),'gi',Object.assign({},colon,tipF('Sigmoid colon',gP,colon)));
+  const gB=[106,796,143,844],gP=[[125,815],[124.75,822],[121.5,832],[114,846],[100,857],[84,863],[68,866.5],[54,869.5],[42,874]],sig=tubeOrg('Sigmoid colon',yieldTo(ST(gP,[9.5,9.5,9.2,8.7,8.3,8,7.6,6.3,4.4],9,true,true),wing,3.2),'gi',Object.assign({},colon,tipF('Sigmoid colon',gP,colon)));
   obSet(sfl,sP,9.5,0.45,8,16,1.5);
   obSet(sig,gP,8,0.5,70,90);   // (beside the bladder the sigmoid colon turns back, out of the plane, to the rectum behind it)
   dsc.join=[{sh:sfl.sh,bx:sB},{sh:sig.sh,bx:gB}];sfl.join=[dsc.sh];sig.join=[dsc.sh];{const e=[126,690,-0.0143,-0.9999],f=[125,815,-0.0363,0.9993];dsc.mrg=[me(sfl,sB,e),me(sig,gB,f)];sfl.mrg=[me(dsc,sB,e)];sig.mrg=[me(dsc,gB,f)]}sfl.mrgR=sig.mrgR=dsc.mrgR=0;
@@ -580,8 +613,16 @@ function buildCoronal(){
   const pdu=pan.main=pancreaticDuct(ST(pdC,prof(pdC,(l,L)=>mn(0.5+0.004*l,0.85)-0.2*sstep(L-5,L,l)),3,true),
     (x,y,px,g)=>bileLum(x,y,px,mx(g,sdf(cbd.sh,x/1000,y/1000)*1000-600)));   // (pancreatic juice leaves nothing in the lumen: what bile there is comes from the bile duct, and fades out half a millimetre into this one)
   const amB=[-46,702,-37,716];   // (where the ampulla passes through the wall of the duodenum: there, and only there, the two lumens join)
-  gb.join=[cyd.sh];cyd.join=[gb.sh,cbd.sh];lhd.join=[cbd.sh];pdu.join=[cbd.sh];cbd.join=[lhd.sh,cyd.sh,pdu.sh];duo.join=[S.stomach,{sh:cbd.sh,bx:amB},{sh:jej.sh,bx:[14,700,36,724]}];jej.join=[duo.sh];
-  gb.mrg=[cyd];cyd.mrg=[gb,cbd];lhd.mrg=[cbd];pdu.mrg=[Object.assign(Object.create(cbd),{yl:1})];cbd.mrg=[lhd,cyd,pdu,Object.assign(mb(duo,amB,false,120),{lip:1,fill:1.05})];duo.mrg=[Object.assign(mb(cbd,amB,true,120),{lip:1,ext:1.05,j0:700,j1:2200,mt:1200}),mb(jej,[14,700,36,724],false)];jej.mrg=[mb(duo,[14,700,36,724],false)];jej.mrgW=1;jej.ext=mx(jej.ext,2.45);   // (by the flexure the jejunum takes on the thicker wall of the duodenum: drawn as far as that goes)
+  gb.join=[cyd.sh];cyd.join=[gb.sh,cbd.sh];lhd.join=[cbd.sh];pdu.join=[cbd.sh];cbd.join=[lhd.sh,cyd.sh,pdu.sh];duo.join=[S.stomach,{sh:cbd.sh,bx:amB},{sh:jej.sh,bx:dB,tie:0.025}];jej.join=[{sh:duo.sh,tie:0.025}];
+  gb.mrg=[cyd];cyd.mrg=[gb,cbd];lhd.mrg=[cbd];pdu.mrg=[Object.assign(Object.create(cbd),{yl:1})];cbd.mrg=[lhd,cyd,pdu,Object.assign(mb(duo,amB,false,120),{lip:1,fill:1.05})];duo.mrg=[Object.assign(mb(cbd,amB,true,120),{lip:1,ext:1.05,j0:700,j1:2200,mt:1200}),Object.assign(me(jej,dB,dE),{ew:-1,j0:800,j1:5000})];jej.mrg=[Object.assign(me(duo,dB,dE),{ew:1,j0:800,j1:5000})];jej.mrgW=1;jej.ext=mx(jej.ext,2.45);   // (by the flexure the jejunum takes on the thicker wall of the duodenum: drawn as far as that goes)
+  // Inside the turn the outer coats of the two lie back to back (see turnSide). Its middle is at x, y. The wall of the duodenum meets it 1.7 mm from there. That of the jejunum
+  // is measured at two places, P and Q, between which it is straight, and meets it square to the middle.
+  {const wall=k=>{const [X,Y]=dT[k],a=dA+(140+(k-27)*0.44)*PI/180;let r=4;while(sdf(jej.sh,X-r*sin(a),Y+r*cos(a))<0)r+=0.001;return [X-r*sin(a),Y+r*cos(a)]},
+     x=dX-6.2*sin(dA),y=dY+6.2*cos(dA),P=wall(27),Q=wall(30),l=hyp(Q[0]-P[0],Q[1]-P[1]),
+     limb=(X,Y,c,s,sh)=>({x:X,y:Y,c,s,n:1000*sarc(sh,X,Y),r:(y-Y)*c-(x-X)*s,t:atan2(-c,s)}),
+     a=limb(dX-4.5*sin(dA),dY+4.5*cos(dA),cos(dA),sin(dA),duo.sh),c=(Q[0]-P[0])/l,s=(Q[1]-P[1])/l,f=(x-P[0])*c+(y-P[1])*s,b=limb(P[0]+f*c,P[1]+f*s,c,s,jej.sh),
+     nx=b.s-a.s,ny=a.c-b.c,n=hyp(nx,ny),e=(b.r-a.r)/(n*n);
+   duo.mrg[1].turn=jej.mrg[0].turn={x,y,a,b,mx:x+nx*e,my:y+ny*e,nx:nx/n,ny:ny/n,t:atan2(-nx,ny)}}
   
   // Share both lips and all four coats at the gastroduodenal junction.
   // The projected duodenal bulb extends into the antrum, out of sight.

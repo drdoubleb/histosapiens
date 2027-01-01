@@ -176,8 +176,14 @@ function bulge(sh,band,cx,cy,H,W){   // (W: one length, or [before, after] the p
     const a=(i+m-1)%m,c=(i+1)%m;let tx=o[c*2]-o[a*2],ty=o[c*2+1]-o[a*2+1];const l=hyp(tx,ty)||1;tx/=l;ty/=l;
     let nx=-ty,ny=tx;if(sdf(sh,o[i*2]+nx*0.2,o[i*2+1]+ny*0.2)>0){nx=-nx;ny=-ny}
     const h=H*(1-u*u)*(1-u*u);q[i*2]+=nx*h;q[i*2+1]+=ny*h}
-  const out=mkShape(q,band,sh.h,true,[sh.x0,sh.y0]);let e=0;
-  for(let i=0;i<m;i++)if(os[i]>=s0+Wb){const L=out.cum[i];e=[L*1000,(L-os[i])*1000];break}
+  // Counted as the old outline was, and along the bulge by what it adds.
+  const c=new Float64Array(m+1);let add=0,e=0;
+  for(let i=0;i<m;i++){
+    const j=(i+1)%m;c[i]=os[i]+add;
+    if(!e&&os[i]>=s0+Wb)e=[c[i]*1000,add*1000];
+    if(abs(os[i]-s0)<mx(Wa,Wb)+1.5&&i<m-1)add+=hyp(q[j*2]-q[i*2],q[j*2+1]-q[i*2+1])-(os[i+1]-os[i])}
+  c[m]=C[n]+add;
+  const out=mkShape(q,band,sh.h,true,[sh.x0,sh.y0],c,c[m]);out.cum=c;out.hid=sh.hid;
   return {sh:out,sK:e};
 }
 

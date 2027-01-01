@@ -50,20 +50,33 @@ for(const [plane,x,y,w] of [[0,39200,715800,2600],[0,33500,715200,3000],[0,36600
     cores++;
     for(const [a,b] of [[10,0],[-10,0],[0,10],[0,-10]])assert.notEqual(E.identify(X+a,Y+b,1).part,'Lumen','a villus is cut across at '+X.toFixed(0)+', '+Y.toFixed(0))}}
 E.setPlane(0);
-// Nor does a crypt or the surface lie bare where two linings meet: both end between two crypts. Six places where segments of the colon join, the mouth of the appendix, and the lips of
-// the pylorus. (The crypts there were once cut flat along the line between them.)
+// Nor does a crypt or the surface lie bare where two linings meet: both end between two crypts. Six places where segments of the colon join, the mouth of the appendix, the lips of
+// the pylorus, and both walls where the duodenum passes into the jejunum. (The crypts there were once cut flat along the line between them.)
 let lumens=0;
-for(const [x,y] of [[-134000,715875],[-114005,716300],[116503,690263],[135499,689885],[115510,814567],[134501,815125],[-110900,827950],[-112450,830500],[25945,664050],[30314,673120]])
+for(const [x,y] of [[-134000,715875],[-114005,716300],[116503,690263],[135499,689885],[115510,814567],[134501,815125],[-110900,827950],[-112450,830500],[25945,664050],[30314,673120],[21974,715890],[30026,719910]])
   for(let k=0;k<9000;k++){
     const X=x+(rnd()-0.5)*1100,Y=y+(rnd()-0.5)*700;
     if(!/^(Crypt lumen|Lumen)$/.test(E.identify(X,Y,1).part))continue;
     lumens++;
     for(const [a,b] of [[10,0],[-10,0],[0,10],[0,-10]])
       assert(!/^(Lamina propria|Muscularis mucosae|Lymphocyte|Plasma cell)$/.test(E.identify(X+a,Y+b,1).part),'the lining is bare at '+X.toFixed(0)+', '+Y.toFixed(0))}
+// Villi stand all the way round the flexure between the two. (For a centimetre the lining was once flat there, as it is in celiac disease.) From the middle of the lumen outwards, and
+// back to the fold inside the turn, the tissue met first in any stretch of 1.4 mm stands well above the muscularis mucosae.
+for(const [name,away,step] of [['outer wall',1,1.5],['inner fold',-1,5]]){
+  const tall=[];
+  for(let a=195;a<330;a+=step){
+    const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);let top=-1,r=6200,p;
+    for(;r>0&&r<12000;r+=12*away){
+      p=E.identify(31550+r*c,720670+r*s,1).part;
+      if(top<0&&p!=='Lumen')top=r;
+      if(p==='Muscularis mucosae')break}
+    assert.equal(p,'Muscularis mucosae',name+' of the flexure at '+a);
+    tall.push(Math.abs(r-top))}
+  for(let i=0;i+5<=tall.length;i++)assert(Math.max(...tall.slice(i,i+5))>600,'no villi on the '+name+' of the flexure at '+(195+i*step)+': '+tall.slice(i,i+5))}
 // From farther off villi are still told apart where the jejunum turns out of the section, as they are everywhere else. (They once dissolved there into an even veil.)
 let empty=0,veil=0;
 for(let k=0;k<40000;k++){
-  const X=30000+rnd()*16000,Y=704000+rnd()*34000,q=E.identify(X,Y,1);
+  const X=30000+rnd()*15000,Y=709000+rnd()*31000,q=E.identify(X,Y,1);
   if(q.organ!=='Jejunum'||q.part!=='Lumen')continue;
   empty++;if(E.identify(X,Y,18).rgb[1]<232)veil++}
 assert(empty>5000&&veil<0.03*empty,'a veil over '+(100*veil/empty).toFixed(1)+'% of the lumen of the jejunum');
@@ -123,7 +136,7 @@ for(const px of [0.7,2.5]){
   anyOrder(0,'','',-48.6,693.9,px);anyOrder(0,'','',38.9,807.5,px);anyOrder(0,'','',-43.3,708.8,px);   // (the papilla, where villi grow short)
   anyOrder(0,'','',-110.9,804,px);anyOrder(0,'','',-115.2,760,px);anyOrder(0,'','',49,673.9,px);anyOrder(1,'','',-7.45,431.8,px);
   anyOrder(0,'','beta-catenin',-49.4,693.6,px);anyOrder(0,'gastrinoma','',px<1?10.85:12,667.6,px);anyOrder(1,'','',-22.5,692.5,px);
-  anyOrder(0,'','',29.6,713.7,px);anyOrder(0,'','',36.5,708.2,px);anyOrder(0,'','',39.2,715.8,px);anyOrder(0,'','',-115.9,806,px);   // (the inner edge of the flexure, the jejunum as it leaves the plane, a lip of the valve)
+  anyOrder(0,'','',22.2,716,px);anyOrder(0,'','',29.8,719.6,px);anyOrder(0,'','',33.9,721.2,px);anyOrder(0,'','',41.4,718.6,px);anyOrder(0,'','',-115.9,806,px);   // (both walls of the flexure, the jejunum as it leaves the plane, a lip of the valve)
   anyOrder(0,'','',116.4,690.28,px);anyOrder(0,'','',25.95,664.05,px);   // (two segments of the colon, and the pylorus)
   anyOrder(0,'adenoma','',122.4,745.2,px);anyOrder(0,'celiac','cd3',-47.8,694.85,px);anyOrder(0,'giardia','giemsa',-47.24,695.1,px);anyOrder(0,'crohn','',-100.4,812.35,px)}
-console.log('Gut lining: spread of villous length/width '+seen.join(', ')+'. Villi to crypts '+ratios.join(', ')+'. '+cores+' points in the cores of villi, none beside the lumen, and no bare stroma beside '+lumens+' points in the lumen at ten joins. Loose tissue under the glands of Brunner '+near+' to '+far+' um. At the edges of '+domes+' domes nuclei cover at least '+(100*least).toFixed(0)+'% more within than without. '+fields+' fields the same in any order.')
+console.log('Gut lining: spread of villous length/width '+seen.join(', ')+'. Villi to crypts '+ratios.join(', ')+'. '+cores+' points in the cores of villi, none beside the lumen, and no bare stroma beside '+lumens+' points in the lumen at twelve joins. Loose tissue under the glands of Brunner '+near+' to '+far+' um. At the edges of '+domes+' domes nuclei cover at least '+(100*least).toFixed(0)+'% more within than without. '+fields+' fields the same in any order.')

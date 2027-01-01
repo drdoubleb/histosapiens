@@ -39,7 +39,7 @@ function gutPrep(o){
   }else if(n==='Rectum'){const e=4*156;H.push(e,Math.round(L/156)*156+e)}
   else if(n==='Transverse colon')H.push(0,L*o.cryptScale,49335-2145,49335+2145,4290,39468);   // (its ring closes there; the two carcinomas meet it at the others)
   else H.push(0,L);
-  if(o.muc===mucColon)gutJoins(o,H);
+  gutJoins(o,H,F);
   if(o.valve)for(const l of [o.valve.top,o.valve.bottom]){const t=o.muc===mucSmall?l.ti:l.tc;H.push(t);if(o.muc===mucSmall)F.push(3*Math.round((t-31)/186))}
   if(o.ob&&o.muc===mucSmall){
     // Between these two places its crypts and villi are cut at an angle (see mucSmallRows). Each lies midway between two crypts, on a floor where no villus stands.
@@ -50,7 +50,7 @@ function gutPrep(o){
       // (On the side of a fold crypts and villi stand square to its surface. So far along the wall they reach back over the place where it begins to tilt.)
       vilBend(o,s);const u=(s+(on?1:-1)*(vbSlope>0===on?1100:330)*1.25*abs(vbSlope)/hyp(1,vbSlope))/VC-0.5;
       T.push(VC*((on?Math.ceil(u):floor(u))+0.5))}
-    o.ends=T.concat(o.spur?[o.spur.t0,o.spur.t1]:[]);H.push(...o.ends)}
+    o.ends=T.concat(o.ends||[]);H.push(...T)}
   o.fix=F;o.hold=H
 }
 // Two tubes that meet end to end (J.ee) have almost the same outline round the join, so that now the one lumen is nearer and now the other. In the lining a single line on
@@ -73,11 +73,51 @@ function endOwn(o,J,X,Y){
   const E=J.ee,L=E.line,x=X-E[0],y=Y-E[1],p=E[2]*y-E[3]*x,i=p<0?0:3,v=x*E[2]+y*E[3]-L[i]-L[i+1]*(abs(p)-L[i+2]);
   return J.ew>0?v>=0:v<0
 }
+// Where that line crosses the two walls of the tube o (J.at, um along its outline), and how far from the nearer of the two places s lies.
+function endDist(o,J,s){
+  const E=J.ee,W=1000*o.sh.L;let q=1e9;
+  if(!J.at){if(!J.ew)endLine(o,J);J.at=[0,3].map(i=>{const p=(i?1:-1)*E.line[i+2],u=E.line[i];return 1000*sarc(o.sh,E[0]-E[3]*p+E[2]*u,E[1]+E[2]*p+E[3]*u)})}
+  for(let i=0;i<2;i++){let d=s-J.at[i];if(d>W/2)d-=W;else if(d< -W/2)d+=W;if(abs(d)<abs(q))q=d}
+  return q
+}
+// Inside a sharp turn the outer coats of the two limbs lie back to back. About the middle of the turn many places of the curved wall are equally near, closer together than the grid of the
+// outline can tell. Depth (ltG) and place (ltU) are told there from the straight wall of either limb, and between the limbs as an angle about the middle (times 130 um: so far from it a
+// nucleus keeps its length). ltW: how far they replace those of the outline. S: the middle (x, y); for either limb (a, b) where its straight wall meets the turn, the direction of that wall, the count there (n), its distance from the middle (r)
+// and its direction from there (t); and the line halfway between the limbs: a point on it (mx, my), the direction across it (nx, ny) and, within the turn, its angle (t).
+// Returns whether the point is on the side of the first limb, or of the second. ltQ: how far off that line it is, um.
+let ltG=0,ltU=0,ltW=0,ltQ=0,ltS=null,ltE=0;
+function turnR(S,t){return mix(S.a.r,S.b.r,c01((t-S.a.t)/(S.b.t-S.a.t)))}
+function turnSide(S,X,Y,first){
+  const A=S.a,B=S.b,u=(X-A.x)*A.c+(Y-A.y)*A.s,v=(X-B.x)*B.c+(Y-B.y)*B.s,L=first?A:B;
+  ltS=S;ltE=first?-1:1;
+  if(u>0&&v<0){
+    const p=X-S.x,q=Y-S.y,t=atan2(q,p);
+    ltQ=130*ltE*(t-S.t);ltW=1;ltU=L.n+130*(t-L.t);ltG=1000*(turnR(S,t)-hyp(p,q))
+  }else{
+    ltQ=1000*ltE*((X-S.mx)*S.nx+(Y-S.my)*S.ny);ltW=first?sstep(-2,-1.3,u):sstep(2.2,1.3,v);
+    ltU=L.n+1000*(first?u:v);ltG=1000*((Y-L.y)*L.c-(X-L.x)*L.s)}
+  return ltQ>=0
+}
+// The fibres of the two limbs meet along that line. No nucleus crosses it or lies within 48 um of the middle of the turn. In the muscle coat that is told of a nucleus by its place and depth,
+// in the outer coat with the gate.
+function turnMay(u,g){
+  const S=ltS,L=ltE<0?S.a:S.b,w=u-L.n;
+  if(w*ltE<0&&g<1000*L.r){const t=L.t+w/130;return 130*ltE*(t-S.t)>11&&1000*turnR(S,t)-g>48}
+  return ltE*((1000*(L.x-S.mx)+w*L.c-g*L.s)*S.nx+(1000*(L.y-S.my)+w*L.s+g*L.c)*S.ny)>7
+}
+function turnGate(){const S=ltS,L=ltE<0?S.a:S.b;cgOn=1;cgA=ltE*(L.c*S.nx+L.s*S.ny);cgB=ltE*(L.c*S.ny-L.s*S.nx);cgR=ltQ-6.5}
 // The crypts of the colon are counted from that line, so that it runs between two crypts on both sides. Kept for each wall: its place along the lining (t) and in the pattern (e: a
 // whole number of pairs, so that the crypts of colitis end there too), which way the lining runs from there (d), where it is on the slide (x, y), the direction into this tube
 // (a, b) and its slant (k). The lining may begin and end within reach of it. It is then counted as it is farther from the line.
-function gutJoins(o,H){
+// In the small bowel the pattern is shifted a little, so that the line runs up the middle of a gap between two villi, half way between the crypts on either side of it.
+function gutJoins(o,H,F){
   for(const J of o.mrg||[])if(J.ee){
+    if(o.muc===mucSmall){
+      endDist(o,J,0);
+      for(const a of J.at){
+        const t=a*o.cs,m=mx(0,Math.round(t/VC-0.5)),e=VC*(m+0.5);
+        (o.joins=o.joins||[]).push({t,e,leafy:true});(o.ends=o.ends||[]).push(e);F.push(m,m+1)}
+      continue}
     if(!J.ew)endLine(o,J);
     const E=J.ee,L=E.line,w=J.ew,W=1000*o.sh.L;
     for(const i of [0,3]){
@@ -99,6 +139,7 @@ function gutJoin(o,t,g,x,y,m){
   for(let i=0;i<o.joins.length;i++){
     const j=o.joins[i];let q=t-j.t;if(q>W/2)q-=W;else if(q<-W/2)q+=W;
     if(abs(q)>1300)continue;
+    if(j.leafy)return j.t+q+(j.e-j.t)*sstep(1100,100,abs(q));
     if(j.c&&m>1400)break;
     const v=mx(0.01,j.c?m*j.c:(x-j.x)*j.a+(y-j.y)*j.b-j.k*g);   // (um into this tube)
     if(v<160)gjE=j.e;
@@ -107,27 +148,6 @@ function gutJoin(o,t,g,x,y,m){
 }
 // Where the lining passes from one way of drawing to another: the nearest such place, or 0 if none is within reach.
 function gutEnd(t,reach){const T=vilO.ends;if(T)for(let i=0;i<T.length;i++)if(abs(t-T[i])<reach)return T[i];return 0}
-// The place along the lining at a sharp edge where two stretches of wall meet back to back (o.spur). The outline doubles back on itself there. On either side the place is
-// told from the straight wall, and round the edge from a line that follows the surface.
-function gutSpur(S,x,y,t){
-  const X=x/1000,Y=y/1000,P=S.pts,n=P.length,a=X-P[0],b=Y-P[1],c=X-P[n-2],d=Y-P[n-1];
-  if(a*a+b*b>0.64)return t;
-  const u=-1000*(a*S.ux+b*S.uy),v=1000*(c*S.vx+d*S.vy);   // (um beyond the edge along either wall)
-  if(u<0&&v<0)return S.t0+1000*mx(0,mn(S.L,cvAlong(S,X,Y,S.L/2)));
-  return v<0||u>=0&&X-Y<P[n-2]-S.mid?mix(S.t0-u,t,sstep(250,450,u)):mix(S.t1+v/S.k,t,sstep(150,400,v))
-}
-// Round the edge: a single row of cells over the lamina propria.
-function gutEdge(t,g,px,x,y,tm,gob,S){
-  if(g<0){gLab='Lumen';return}
-  const q=t-S.t0,L=1000*S.L,near=mn(q,L-q);
-  if(g<23){
-    gLab='Surface epithelium';levelCell(q,L-q,L,6.4);
-    colK=2;colCell(2e5+shC,shF,g,23,px,mn(shW,6.8),gob,49,0.6,0.05,g);
-    if(g<1.7)oE+=0.3*det(px,0.5,2.5);return}
-  if(g>tm-38){gLab='Muscularis mucosae';smusCoat(x,g,px,g-tm+38,tm-g);return}
-  if(px<CELL_PX&&(g<36||near<16||g>tm-50))cellEdge=true;
-  gLab='Lamina propria';lamina(x,y,px)
-}
 // Distance along an outline is told by its nearest point, and beside a corner of its polyline that is one and the same for a whole wedge. Out in the lumen, as
 // far off as the tip of a villus, the count then moves in steps. Here each point of the grid is placed by the normals to the outline, which turn smoothly from
 // corner to corner (see cvAlong). Returns how sharply the outline bends, every quarter of a millimetre (per um, above 0 where the lumen is on the inner side):
@@ -375,9 +395,9 @@ function vilLow(o){
     for(let q=0;q<m;q++){
       const X=P[2*i]+(P[2*j]-P[2*i])*q/m,Y=P[2*i+1]+(P[2*j+1]-P[2*i+1])*q/m;let v=1;
       for(const J of o.mrg){
-        if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;
-        const lim=(J.sh.band-0.1)*1000,e=J.ee,to=J.j1||(e?9000:mn(6800,lim-700)),d=e?abs((X-e[0])*e[2]+(Y-e[1])*e[3])*1000:sdf(J.sh,X,Y)*1000;
-        if(d<to+500)v=mn(v,mn(0.9999,o.valve?1:sstep(J.j0||(e?1500:900),to,d)))}
+        if(J.ee||J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;
+        const lim=(J.sh.band-0.1)*1000,to=J.j1||mn(6800,lim-700),d=sdf(J.sh,X,Y)*1000;
+        if(d<to+500)v=mn(v,mn(0.9999,o.valve?1:sstep(J.j0||900,to,d)))}
       const s=(C[i]+l*q/m)*1000,c=(o.sK?sKs(o.sK,s):s)*(o.cs||1)/VC;
       for(let k=Math.ceil(was);k<=c;k++)if(k>=0&&k<L.length)L[k]=was<0?v:mix(had,v,(k-was)/(c-was||1));
       was=c;had=v}}
@@ -730,7 +750,6 @@ function mucSmall(t,g,px,x,y,tm,height,gob,edge){
   vilH=height;
   if(obOn&&t>vilO.tilt[0]&&t<vilO.tilt[1]){mucSmallRows(t,g,px,x,y,tm,height,gob);return}
   if(!edge)edge=gutEnd(t,300);
-  if(vilO.spur&&t>vilO.spur.t0&&t<vilO.spur.t1-60){gutEdge(t,g,px,x,y,tm,gob,vilO.spur);return}
   vilDeep=tm-300;vilKap=vilCurve(vilIll===2?g-vilDeep:g);vilFine=px<6;
   const R=vilR,o=vilO;let k=0,m=-1;
   if(g<62){

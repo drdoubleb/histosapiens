@@ -769,7 +769,9 @@ function buildSagittal(){
   const mainDuct=pancreaticDuct(EL(-34,635,0.78,0.91,0.24,1.5,true));
   const pan=add('Pancreas',EL(-35,634,6.5,10.5,0,2),0,pancreas,{main:mainDuct});
   const sb={muc:mucSmall,tm:300,vil:1090,fA:1700,fP:6500,cut:30,mH:0.175,mE:0.41};
-  const duo=tubeOrg('Duodenum',EL(-27.7,688,2.6,6.5,0,3.8,true),'gi',Object.assign({},sb,{height:800,gob:0.09,fA:640,fP:4600,tight:0.17,tsm:450,sub:(x,y,px,g,t)=>brunner(x,y,px,g,t,()=>0.2)}));   // (by the third part few Brunner glands are left)
+  // (Flattened where it crosses between the superior mesenteric artery and the aorta: the two leave it little more than 7 mm. It lies behind the peritoneum, and here the
+  // root of the mesentery crosses in front of it, so its outer coat is adventitia all the way round.)
+  const duo=tubeOrg('Duodenum',mkShape(strokeP([[-27.95,682.6],[-28.28,687.6],[-28.62,692.6]],[1.68,1.76,1.9],0.4,true),3.8,0,true),'gi',Object.assign({},sb,{sero:false,height:800,gob:0.09,fA:640,fP:4600,tight:0.17,tsm:450,sub:(x,y,px,g,t)=>brunner(x,y,px,g,t,()=>0.2)}));   // (by the third part few Brunner glands are left)
   // Three longitudinal bands on the transverse colon. The mesocolic
   // band faces the mesocolon, the omental band the greater omentum and
   // the free band the cavity below. Thin longitudinal fibres link them.

@@ -117,7 +117,7 @@ for(const [id,plane,sex,site,X,Y] of FIELDS){
 // straight for more than 1.5 µm.
 const LININGS=[
   ['',0,0,'esophagus',34676,561565],['',0,0,'laryngeal gland',9221,229636],['',0,0,'gland in the vocal fold',6029,237543],['',0,0,'Brunner gland',-50668,703657],
-  ['',0,0,'foot of a villus in the duodenum',24272,664873],['',0,0,'foot of a villus in the ileum',-90697,810477],['',0,0,'loop of jejunum leaving the plane',42650,724500],
+  ['',0,0,'foot of a villus in the duodenum',24272,664873],['',0,0,'foot of a villus in the ileum',-90697,810477],['',0,0,'loop of jejunum leaving the plane',41500,724500],
   ['',0,0,'mouth of a crypt, ascending colon',-133511,749354],['',0,0,'mouth of a crypt, descending colon',135054,697999],['',0,0,'parathyroid capillaries',-13221,262465],
   ['',0,0,'thalamic fibers',-12614,65175],['',1,0,'mouth of a crypt, transverse colon',-55347,673770],['',1,0,'basal row of the tongue',-62228,160610],
   ['',1,0,'fungiform papilla',-60930,160440],['',1,0,'mouth of an endometrial gland',-21720,852960],['',1,0,'surface of the endometrium',-23551,851782],
@@ -126,6 +126,8 @@ const LININGS=[
   ['parathyroid-hyperplasia',0,0,'capillaries',-13212,262455],['cowden',0,0,'side of a polyp',-116962,756566],['tonguescc',1,0,'front of the tumor',-60222,162444],
   ['duodenal-adenoma',0,0,'lip of a tubule',-49043,707020],['psoriasis',0,0,'bone edge at an inflamed joint',328376,958441],['tb',0,0,'cuff of a granuloma',-94105,330200],
   ['seminoma',0,1,'septum',11420,957480],
+  ['',0,0,'muscle coats back to back inside the duodenojejunal flexure',31601,720641],['',0,0,'muscle coats back to back inside the duodenojejunal flexure',31574,720934],
+  ['',0,0,'outer coats back to back inside the duodenojejunal flexure',31531,721394],
   ['ati',0,0,'low lining and a cast',-105786,753953],['ati',0,0,'cells around a cast',-104519,757980],['ati',0,0,'vacuolated cells',-105840,757928],
   ['ain',0,0,'lymphocytes in the lining',-103077,753845],['ain',0,0,'tubules in the infiltrate',-103090,753940]];
 const F=300,f=0.15,fine=new Uint8ClampedArray(F*F*4);
