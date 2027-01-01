@@ -133,8 +133,7 @@ function ibdFissure(x,y,px,s,g,t,gm){
   return ibdUlcer(x,y,px,d,164*sstep(0,185,gm),false,t,gm,45+42*sstep(1250,0,g))
 }
 function ibdMucosa(x,y,px,o,nm,t,z,tm,uc,edge){
-  if(nm==='Ileum')return z<tm&&ibdIleum(x,y,px,t,z,o);
-  if(z<0)return false;
+  if(nm==='Ileum'||z<0)return false;   // (the ileum draws its own short villi: see ibdVilli)
   const k=ibdActivity(nm,t,uc);
   if(!k)return false;
   // Where the sigmoid turns out of plane its own staggered rows keep

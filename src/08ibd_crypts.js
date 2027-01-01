@@ -4,14 +4,15 @@
 // and the lip opening onto the surface. Fit whole cells on every arc.
 let ibdQ=0,ibdSpan=0,ibdEnd=0,ibdPusRadius=0,ibdFork=false;
 function ibdWall(u,g,pair,k,a,uc,probe){
-  const h=h2(k,0,133),
+  // Where the disease is mild the glands still stand as in the normal lining (colCrypt).
+  const h=h2(k,0,133),ci=colCrypt(k),mild=sstep(0.45,0,a),
     fork=a>0.32&&h2(pair,0,8621)<(uc?0.34:0.22),
     pus=!fork&&a>0.48&&h2(k,0,8622)<(uc?0.155:0.079),
     split=171+57*h2(pair,0,8623),sh=h2(k,0,8624),
-    end=404.5-40*h-a*(14+(fork?79:152)*sh*sh),
-    neck=5.5+a*(fork?4.1:pus?1.4:1.4*(0.5+h)),
+    end=mix(404.5-40*h-a*(14+(fork?79:152)*sh*sh),520-coR[ci+2],mild),
+    neck=mix(5.5+a*(fork?4.1:pus?1.4:1.4*(0.5+h)),coR[ci+1],mild),
     r=neck+(pus?8.2*sstep(40,148,g):fork?-2:0),
-    x=fork?abs(u):k&1?u:-u,dx=x-39,cr=39-r,
+    x=fork?abs(u):(k&1?u:-u)-(k&1?1:-1)*coR[ci]*mild,dx=x-39,cr=39-r,
     arc=fork?(cr-15)*PI/2+end-split:0,cap=PI*((pus?neck+8.2:r)+15),
     half=fork?78:39,lip=26,flat=half-neck-lip,
     span=arc+cap+end-lip+(lip-15)*PI/2+flat;

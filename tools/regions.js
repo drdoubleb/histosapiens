@@ -399,7 +399,7 @@ module.exports=[
     points:both(0,[[-90.295,430.0105,'alveolar corner'],[45.932711,478.285577,'monocyte'],[45.316551,478.527718,'basophil'],
       [143,410,'marrow'],[142.916234,410.359808,'osteoclast'],[142.713,410.37547,'osteoblasts'],
       [-80.196,620.009,'hepatic sinusoid'],[130.116,628.03,'central arteriole'],[130.42,628,'red pulp'],
-      [151.688,399.48,'medullary sinus'],[151.927,399.238,'medullary cord'],[38.8,807.648,'villus'],
+      [151.688,399.48,'medullary sinus'],[151.927,399.238,'medullary cord'],[38.79,807.442,'villus'],
       [-114.232,761.751,'submucosal plexus'],[113.6183,612.3987,'gastric body'],[-100,812,'ileum'],
       [-100.241,752.173,'macula densa'],[-100.46,752.144,'capillary loops'],[19.233,701.27,'pancreas'],
       [30.91,212.871,'submandibular'],[48.091,178.001,'parotid'],[95.82228,1750.53365,'eccrine duct'],

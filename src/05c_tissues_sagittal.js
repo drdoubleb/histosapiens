@@ -728,30 +728,6 @@ function mucEndocx(t,gm,px,x,y,tm){ // endocervix: clefts lined by tall mucinous
   if(px<CELL_PX&&(dl<34||gm>tm-10))cellEdge=true;
   uterineStroma(x,y,px,0,true)
 }
-function brunner(x,y,px,_g,_t,k){ // mucous glands of the duodenal submucosa
-  // k(x, y): where the glands thin out along the duodenum, how much of the submucosa they fill (1 to 0). They thin by lobules: each acinus is kept
-  // or left out by a slowly varying field at its own centre, so none is cut. From far off the layer is the mix of the two, in that share.
-  if(px>=20){const f=k?brK(k(x,y)):1;if(f<=0)return false;gLab=f>0.5?'Brunner glands':'Submucosa';
-    if(f<1){const e0=oE,h0=oH;submucosa(x,y,px);oE=e0+(oE-e0)*(1-f);oH=h0+(oH-h0)*(1-f);gLab=f>0.5?'Brunner glands':'Submucosa'}
-    oE+=0.218*f;oH+=0.123*f;if(stainMode==='beta-catenin')oMarker=0.075*f;return true}   // (the layer from far off, glands and the tissue between them: measured)
-  voroB(x,y,38,0.8,531);const i=vI,j=vJ,r=vF,inr=cellInr(i,j,38,0.8,531),ov=mx(0,r-inr),b=vB-0.6*ov*ov/inr,dx=vDx,dy=vDy;
-  if(b<9&&px<CELL_PX)cellEdge=true;
-  if(b<1.2)return false;
-  brThin=k;
-  if(!cellOnce(i,j,531,x-dx,y-dy,brStands))return false;
-  gLab='Brunner glands';if(r<2.5){oE+=0.05;return true}
-  oE+=0.14*(1+0.5*(vnoise(x/2.2,y/2.2,532)-0.5));oH+=0.08+mix(0.09,px<5?acinusN(dx,dy,i,j,38,0.8,531,2.6,1.3,3.2,px,1.9,0.2):0,det(px,1.5,5));
-  if(stainMode==='beta-catenin')bcAcinus(dx,dy,((i+37*j)&255)*6*ACN,px);
-  return true;
-}
-let brThin=null;
-function brStands(x,y){   // whether an acinus stands at (x,y), its own centre
-  if(brThin){const k=brThin(x,y);if(k<1&&0.6*vnoise(x/420,y/420,533)+0.4*vnoise(x/150,y/150,534)>k*1.1-0.05)return false}   // (a lobule, or part of one, left out)
-  tubeDepth(tbO,x,y,tbFA);
-  if(tdGm<tbTm+24||tdG>tbEnd-24||tdO<24)return false;   // (it belongs to the submucosa only if its centre does, and lies clear of a duct that runs through it: tdO)
-  return subClear(x,y,27)   // (it makes room for the vessels of the submucosa too)
-}
-function brK(k){return k>=1?1:k<=0?0:sstep(0.18,0.82,k)}   // (the share of the layer the kept lobules fill, for a given k: measured)
 function turbinate(x,y,px,d,o){
   const gm=-d*1000,sup=o.sensory,tm=sup?OLTM:300;
   if(gm<tm){

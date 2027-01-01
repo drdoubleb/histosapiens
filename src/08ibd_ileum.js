@@ -46,49 +46,28 @@ function ibdAphtha(t,g,px,u,z){
   return true
 }
 
-// Short, broad villi and unevenly spaced crypts on both sides of a
-// segment of terminal ileum. Use the normal crypt mouths and Paneth
-// cells. Deflect adjacent crypts together and leave the domes in register.
-function ibdIleum(x,y,px,t,g,o){
-  if(g>=262)return false;
-  const span=t=>mx(mn(t-4464,18600-t),mn(t-48360,59520-t)),b=span(t);
-  if(b<0)return false;
-  const edge=sstep(0,1488,b),
-    v=sstep(0,540,abs(t-10788)-3906)*sstep(256,167,g)*edge;
-  if(g< -o.height){gLab='Lumen';return true}
-  const q=t+v*(11*sin(g/59+t/177)+6*sin(g/78-t/99)),j=floor(q/186),
-    m=(j+0.5)*186,a=sstep(0,1488,span(m))*(0.34+0.66*vnoise(m/744,0,9705)),h=o.height*(1-a*(0.68+0.13*h2(j,0,9706))),   // (one height for each villus, from its middle)
-    saved=tSc,cover=g<0?0.5*sstep(h,0.68*h,-g):1,
-    detail=det(px,10.5,30);
-  if(detail){
-    const width=mix(saved,mx(0.71,saved*(1-0.29*a)),v*sstep(29,-61,g));
-    tSc=width;mucSmall(q,g,px,x,y,300,h,o.gob*(1-0.72*a));
-    tSc=saved;
-    if(gLab==='Villus epithelium'&&a>0.37)gLab='Blunted villus';
-    if(edge&&(gLab==='Villus core'||gLab==='Lamina propria'||gLab==='Plasma cell'||gLab==='Lymphocyte'||gLab==='Eosinophil')){
-      const w=det(px,1.35,5.5),H=oH,E=oE,R=oR;
-      oE=0.31+0.09*lowGrain(q,g);oR=0;oH=0;
-      gLab=g<8?'Inflamed villus core':'Inflamed lamina propria';
-      if(w){
-        voro(q,g,9,0.41,9710);
-        let fit;
-        if(g<8){
-          const f=h2(j,0,134),height=(0.74+0.26*f)*h,
-            l=(q-vDx-(j+0.5)*186-(f-0.5)*14)*width,m=g-vDy;
-          fit=mn(mn(8-m,villusSpace(l,m,height,j,0)),27-hyp(l,mx(0,50-height-m)))
-        }else fit=laminaRoom(q-vDx,g-vDy,300,h);
-        const r=cellInr(vI,vJ,9,0.41,9710);
-        if(fit>3.42&&r>3.2&&h2(vI,vJ,9711)<0.29*a){
-          const c=6.3/mn(fit,r);
-          oE-=0.26*w*aa(mn(fit,r)-vF,px);
-          leuko(vDx*c,vDy*c,vF*c,px*c,0.59*h2(vI,vJ,9712))
-        }else if(fit>1.4)oH=mucosalCell(px,w,fit,r,false)
-      }
-      oH=mix(H,0.035+mix(0.158,oH,w),edge);oE=mix(E,oE,edge);oR=mix(R,oR,edge)
-    }
-  }else gLab=cover?'Ileitis':'Lumen';
-  if(detail<1){
-    oH=mix((o.mH+0.04*a)*cover,oH,detail);oE=mix(o.mE*cover,oE,detail);oR*=detail
-  }
-  return true
+// Two stretches of the ileum are inflamed. How far a place lies inside one (um along the lining, negative outside), and how severe the inflammation is there.
+// Each stretch begins and ends at a crypt that always opens straight to the surface, so no villus stands across its border.
+function ibdStretch(t){return mx(mn(t-4464,18600-t),mn(t-48360,59520-t))}
+function ibdVilli(t){const b=ibdStretch(t);return b<=0?0:sstep(0,1488,b)*(0.34+0.66*vnoise(t/744,0,9705))}
+// The villi there are short and broad (see vilNew). Neighbouring crypts bend together and stand unevenly. The domes of the Peyer's patch stay in register.
+function ibdSlant(t,g){
+  const b=ibdStretch(t);if(b<=0||g>=256)return t;
+  const v=sstep(0,540,abs(t-10788)-3906)*sstep(256,167,g)*sstep(0,1488,b);
+  return v?t+v*(11*sin(g/59+t/177)+6*sin(g/78-t/99)):t
+}
+// A neutrophil of the infiltrate, drawn as in blood. fit: the room it has. Returns the stain of its nucleus.
+function ibdGranulocyte(fit,px,w){
+  const c=6.3/fit,h=oH;
+  oE-=0.26*w*aa(fit-vF,px);oH=0;
+  leuko(vDx*c,vDy*c,vF*c,px*c,0.59*h2(vI,vJ,9712));
+  const n=oH;oH=h;return n
+}
+function ibdIlealLabel(t,g,px){
+  if(ibdStretch(t)<0)return;
+  if(px>=30)gLab=gLab==='Mucosa'?'Ileitis':gLab;
+  else if(gLab==='Villus epithelium'){if(vilR[vRec+36]>0.37)gLab='Blunted villus'}
+  else if(gLab==='Villus core')gLab='Inflamed villus core';
+  else if(gLab==='Lamina propria')gLab='Inflamed lamina propria';
+  ibdLabel(IBD_CD)
 }

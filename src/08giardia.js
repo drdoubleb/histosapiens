@@ -1,18 +1,21 @@
 // A thin section can cut across the paired nuclei, just one of them, or
 // the shallow spoon-shaped side of a trophozoite on the brush border.
-function giardiaVillus(k,dx,tip,depth,lo,px){
-  if(depth>38||tSc<0.84||vilJ<1||k<190||k>594)return;
-  // Measure from the tip along the villus contour used by mucSmall.
-  // A few villi carry many organisms, with long bare stretches between
-  // clusters. Keep clear of the neighbouring villus on a tight fold.
-  const q=tip<0?50*atan2(dx,-tip):(dx<0?-1:1)*(tip+25*PI),
+function giardiaVillus(px){
+  const depth=-vD,rec=vRec,body=vnBody,k=vilR[rec+7];
+  if(depth>38||tSc<0.84||vilJ<1||k<570||k>1782)return;
+  const up=vV,side=vW;vilEnd(rec,body,0);   // (the radius of its round tip, vR)
+  // Measure from the tip along the outline that vilAt has found. A few villi
+  // carry many organisms, with long bare stretches between clusters. Keep
+  // clear of the neighbouring villus on a tight fold.
+  const tip=vR,arc=tip*PI/2,q=up>0?tip*atan2(side,up):(vnSide?1:-1)*(arc+vilR[body+36+vnSide]-vWall),
     pitch=20+5*h2(k,0,5623),shift=14*h2(k,0,5611),
     load=0.26+0.63*h2(k,0,5613),
     centre=floor((q+shift)/pitch);
   for(let j=centre-1;j<=centre+1;j++){
     const at=(j+0.5)*pitch-shift+10*(h2(k,j,5618)-0.5),
       dq=q-at;
-    if(abs(dq)>10||abs(at)>25*PI-lo-41||h2(k,floor(j/5),5612)>load||
+    const top=vilR[body+36+(at<0?0:1)],down=abs(at)-arc;   // (where the side begins below the round tip, and how far down it the organism lies)
+    if(abs(dq)>10||down>top-59||h2(k,floor(j/5),5612)>load||
       h2(k,j,5614)>0.39+0.61*load)continue;
     const lateral=h2(k,j,5615)<0.49,turn=h2(k,j,5616),
       angle=(turn-0.5)*(lateral?0.24:2.95),cut=h2(k,j,5622),
@@ -22,9 +25,12 @@ function giardiaVillus(k,dx,tip,depth,lo,px){
       spread=mx(0,off-14)/78,
       v=depth-off;
     if(abs(v)>(lateral?5:9))continue;
+    // It needs room on this side of the middle of the gap, or the next villus would cut it off.
+    vilWall(rec,body,down>0?top-down:top);
+    if((down>0?off:(tip+off)*sin(abs(at)/tip)-tip)+9>(at<0?wlX:wrX)*mn(1,tSc))continue;
     // A circle outside the rounded tip has a longer arc. Correct for
     // that length so the two nuclei retain their spacing above the tip.
-    const u=dq*(1+off*sstep(88,69,abs(at))/50),a=4.78+2.61*size,
+    const u=dq*(1+off*sstep(arc+10,arc-9,abs(at))/tip),a=4.78+2.61*size,
       z=(h2(k,j,5620)<0.5?-1:1)*(u*cos(angle)+v*sin(angle)),
       s=z/a,bend=h2(k,j,5621)-0.5,
       t=v*cos(angle)-u*sin(angle)-(lateral?0.41-(1.51+bend)*s*s:1.89*bend*s*s),

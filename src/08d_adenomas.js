@@ -266,7 +266,7 @@ function adenomaGlands(x,y,px,depth,t,thickness=550,warp=1,edge=0,earlyV,grade=0
 }
 
 // Descending colon. One broad sessile elevation and one polyp on a
-// stalk. Both stop at the muscularis mucosae, 478 µm below the original
+// stalk. The first stops at the muscularis mucosae, 478 µm below the original
 // folded surface. Start and end between normal crypts, spaced 78 µm.
 const adenomaDome={start:-2262,width:4524,rise:1140};
 function adenomaRise(u){
@@ -281,9 +281,24 @@ function adenomaHead(u,v){
 function adenomaTaper(a){
   return mx(350,570+141*sin(5*a+1.6)+134*cos(7*a+1.1)+113*sin(13*a))
 }
+// The muscularis mucosae of the polyp on a stalk. It turns up from the wall with the crypts, thins along the stalk, and parts into strands that end beneath the
+// first glands of the head. The core between is submucosa. d: how far below its upper border a place lies, th: how thick it is there, turn: how far past the
+// border of stalk and head, u: the place along it. Returns the share of the pixel that it fills.
+let stalkUp=0,stalkLow=0;
+function stalkMuscle(px,d,th,turn,u){
+  const f=sstep(-700,300,turn);let free=1;
+  for(let j=0;j<3;j++){
+    const h=th*(1-0.5*f)*sstep(760-320*j,160-320*j,turn),z=d-f*(37*j+9*sin(u/120+2*j));
+    if(h<4)continue;
+    if(px<6){if(z>=0&&z<h){stalkUp=z;stalkLow=h-z;return 1}}
+    else free=mn(free,1-mx(0,mn(z+px/2,h)-mx(z-px/2,0))/px)}
+  return 1-free
+}
+function stalkAt(x,y){return x}
 function colonicAdenomas(x,y,px,g,t){
-  if(g>478)return false;
+  if(g>520)return false;
   if(y>754000&&y<761000&&x>129500){
+    if(g>478)return false;
     // Count transverse cell rows from the base of the mucosa. Both
     // depths include the same rise, so it cannot stretch the nuclei.
     const u=mix(t-212238,757450-y,sstep(-100,-950,g));
@@ -317,7 +332,14 @@ function colonicAdenomas(x,y,px,g,t){
   // shoulder. Meet between complete crypts (pitch 78 µm) and tube pairs
   // (178 µm), so the turn can't slice a gland or stall its cell rows.
   const theta=atan2(u+410,b),tm=adenomaTaper(theta),turn=h-stalk,side=s<0?-1:1;
-  if(h>=stalk&&wall<tm){
+  // (the place along the muscularis mucosae: round the turn at its own depth, then up the stalk)
+  const up=mix(g> -fillet?733*atan2(union+fillet,g+fillet):733*PI/2-g-fillet,v+974,sstep(420,1160,v)),along=55146+side*(1014-up);
+  let muscle=0,deep=tm;   // (deep: where the mucosa of the head ends. Its first glands are short)
+  if(h>=stalk&&v<3700){
+    const l=sMin(tm,410+0.30*turn,114),base=mx(424,l+14);deep=mix(base,l,sstep(400,1000,turn));
+    muscle=stalkMuscle(px,wall-base,gutMM(vilO,55146-side*(s<0?20:23)*78,27),turn,along);
+    if(muscle&&px<6){gLab='Muscularis mucosae';smusCoat(along,wall,px,stalkUp,stalkLow);return true}}
+  if(h>=stalk&&wall<deep){
     let tHead=2220*theta+wall*(0.29*sin(3*theta+0.22)+0.13*cos(7*theta)),length=tm,warp=1,edge=0,swell=wall<230&&px<5&&tm>350?(705*cos(5*theta+1.6)-938*sin(7*theta+1.1)+1469*cos(13*theta))/2220:0;   // (swell: the slope of tm)
     if(v<3700){
       // Ease the first few glands into the deeper, wavier rows. Keep
@@ -329,9 +351,10 @@ function colonicAdenomas(x,y,px,g,t){
       swell=tm<410+0.30*turn?swell*warp:-0.31*side
     }
     adenomaGlands(x,y,px,wall,tHead,length,warp,edge,undefined,0,0,swell);
+    if(muscle){oE=mix(oE,0.78,muscle);oH=mix(oH,0.055,muscle)}
     return true
   }
-  if(h<stalk&&wall<478){
+  if(h<stalk&&wall<640){
     // Follow the stalk itself once clear of the root. Projection onto
     // the folded bowel surface is no longer unique this far out.
     const arc=g> -fillet?(fillet+104)*atan2(union+fillet,g+fillet):
@@ -339,10 +362,14 @@ function colonicAdenomas(x,y,px,g,t){
       length=mix(arc-780-fillet,v-660,sstep(420,1160,v)),
       end=55146-side*(s<0?20:23)*78,edge=6.6*Math.round(end/6.6),
       q=mix(55146-side*length,end-side*0.89*turn,sstep(-1100,0,turn)),
-      mt=mix(520,346,sstep(0,490,arc));
-    if(wall<mt-42){
+      // (the last crypts before the head are longer, like its first glands)
+      mm=gutMM(vilO,q,42),mt=mix(mix(520,346,sstep(0,490,arc)),424+mm,sstep(820,0,abs(q-end)));
+    muscle=stalkMuscle(px,wall-mt+mm,mm*mix(1,27/42,sstep(300,1700,up)),turn,along);
+    if(muscle&&px<6){gLab='Muscularis mucosae';smusCoat(along,wall,px,stalkUp,stalkLow);return true}
+    if(wall<mt-mm){
       if(px>=32){oE+=0.335;oH+=0.16;if(stainMode==='beta-catenin'){oH-=0.035;oMarker=0.128}}
       else mucColon(q+(edge-end)*sstep(35,0,abs(q-end)),wall,px,x,y,mt,edge);
+      if(muscle){oE=mix(oE,0.78,muscle);oH=mix(oH,0.055,muscle)}
       gLab='Tubular adenoma · stalk mucosa';
       return true
     }
@@ -354,9 +381,12 @@ function colonicAdenomas(x,y,px,g,t){
   }else if(v>0&&v<3360&&gutVenule(v-1680,a-257-39*sin(v/239),1650,41,px,2078,false)){
     gLab='Tubular adenoma · stalk vessel'
   }else{
-    fibro(x,y,px,0.47+0.09*sin(a/93),2073);
-    cellsN(x,y,px,12,0.42,2.51,2.13,0.23,2074)
+    // The submucosa of the wall runs on into the core, where it holds more cells.
+    if(g>430)gLab='Submucosa';
+    fibro(x,y,px,mix(0.4,0.47+0.09*sin(a/93),sstep(520,-380,g)),2073);
+    cellsG(x,y,px,12,0.42,2.51,2.13,0.23,2074,x,119450,120250,stalkAt)
   }
+  if(muscle){oE=mix(oE,0.78,muscle);oH=mix(oH,0.055,muscle)}
   return true
 }
 

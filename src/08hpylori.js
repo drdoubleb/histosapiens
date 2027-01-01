@@ -27,6 +27,13 @@ function hpFollicle(t,tm){
   hfR=f.r;hfT=f.t;hfG=tm-54-1.02*f.r
 }
 function hpFolIn(t,g){return hfR?hfR*lyO(t,g)-hyp(0.86*(t-hfT),g-hfG):-1e4}
+// From far off a follicle stays a dark ring round a pale center, until it is only a few pixels wide. (Called by gastricTone, over the tone it has found.)
+function hpFar(t,g,px,tm){
+  hpFollicle(t,tm);const f=hpFolIn(t,g),r=px/2;
+  if(f< -30-r)return;
+  const k=sstep(-30-r,r,f)*det(px,110,420),c=sstep(0.38*hfR-15-r,0.38*hfR+15+r,f);
+  gtH=mix(gtH,mix(0.515,0.27,c),k);gtE=mix(gtE,mix(0.239,0.263,c),k);gtY=mix(gtY,mix(0.06,0.014,c),k)
+}
 // One pit and the two mucous tubules that open into it. Returns µm outside
 // the lumen: the epithelium is hpTh tall. hpQ counts along the nuclear
 // row from the midline between two pits, down one wall, round the blind
@@ -46,16 +53,17 @@ function hpWall(t,g,tm){
     pus=l>0.5&&h2(k,1,8904)<0.17?1:0,
     du=abs(dx)-a*(34+5*(h-0.5)),
     r=mix(8.2+2.5*h+pus*9*sstep(0.3*D,0.62*D,g)+2.2*sin(g/47+6*h),4.1+1.5*h,a),th=mix(20.5,14,a),v=mx(0,g-end),
-    lip=40,side=dx>0?off:-off,mouth=8.2+2.5*h+lip,flat=69-side-mouth;
+    lip=40,side=dx>0?off:-off,mouth=8.2+2.5*h+lip,flat=69-side-mouth,
+    y=lip+pitDrop(3*k+(dx>0?3:0),86);   // (the ridges are as uneven as in the normal antrum)
   let d;
   hpTh=th;hpD=D;hpA=a;hpI=i;hpPus=pus;hpFlat=flat;
-  if(g<lip){
+  if(g<y){
     const m=mx(0,mouth-abs(dx));
-    d=lip-hyp(m,lip-g);
-    hpQ=m>0?flat+25*atan2(m,lip-g):flat+mouth-abs(dx)
+    d=lip-hyp(m,y-g);
+    hpQ=m>0?flat+25*atan2(m,y-g):flat+mouth-abs(dx)
   }else{
     d=hyp(du,v)-r;
-    const L=flat+25*PI/2+end-lip;
+    const L=flat+25*PI/2+end-y;
     hpQ=v?L+12*atan2(v,du):du>=0?L+g-end:L+12*PI+end-g
   }
   return d

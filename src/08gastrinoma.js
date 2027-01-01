@@ -35,10 +35,21 @@ function gastrinoma(x,y,px,d,o){
     if(u===x&&v===y&&d>0)return false;
     let keep=dep<0;
     if(px<20&&abs(dep)<60){
+      // (both halves of a tubule stay, or neither)
       voro(u,v,38,0.8,531);
-      keep=sdf(o.sh,(x-vDx)/1000,(y-vDy)/1000)>0.014
+      const i=vI,j=vJ,a=x-vDx,b=y-vDy;
+      let out=sdf(o.sh,a/1000,b/1000)>0.014;
+      if(out&&bruMate(i,j))out=sdf(o.sh,(x-u+bruMx)/1000,(y-v+bruMy)/1000)>0.014;
+      if(out&&!keep){
+        // Its stroma ends at the outline of the tumor, but the acinus is whole.
+        const e=oE,h=oH,r=oR,was=tube(u,v,px,sdf(o.duo.sh,u/1000,v/1000),o.duo);
+        if(gLab!=='Submucosa')return was;
+        oE=e;oH=h;oR=r
+      }
+      bruOff=!out
     }
-    if(keep)return tube(u,v,px,sdf(o.duo.sh,u/1000,v/1000),o.duo)
+    if(keep){const was=tube(u,v,px,sdf(o.duo.sh,u/1000,v/1000),o.duo);bruOff=false;return was}
+    bruOff=false
   }
   const depth=dep-panNetBand(x,y,o);
   if(depth<=0){
