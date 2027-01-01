@@ -5690,15 +5690,15 @@ history:'A 30-year-old woman has had greasy, foul-smelling diarrhea since a camp
 click:[
 {at:'lateral-profile',find:'a Giardia trophozoite',parts:['Giardia · trophozoite','Giardia · lateral profile','Giardia · oblique profile','Giardia · nucleus'],clue:'Look for a blue, sickle-shaped or pear-shaped body near the brush border.',core:true}]},
 stops:[
-{id:'duodenal-villi',t:"Duodenal villi",site:"Duodenal giardiasis",x:-47.464,y:695.085,w:1110,pl:0,
+{id:'duodenal-villi',t:"Duodenal villi",site:"Duodenal giardiasis",x:-47.5486,y:695.0878,w:1110,pl:0,
 s:"The villi are well preserved in this example. Look for tiny clusters on the luminal side of the epithelium. Some stretches of brush border are bare."},
-{id:'between-villi',stain:'giemsa',t:"Between the villi",x:-47.464,y:695.085,w:247,pl:0,
+{id:'between-villi',stain:'giemsa',t:"Between the villi",x:-47.2373,y:695.1428,w:247,pl:0,
 s:"Giemsa stains the cytoplasm of pear-shaped trophozoites blue. Compare their pale profiles in H&E. The organisms remain outside the enterocytes."},
-{id:'lateral-profile',stain:'giemsa',t:"Along the brush border",x:-47.522,y:694.983,w:87,pl:0,
+{id:'lateral-profile',stain:'giemsa',t:"Along the brush border",x:-47.2825,y:695.1515,w:87,pl:0,
 s:"Seen from the side, a trophozoite has a curved outline. Its concave ventral surface faces the epithelium. Compare this shape with the broader free profile to the upper left."},
-{id:'paired-nuclei',stain:'giemsa',t:"Paired nuclei",x:-47.4115,y:695.0795,w:64,pl:0,
+{id:'paired-nuclei',stain:'giemsa',t:"Paired nuclei",x:-47.2127,y:695.1496,w:64,pl:0,
 s:"This section passes through both nuclei near the broad end. Look for a dark dot in each nucleus and a curved median body toward the tapering end."},
-{id:'oblique-profile',stain:'giemsa',t:"An oblique section",x:-47.5416,y:694.9778,w:93,pl:0,
+{id:'oblique-profile',stain:'giemsa',t:"An oblique section",x:-47.7708,y:694.9987,w:93,pl:0,
 s:"Only one nucleus is visible in this profile. Follow the edge of the villus to find other trophozoites in different planes of section."}
 ]},
 {id:'hpylori',name:'Helicobacter pylori gastritis',short:'H. pylori gastritis',type:'Infections',system:'Digestive',stains:['hpylori','warthin-starry','giemsa'],
@@ -13557,7 +13557,7 @@ function cryptOpenQ(g,x,k,end,a,b){
 const l=end-a+10*PI,m=end-b+10*PI,q=g>=end?atan2(x,g-end)*20:(x>0?1:-1)*(end-g+10*PI);
 return 6.6*((q+l)/(l+m)*Math.round((l+m+2*($N[316]-end))/6.6)+k*148)
 }
-const VLN=128,VHD=37,VBD=42,VLF=VHD+2*VBD,vilK=new Float64Array(VLN).fill(-1),vilR=new Float64Array(VLN*VLF);
+const VLN=128,VHD=38,VBD=42,VLF=VHD+2*VBD,vilK=new Float64Array(VLN).fill(-1),vilR=new Float64Array(VLN*VLF);
 $N[321]=0;$N[322]=0;$N[323]=0;$N[324]=0;$N[325]=0;$N[326]=0;
 function vilLines(k,z){
 const R=vilR,d=z>20?z-20:0,f=d*d/(d+70),e=d*(d+140)/((d+70)*(d+70)),u=f/$N[297];
@@ -13664,7 +13664,8 @@ let al=n===2?17.5+10*z(2):kind===1?21+(n===3?8:20)*z(2):n===3?24+25*z(2):28+27*z
 ar=n===2?17.5+10*z(3):kind===1?21+(n===3?8:20)*z(3):n===3?24+25*z(3):28+27*z(3);
 if(n===4&&kind!==1&&z(4)<0.5){const e=9*z(5);al+=e;ar+=9-e}
 if(ill){R[k+13]*=1-($N[298]===2?0.42:0.72)*ill;al=mix(al,17+0.35*(al-17),ill);ar=mix(ar,17+0.35*(ar-17),ill)}
-const bend=vilBend(o,(T0+T1)/2),free=mn(mn(0.5/mx(1e-4,bend),$N[332]-40),o.vil-6-($N[298]===2?celRise((T0+T1)/2):0)),
+const bend=vilBend(o,(T0+T1)/2);R[k+37]=Math.round(bend*4e4);
+const free=mn(mn(0.5/mx(1e-4,bend),$N[332]-40),o.vil-6-($N[298]===2?celRise((T0+T1)/2):0)),
 tall=($N[298]===2&&ill?mix(h,550,sstep(0,0.3,ill)):h)*(0.665+0.345*z(6))*($N[298]===2&&ill?mix(1-0.42*ill,0.2,flat):1-ill*(0.62+0.22*z(12)))*(1+0.24*(vnoise(a*VC/1700,s*0.618,1956)-0.5)),
 H=mn(free,mx(tall,ill?(W-al-ar)/2+26:0)),room=W-al-ar-63,
 most=mn(n===2?4:n===3?14:25,room/2),fan=kind===1?9:n===2?7:n===3?20:23;
@@ -13918,7 +13919,7 @@ const ill=$N[298]&&illPast(t)>=0?1:0,much=ill?illMuch(t):0;
 $N[4]+=secDetail?0.3+0.166*speck(x*0.05-y*0.06,y*0.27+x*0.21)*secDetail:0.3;
 const w=det(px,1.35,5.5);let n=0;
 if(w){
-const R=vilR,k=$N[335],up=g<-18,T=up?(R[k]+R[k+1])/2:0,bend=up&&$N[301]?Math.round($N[301]*4e4):0,kap=$N[301];
+const R=vilR,k=$N[335],up=g<-18,T=up?(R[k]+R[k+1])/2:0,bend=up?R[k+37]:0,kap=$N[301];
 $N[301]=bend/4e4;
 const u=bend?T+(t-T)*vilScale(g):t;
 if(ill)illCells(u,g);else voro(u,g,10.6,0.59,132);
@@ -35097,8 +35098,8 @@ if(dep<60){
 let u=x,v=y;
 if(!o.small){
 const dx=x-12000,dy=y-667430,t=0.986*dx-0.167*dy,z=0.167*dx+0.986*dy;
-if(abs(t)>2650||z<=-1130||z>=2410)return false;
-const lift=1540*(1-(t/2650)**2)**3*sstep(-1060,1150,z)*sstep(2410,2080,z);
+if(abs(t)>2650||z<=-1130||z>=2760)return false;
+const lift=1540*(1-(t/2650)**2)**3*sstep(-1060,1150,z)*sstep(2760,2430,z);
 u-=0.167*lift;v-=0.986*lift
 }
 if(d<0.29){

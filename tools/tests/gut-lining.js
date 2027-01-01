@@ -2,10 +2,10 @@
 // off. The same field comes out the same whatever was drawn before it: a measure left over from the last villus once cut trophozoites of Giardia in half.
 const assert=require('node:assert/strict'),{engine,BUILD}=require('../lib.js');
 const E=engine(process.env.ENGINE||BUILD);
-// The separate pieces of a tissue in a field, each a list of points on a grid, and whether it runs out of the field.
-function pieces(x,y,w,step,px,part){
+// The separate pieces of a tissue in a field, each a list of points on a grid, and whether it runs out of the field. (named: what each point of the grid is called, kept from one tissue to the next)
+function pieces(x,y,w,step,px,part,named=[]){
   const n=Math.round(w/step),on=new Uint8Array(n*n),seen=new Uint8Array(n*n),out=[],at=p=>[x+(p%n-n/2)*step,y+((p-p%n)/n-n/2)*step];
-  for(let p=0;p<n*n;p++)if(part.test(E.identify(...at(p),px).part))on[p]=1;
+  for(let p=0;p<n*n;p++)if(part.test(named[p]??=E.identify(...at(p),px).part))on[p]=1;
   for(let q=0;q<n*n;q++)if(on[q]&&!seen[q]){
     const list=[q];let edge=false;seen[q]=1;
     for(let k=0;k<list.length;k++){
@@ -17,20 +17,35 @@ function pieces(x,y,w,step,px,part){
     out.push({edge,at:list.map(at)})}
   return out
 }
-// Whole profiles of villi in a field: how long and how wide they are, um
-const villi=(x,y,w)=>pieces(x,y,w,6,1,/^(Villus|Lacteal)/).filter(p=>!p.edge).map(p=>{
+// Whole profiles of villi or crypts in a field: how long and how wide they are, um
+const profiles=(x,y,w,part,named)=>pieces(x,y,w,6,1,part,named).filter(p=>!p.edge).map(p=>{
   const X=p.at.map(a=>a[0]),Y=p.at.map(a=>a[1]),long=Math.hypot(Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y));
   return {long,wide:p.at.length*36/long}}).filter(v=>v.long>90);
 const spread=v=>{const m=v.reduce((a,b)=>a+b)/v.length;return Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)/m};
-const seen=[];
+const seen=[],ratios=[],middle=a=>a.sort((p,q)=>p-q)[a.length>>1];
 // (Before the villi were given shapes of their own the spreads were 8 and 4% in the duodenum and 9 and 9% in the ileum.)
-for(const [name,x,y,l,w] of [['duodenum',-48500,694200,0.15,0.13],['ileum',-100350,812300,0.115,0.15]]){
-  const v=villi(x,y,2600);
+// The last two: how many times as long as the crypts the villi are, at least and at most. (Measured so, they were once 2.6 times as long in the duodenum and in the jejunum.)
+for(const [name,x,y,l,w,low,high] of [['duodenum',-48500,694200,0.15,0.13,2.9,3.9],['jejunum',-3000,774600,0.15,0.13,3,4.2],['ileum',-100350,812300,0.115,0.15,1.1,1.9]]){
+  const named=[],v=profiles(x,y,2600,/^(Villus|Lacteal)/,named),c=profiles(x,y,2600,/^(Crypt of|Paneth)/,named).map(q=>q.long).filter(q=>q>120);
   const long=spread(v.map(q=>q.long)),wide=spread(v.map(q=>q.wide));
   seen.push(name+' '+(100*long).toFixed(0)+'/'+(100*wide).toFixed(0)+'%');
   assert(v.length>7,name+': too few whole villi, '+v.length);
   assert(long>l,name+': villi of one length, spread '+long.toFixed(3));
-  assert(wide>w,name+': villi of one width, spread '+wide.toFixed(3))}
+  assert(wide>w,name+': villi of one width, spread '+wide.toFixed(3));
+  const ratio=middle(v.map(q=>q.long))/middle(c);
+  ratios.push(name+' '+ratio.toFixed(1));
+  assert(c.length>7&&ratio>low&&ratio<high,name+': villi '+ratio.toFixed(2)+' times as long as the crypts')}
+// Each villus is whole. Its core never meets the lumen without the epithelium between them, where the wall tilts out of the plane, bends, or ends at another.
+let cores=0,seed=11;
+const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+for(const [plane,x,y,w] of [[0,39200,715800,2600],[0,33500,715200,3000],[0,36600,708300,2600],[0,-40900,713200,3000],[0,-43000,708600,2400],[0,-47400,695100,2400],[1,-27500,682200,3000],[1,-27000,693300,3000]]){
+  E.setPlane(plane);
+  for(let k=0;k<9000;k++){
+    const X=x+(rnd()-0.5)*w,Y=y+(rnd()-0.5)*w;
+    if(!/^(Villus core|Villus capillary|Lacteal)$/.test(E.identify(X,Y,1).part))continue;
+    cores++;
+    for(const [a,b] of [[10,0],[-10,0],[0,10],[0,-10]])assert.notEqual(E.identify(X+a,Y+b,1).part,'Lumen','a villus is cut across at '+X.toFixed(0)+', '+Y.toFixed(0))}}
+E.setPlane(0);
 // From the muscle of the second part inwards to the first gland: loose tissue of uneven width.
 const free=[];
 for(let y=687000;y<703000;y+=400){
@@ -87,5 +102,6 @@ for(const px of [0.7,2.5]){
   anyOrder(0,'','',-48.6,693.9,px);anyOrder(0,'','',38.9,807.5,px);anyOrder(0,'','',-43.3,708.8,px);   // (the papilla, where villi grow short)
   anyOrder(0,'','',-110.9,804,px);anyOrder(0,'','',-115.2,760,px);anyOrder(0,'','',49,673.9,px);anyOrder(1,'','',-7.45,431.8,px);
   anyOrder(0,'','beta-catenin',-49.4,693.6,px);anyOrder(0,'gastrinoma','',px<1?10.85:12,667.6,px);anyOrder(1,'','',-22.5,692.5,px);
-  anyOrder(0,'adenoma','',122.4,745.2,px);anyOrder(0,'celiac','cd3',-47.8,694.85,px);anyOrder(0,'giardia','giemsa',-47.46,695.1,px);anyOrder(0,'crohn','',-100.4,812.35,px)}
-console.log('Gut lining: spread of villous length/width '+seen.join(', ')+'. Loose tissue under the glands of Brunner '+near+' to '+far+' um. At the edges of '+domes+' domes nuclei cover at least '+(100*least).toFixed(0)+'% more within than without. '+fields+' fields the same in any order.')
+  anyOrder(0,'','',29.6,713.7,px);anyOrder(0,'','',36.5,708.2,px);anyOrder(0,'','',39.2,715.8,px);anyOrder(0,'','',-115.9,806,px);   // (the inner edge of the flexure, the jejunum as it leaves the plane, a lip of the valve)
+  anyOrder(0,'adenoma','',122.4,745.2,px);anyOrder(0,'celiac','cd3',-47.8,694.85,px);anyOrder(0,'giardia','giemsa',-47.24,695.1,px);anyOrder(0,'crohn','',-100.4,812.35,px)}
+console.log('Gut lining: spread of villous length/width '+seen.join(', ')+'. Villi to crypts '+ratios.join(', ')+'. '+cores+' points in the cores of villi, none beside the lumen. Loose tissue under the glands of Brunner '+near+' to '+far+' um. At the edges of '+domes+' domes nuclei cover at least '+(100*least).toFixed(0)+'% more within than without. '+fields+' fields the same in any order.')

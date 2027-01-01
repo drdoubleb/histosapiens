@@ -229,11 +229,11 @@ function cryptOpenQ(g,x,k,end,a,b){
 // Between two gaps lie one or two bodies: a villus, two that share a trunk, one cut free of its foot, or the stump of one with its upper part above it.
 // A gap has a middle line that leans and bends, much as its neighbours do. The two walls of a body keep their distances from the lines on either side of it,
 // so that neighbours never touch. All of this is worked out once and kept.
-const VLN=128,VHD=37,VBD=42,VLF=VHD+2*VBD,vilK=new Float64Array(VLN).fill(-1),vilR=new Float64Array(VLN*VLF);
+const VLN=128,VHD=38,VBD=42,VLF=VHD+2*VBD,vilK=new Float64Array(VLN).fill(-1),vilR=new Float64Array(VLN*VLF);
 // The head of a record. 0, 1: where the gaps begin; 2 to 5: lean and bend of their lines; 6: kind (0 one villus, 1 a cleft between two, 2 a stump, where the
 // villus leaves the section, and a piece above it, where it comes back, 4 none); 7: number of the first crypt, 8 of the last; 9: height of the middle of the round end of the cleft, or between
 // stump and piece; 10: place of the cleft; 11: its share of the way between the gaps; 12: its half-width. From 14 and from 24 the two feet (see vilFoot).
-// 13: the share of goblet cells. 34, 35: slope and shift of the cleft at its round end.
+// 13: the share of goblet cells. 34, 35: slope and shift of the cleft at its round end. 36: how severe the disease is there. 37: how sharply the wall bends, in steps.
 // A body. 0: height; 1: where its taper ends; 2: middle of its round end; 3 to 8 the left wall: line, share of the way between the gaps, distance from the
 // line, taper, two phases; 9 to 14 the right wall; 15, 16: the lines at the round end; 17: slope of the axis there; 18, 19: distances from the lines there;
 // 20: how the width follows a bend of the wall; 21: middle of the round lower end, or -1; 22 to 26 the same as 15 to 19 there; 27, 28: cells of either row;
@@ -355,7 +355,8 @@ function vilNew(k,a,o){
   if(n===4&&kind!==1&&z(4)<0.5){const e=9*z(5);al+=e;ar+=9-e}
   if(ill){R[k+13]*=1-(vilIll===2?0.42:0.72)*ill;al=mix(al,17+0.35*(al-17),ill);ar=mix(ar,17+0.35*(ar-17),ill)}   // (broad and short, with few goblet cells)
   // As tall as the villi of this bowel are, unless a bend of the wall or the space in front of it leaves less room (and in celiac disease they begin higher up).
-  const bend=vilBend(o,(T0+T1)/2),free=mn(mn(0.5/mx(1e-4,bend),vbRoom-40),o.vil-6-(vilIll===2?celRise((T0+T1)/2):0)),
+  const bend=vilBend(o,(T0+T1)/2);R[k+37]=Math.round(bend*4e4);
+  const free=mn(mn(0.5/mx(1e-4,bend),vbRoom-40),o.vil-6-(vilIll===2?celRise((T0+T1)/2):0)),
     tall=(vilIll===2&&ill?mix(h,550,sstep(0,0.3,ill)):h)*(0.665+0.345*z(6))*(vilIll===2&&ill?mix(1-0.42*ill,0.2,flat):1-ill*(0.62+0.22*z(12)))*(1+0.24*(vnoise(a*VC/1700,s*0.618,1956)-0.5)),
     H=mn(free,mx(tall,ill?(W-al-ar)/2+26:0)),room=W-al-ar-63,
     most=mn(n===2?4:n===3?14:25,room/2),fan=kind===1?9:n===2?7:n===3?20:23;
@@ -644,8 +645,8 @@ function vilLamina(x,y,px,t,g,tm,edge){
   oE+=secDetail?0.3+0.166*speck(x*0.05-y*0.06,y*0.27+x*0.21)*secDetail:0.3;
   const w=det(px,1.35,5.5);let n=0;
   if(w){
-    // Over a bend of the wall each villus keeps its own width, and so do the cells in it.
-    const R=vilR,k=vRec,up=g<-18,T=up?(R[k]+R[k+1])/2:0,bend=up&&vilKap?Math.round(vilKap*4e4):0,kap=vilKap;
+    // Over a bend of the wall each villus keeps its own width, and so do the cells in it. (One measure for the whole villus: a step within it would cut them.)
+    const R=vilR,k=vRec,up=g<-18,T=up?(R[k]+R[k+1])/2:0,bend=up?R[k+37]:0,kap=vilKap;
     vilKap=bend/4e4;
     const u=bend?T+(t-T)*vilScale(g):t;
     if(ill)illCells(u,g);else voro(u,g,10.6,0.59,132);
