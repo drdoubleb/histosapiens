@@ -1024,7 +1024,7 @@ function colCrypt(k){
 function colDeep(k,tm){
   if(lipD)return gutLip((k+0.5)*CO,tm);
   if(tm===vilO.tm||obOn)return tm;
-  const v=gutThin(vilO,k);return abs(v-tm)<8?v:tm
+  const v=gutThin(vilO,k);return v!==vilO.tm&&abs(v-tm)<8?v:tm   // (elsewhere it thins for reasons of its own, as towards the anal canal)
 }
 // How far a point lies outside the lumen of the crypt in slot k, x um from its axis. Leaves the ends of the profile it is nearest to.
 let coTop=0,coEnd=0;
