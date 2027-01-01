@@ -3,10 +3,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{ROOT,engine,stops,rng}=require('../lib');
 const read=f=>fs.readFileSync(path.join(ROOT,'src/viewer',f),'utf8'),json=f=>JSON.parse(read(f));
 const fold=new Function('return '+read('atlas.js').match(/function fold\(s\)\{[\s\S]*?\n\}/)[0])();
-const {questionBank,answerChoices,questionHints,quizStains,siteName,shortCode,listTools,plainTitle,qrCode}=new Function(
-  read('questions.js')+read('codes.js')+read('lists.js')+';return {questionBank,answerChoices,questionHints,quizStains,siteName,shortCode,listTools,plainTitle,qrCode}')();
+const {questionBank,answerChoices,questionHints,quizStains,siteName,shortCode,listTools,plainTitle,qrCode,readSamples,writeSamples,biopsyTools}=new Function(
+  read('questions.js')+read('codes.js')+read('lists.js')+';return {questionBank,answerChoices,questionHints,quizStains,siteName,shortCode,listTools,plainTitle,qrCode,readSamples,writeSamples,biopsyTools}')();
 for(const f of ['lists.js','codes.js'])assert.doesNotMatch(read(f),/\(\?<[=!]/,f+' uses a lookbehind');
-const E=engine(),cases=E.pathologies,tour=stops(),bank=questionBank(cases,tour,json('landmarks.json'),json('quiz.json'),fold);
+const E=engine(),cases=E.pathologies,taken=json('biopsies.json'),tour=[...stops(),...taken.tour],bank=questionBank(cases,stops(),json('landmarks.json'),{...json('quiz.json'),biopsies:taken.quiz},fold);
 const {placeOf,stopsFor,describe,options,usual,ringNote,questionFor,writeTour,writeQuiz,readTour,readQuiz}=listTools(cases,tour,bank,E.stains,fold);
 const says=(text,name)=>(' '+fold(text||'')+' ').includes(' '+fold(name)+' ');
 
@@ -25,7 +25,7 @@ let asked=0,silent=0;const tally={};
 for(const at of places){
   const p=placeOf({at}),shown=stopsFor({at}),said=describe({at}),choices=options({at});
   assert.ok(p&&said.title&&said.source,at);
-  assert.ok(shown.length&&shown.every(st=>st.home||[st.x,st.y,st.w].every(Number.isFinite)&&st.t),at+' cannot be shown');
+  assert.ok(shown.length&&shown.every(st=>st.home||(st.biopsy?readSamples(st.biopsy):[st.x,st.y,st.w].every(Number.isFinite))&&st.t),at+' cannot be shown');
   if(p.whole)assert.ok(shown.length>=3&&choices.length===1&&choices[0].ask==='q:'+at);
   if(!choices.length){silent++;assert.equal(usual({at}),'');continue}
   assert.equal(usual({at}),choices[0].ask);assert.equal(new Set(choices.map(o=>o.text)).size,choices.length,at+' offers a question twice');
@@ -41,7 +41,7 @@ for(const at of places){
     assert.ok(text.endsWith(': '+q.name));assert.equal(q.fields.length,1);if(p.st)assert.equal(q.fields[0].id,p.st.id,here+' opens somewhere else');
     assert.equal(new Set(answerChoices(q,rng(asked))).size,4,here);assert.ok(q.accept.includes(q.name)&&!q.wrong.some(n=>q.accept.includes(n)),here);
     const [f]=q.fields;
-    if(q.c){
+    if(q.c&&!f.biopsy){
       E.setPlane(f.pl|0);E.setSex((f.sex??q.sex)?1:0);E.setPathology(q.c.id);
       const site=q.site||siteName(E.identify(f.x*1000,f.y*1000,f.w/900).organ);
       for(const n of q.accept)assert.ok(!says(site,n),here+' states the site as '+site);
@@ -89,6 +89,26 @@ for(let i=0;i<4000;i++){
   const near=fine?1.6e-6:.0004;assert.ok(Math.abs(r.x-v.x)<near&&Math.abs(r.y-v.y)<near&&Math.abs(r.w/v.w-1)<.005,JSON.stringify([v,r]));
   assert.deepEqual([r.pl,r.sex,r.path||'',r.stain||'',!!r.normal],[v.pl,v.sex,v.path,v.stain,!!v.normal]);
   assert.equal(writeTour([{view:r}]),text,'a view changes when its link is shared again')
+}
+// A biopsy comes back with the very same samples, or its pieces would have other edges. Its place in the list of instruments is for good.
+assert.deepEqual(biopsyTools.slice(0,11),['core14','core16','core18','stereotactic','trephine','punch','shave','forceps','cup','cervical','excision']);
+assert.deepEqual(Object.keys(E.biopsy.tools),biopsyTools);
+for(let i=0;i<1500;i++){
+  const c=rnd()<.6?cases[Math.floor(rnd()*cases.length)]:null,at=()=>[+(rnd()*640-300).toFixed(2),+(rnd()*1770-5).toFixed(2)],n=1+Math.floor(rnd()*6);
+  const biopsy=writeSamples(Array.from({length:n},()=>{const [x0,y0]=at(),[x1,y1]=at();return {tool:biopsyTools[Math.floor(rnd()*11)],x0,y0,x1,y1}}));
+  const v={x:+(rnd()*75).toFixed(3),y:+(rnd()*25).toFixed(3),w:10**(1.2+rnd()*3.4),pl:Math.floor(rnd()*3),sex:rnd()<.5?1:0,path:c?.id||'',stain:c?.stains?.[0]||'',biopsy};
+  const text=writeTour([{view:v}]),{list,gone}=readTour(text),r=list[0]?.view;assert.equal(gone,0,biopsy);assert.equal(text.length,14+(v.path?5:0)+(v.stain?3:0)+(v.stain==='em'?4:0)+15*n);
+  assert.deepEqual([r.biopsy,r.pl,r.sex,r.path||'',r.stain||''],[biopsy,v.pl,v.sex,v.path,v.stain]);assert.ok(Math.abs(r.x-v.x)<.0004&&Math.abs(r.y-v.y)<.0004);
+  const [st]=stopsFor({view:r});assert.deepEqual([st.biopsy,st.pl],[biopsy,v.pl]);
+  for(const cut of [text.slice(0,-3),text.slice(0,-15)])assert.equal(readTour(cut).gone,1,'half a biopsy')
+}
+{ // In a case it asks for the diagnosis, like any other view, and never to click on something in the section.
+  const core={x:48,y:12.5,w:16000,pl:0,sex:1,path:'pca',stain:'',biopsy:'core18_19.5_905.2_6.5_913.2'},e={view:core},q=questionFor({...e,ask:usual(e)});
+  assert.deepEqual([usual(e),q.name,q.fields[0].biopsy,!!q.history],['here','Prostatic adenocarcinoma',core.biopsy,true]);assert.ok(options(e).every(o=>/^Name it/.test(o.text)));
+  assert.deepEqual([options({view:{...core,path:''}}),describe({view:{...core,path:''}}).source],[[],'Normal · your own biopsy']);
+  const missed=questionFor({...e,ask:'name:No lesion in this sample'});assert.ok(missed.wrong.includes('Prostatic adenocarcinoma'));
+  assert.deepEqual([first('t/two-prostate-cores'),questionFor({at:'t/two-prostate-cores',ask:'here'}).fields[0].biopsy],['Name it: Prostatic adenocarcinoma',taken.tour.find(s=>s.id==='two-prostate-cores').biopsy]);
+  for(const biopsy of ['core16_1_2_3','laser_1_2_3_4','<b>'])assert.equal(placeOf({view:{...core,biopsy}}),null)
 }
 // The normal glomerulus on EM: the tour stop is normal tissue, and so is a view of it beside a case.
 {

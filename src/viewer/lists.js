@@ -7,7 +7,8 @@
 //   at     "lupus/wire-loops" is a finding, "t/glomerulus" a tour stop and "vhl" a
 //          whole syndrome
 //   view   in place of `at`, any field the reader saved: x and y in mm, width w in um,
-//          pl, sex, path (the case on view), stain, and normal for the case's Normal
+//          pl, sex, path (the case on view), stain, and normal for the case's Normal.
+//          For a biopsy, its samples as in a link. x, y and w are then on its own slide
 //   title  the name of such a view, and middle, what the slide calls the tissue there
 //   ask    "here" is the usual question about what this field shows, and "name:Gout"
 //          the same with an answer that the reader chose. "q:tb" is a question of the
@@ -17,6 +18,19 @@
 // that these codes never use comes before anything longer:
 //   0  the usual question at a place            O  ... with a chosen answer after it
 //   1  a view, in a quiz the usual question     I  ... with a chosen answer after it
+// A link names the instrument of a biopsy by its place in this list, so a new one goes to the end.
+const biopsyTools=['core14','core16','core18','stereotactic','trephine','punch','shave','forceps','cup','cervical','excision'];
+// The samples of a biopsy as text, each with its instrument and the two ends of the stroke in mm, as in core16_-120_640_-104_627. An asterisk stands
+// between two samples. Reading gives null for anything that cannot be a biopsy.
+function writeSamples(samples){return samples.map(q=>[q.tool,q.x0,q.y0,q.x1,q.y1].join('_')).join('*')}
+function readSamples(text){
+  const list=String(text||'').split('*').map(part=>{
+    const [tool,...at]=part.split('_'),[x0,y0,x1,y1]=at.map(Number);
+    return biopsyTools.includes(tool)&&at.length===4&&at.every(v=>/^-?\d+(?:\.\d+)?$/.test(v))&&x0>-400&&x1>-400&&x0<900&&x1<900&&y0>-60&&y1>-60&&y0<2500&&y1<2500&&Math.hypot(x1-x0,y1-y0)>=.1?
+      {tool,x0,y0,x1,y1}:null
+  });
+  return list.length<=6&&list.every(Boolean)?list:null
+}
 function listTools(cases,stops,bank,stains,fold){
   const {questions,names}=bank,naming=questions.filter(q=>q.format==='name');
   const caseOf=new Map(cases.map(c=>[c.id,c])),stopOf=new Map(stops.map(st=>[st.id,st])),questionOf=new Map(questions.map(q=>[q.id,q]));
@@ -27,8 +41,8 @@ function listTools(cases,stops,bank,stains,fold){
   // Where an entry is: the case on view, the finding or stop, and the field to show.
   function placeOf(e){
     if(e.view){
-      const {x,y,w,path,stain,normal}=e.view,c=caseOf.get(path);
-      if(path&&!c||stain&&!c?.stains?.includes(stain)||![x,y,w].every(Number.isFinite))return null;
+      const {x,y,w,path,stain,normal,biopsy}=e.view,c=caseOf.get(path);
+      if(path&&!c||biopsy&&!readSamples(biopsy)||stain&&!c?.stains?.includes(stain)||![x,y,w].every(Number.isFinite))return null;
       // Beside a case, its normal tissue counts as normal. A field for the electron microscope stays one.
       return {c:!normal&&c||null,field:{...e.view,id:'view',t:'',s:'',stain:normal&&stain!=='em'?'':stain||''}}
     }
@@ -49,13 +63,15 @@ function listTools(cases,stops,bank,stains,fold){
   function describe(e){
     const p=placeOf(e);if(!p)return null;
     if(p.whole)return {title:p.c.name,source:questionOf.get(p.c.id).fields.length+' lesions'};
-    if(e.view)return {title:e.title||p.c?.name||'Normal tissue',source:(p.c?p.c.name:'Normal')+' · your own view'};
+    if(e.view)return {title:e.title||p.c?.name||'Normal tissue',source:(p.c?p.c.name:'Normal')+' · your own '+(e.view.biopsy?'biopsy':'view')};
     return {title:p.st.t,source:p.c?p.c.name:'Normal'}
   }
 
   // What an entry can ask. The first is the one that was checked for this very field.
   // "Name it" and "Find it" are the words of the quiz settings.
-  const away=(q,p)=>Math.min(...q.fields.map(f=>(f.pl|0)===(p.field.pl|0)?Math.hypot(f.x-p.field.x,f.y-p.field.y)*1000:Infinity));
+  // For a biopsy, the end of its first sample is the place to measure from.
+  const spotOf=f=>f.biopsy?f.biopsy.split('*')[0].split('_').slice(3).map(Number):[f.x,f.y];
+  const away=(q,p)=>{const [x,y]=spotOf(p.field);return Math.min(...q.fields.map(f=>(f.pl|0)===(p.field.pl|0)?Math.hypot(f.x-x,f.y-y)*1000:Infinity))};
   const nameIt=(ask,name)=>({ask,text:'Name it: '+name}),findIt=q=>({ask:'q:'+q.id,text:'Find it: '+q.find});
   function options(e){
     const p=placeOf(e);if(!p)return [];
@@ -66,9 +82,10 @@ function listTools(cases,stops,bank,stains,fold){
       const named=naming.filter(q=>q.c&&(q.c===lesion||e.view&&q.c===p.c)&&!q.every).sort((a,b)=>opens(b)-opens(a)||away(a,p)-away(b,p));
       // Another lesion of the same case counts if it is in reach of this field.
       const asked=named.filter((q,i)=>!i||q.name!==named[0].name&&away(q,p)<Math.max(p.field.w*3,2000)).map((q,i)=>nameIt(i?'name:'+q.name:'here',q.name));
-      const found=questions.filter(q=>q.format==='find'&&q.c===lesion&&(p.st?q.fields[0].finding===p.st.id:away(q,p)<p.field.w*.35)).map(findIt);
+      const found=p.field.biopsy?[]:questions.filter(q=>q.format==='find'&&q.c===lesion&&(p.st?q.fields[0].finding===p.st.id:away(q,p)<p.field.w*.35)).map(findIt);
       return named.length&&(e.view||opens(named[0]))?[...asked,...found]:[...found,...asked]
     }
+    if(p.field.biopsy)return [];
     // In normal tissue a question belongs to a stop, or to a place in the middle of the field.
     const own=naming.filter(q=>p.st&&q.fields.some(f=>f.stop?.id===p.st.id));
     // The page finds the exact spot of some stops itself, within a radius r in mm.
@@ -90,8 +107,9 @@ function listTools(cases,stops,bank,stains,fold){
   // Every name comes with the wrong answers of its question, or else with those it
   // stands beside in the questions that mention it.
   function wrongFor(name){
-    const out=new Set();
-    for(const q of naming)if([...q.accept,...q.near,...q.wrong].includes(name))for(const n of [...q.accept,...q.wrong])if(n!==name)out.add(n);
+    const out=new Set(),about=list=>list.filter(q=>[...q.accept,...q.near,...q.wrong].includes(name)),found=about(naming);
+    // That there is no lesion is an answer that only the questions on biopsies know.
+    for(const q of found.length?found:about(questions.filter(q=>q.format==='biopsy')))if([...q.accept,...q.near,...q.wrong].includes(name))for(const n of [...q.accept,...q.wrong])if(n!==name)out.add(n);
     return [...out]
   }
   const listOf=name=>Object.keys(names).find(k=>names[k].has(name));
@@ -124,12 +142,28 @@ function listTools(cases,stops,bank,stains,fold){
   const bits=(value,n)=>Array.from({length:n},(_,i)=>Math.floor(value/2**(n-1-i))%2);
   const toLetters=b=>{let out='';for(let i=0;i<b.length;i+=5)out+=codeLetters[parseInt(b.slice(i,i+5).join(''),2)];return out};
   const clamp=(v,top)=>Math.max(0,Math.min(top-1,Math.round(v)));
-  function writeView({x,y,w,pl=0,sex=0,path='',stain='',normal=false}){
+  function writeView({x,y,w,pl=0,sex=0,path='',stain='',normal=false,biopsy=''}){
     const fine=stain==='em',k=fine?2**9:1,X=clamp((x+400)/800*2**21*k,2**21*k),Y=clamp((y+60)/2000*2**22*k,2**22*k);
     const wide=fine?clamp(Math.log2(w/.3)*100,2**13):clamp(Math.log2(w/5)*100,2**11);
-    return toLetters([...bits(pl|0,2),sex?1:0,path?1:0,stain?1:0,
+    return toLetters([...bits(biopsy?3:pl|0,2),sex?1:0,path?1:0,stain?1:0,
       ...bits(Math.floor(X/k),21),...bits(Math.floor(Y/k),22),...bits(wide%2**11,11),normal?1:0])+
-      (path?shortCode('case/'+path):'')+(stain?stainCode(stain):'')+(fine?toLetters([...bits(X%k,9),...bits(Y%k,9),...bits(Math.floor(wide/2**11),2)]):'')
+      (path?shortCode('case/'+path):'')+(stain?stainCode(stain):'')+(fine?toLetters([...bits(X%k,9),...bits(Y%k,9),...bits(Math.floor(wide/2**11),2)]):'')+(biopsy?writeTaken(pl,biopsy):'')
+  }
+  // A biopsy adds one letter for its section and number of samples, and fifteen for each: the instrument and the two ends
+  // of the stroke to a hundredth of a millimeter, as they stand in `biopsy`.
+  function writeTaken(pl,text){
+    const samples=text.split('*').map(q=>q.split('_'));
+    return toLetters([...bits(pl|0,2),...bits(samples.length-1,3)])+samples.map(([tool,...at])=>toLetters([...bits(biopsyTools.indexOf(tool),5),
+      ...at.flatMap((v,i)=>i%2?bits(clamp((v*1+60)*100,2**18),18):bits(clamp((v*1+400)*100,2**17),17))])).join('')
+  }
+  function readTaken(text,from){
+    const read=(i,n)=>[...text.slice(i,i+n)].flatMap(c=>bits(codeLetters.indexOf(c),5)),value=b=>b.reduce((v,d)=>v*2+d,0);
+    const head=read(from,1),n=value(head.slice(2))+1,list=[];
+    for(let i=0;i<n;i++){
+      const d=read(from+1+i*15,15),tool=biopsyTools[value(d.slice(0,5))],v=(a,k,c)=>+(value(d.slice(a,a+k))/100-c).toFixed(2);
+      list.push(tool&&d.length===75?[tool,v(5,17,400),v(22,18,60),v(40,17,400),v(57,18,60)].join('_'):'')
+    }
+    return {pl:value(head.slice(0,2)),text:list.join('*'),end:from+1+n*15}   // placeOf() refuses a text with a gap
   }
   const stainCode=id=>shortCode('stain/'+id).slice(0,3);
   // Read a view at `from`. The first letter says how long it is.
@@ -145,6 +179,7 @@ function listTools(cases,stops,bank,stains,fold){
       view.x=+((n(5,21)+m(0,9)/2**9)/2**21*800-400).toFixed(7);view.y=+((n(26,22)+m(9,9)/2**9)/2**22*2000-60).toFixed(7);
       view.w=+(.3*2**((n(48,11)+m(18,2)*2**11)/100)).toPrecision(4)
     }
+    if(view.pl===3){const taken=readTaken(text,end);view.pl=taken.pl;view.biopsy=taken.text||'-';end=taken.end}
     const ok=end<=text.length&&view.pl<3&&(!digits[3]||view.path)&&(!digits[4]||view.stain)&&(!view.normal||view.path)&&placeOf({view});
     return {view:ok?view:null,end}
   }

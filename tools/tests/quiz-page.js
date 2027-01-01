@@ -3,12 +3,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{browser,engine,ROOT}=require('../lib.js');
 const {shortCode,qrCode}=new Function(fs.readFileSync(path.join(ROOT,'src/viewer/codes.js'),'utf8')+';return {shortCode,qrCode}')();
 const SITE='http://localhost/',cases=new Map(engine().pathologies.map(c=>[c.id,c]));
+const onBiopsy=new Map(JSON.parse(fs.readFileSync(path.join(ROOT,'src/viewer/biopsies.json'),'utf8')).quiz.map(e=>['biopsy-'+(e.id||e.case),e.case]));
 const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 (async()=>{
   const b=await browser(),errors=[];
   async function reader(address='',options={}){
     const c=await b.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce',...options});
-    c.setDefaultTimeout(8000);
+    c.setDefaultTimeout(20000);c.setDefaultNavigationTimeout(60000);   // many pages open side by side
     await c.route('**/*',r=>r.request().url().split('#')[0]===SITE?r.fulfill({path:path.join(ROOT,'index.html')}):r.abort());
     await c.addInitScript(()=>{
       Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{if(window.blocked)throw Error('blocked');window.copied=text}}});
@@ -51,7 +52,7 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     return out.join(' ')
   });
   async function secret(pg,q,when){
-    const text=' '+plain(await shown(pg))+' ',c=cases.get(q.id.replace(/-\d$/,''));
+    const text=' '+plain(await shown(pg))+' ',c=cases.get(onBiopsy.get(q.id)||q.id.replace(/-\d$/,''));
     assert.ok(!text.includes('secret part'),q.id+' '+when+' names the tissue');
     // A question that asks to find something says what, and in which disease.
     if(q.format==='find')return assert.ok(!text.includes('secret organ'),q.id+' '+when+' names the site');
@@ -75,17 +76,22 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     await pg.click('#quizTab');
     await pg.waitForFunction(()=>location.hash==='#quiz=student');
     const number=async s=>Number((await pg.textContent(s)).match(/\d+/)[0]);
-    const four=['[data-kind=histology]','[data-kind=pathology]','[data-format=name]','[data-format=find]'];
-    const totals=async()=>{const n=[];for(const s of four)n.push(await number(s));assert.equal(n[0]+n[1],n[2]+n[3]);return n};
+    const five=['[data-kind=histology]','[data-kind=pathology]','[data-format=name]','[data-format=find]','[data-format=biopsy]'];
+    const totals=async()=>{const n=[];for(const s of five)n.push(await number(s));assert.equal(n[0]+n[1],n[2]+n[3]+n[4]);return n};
     const core=await totals();
     await pg.click('[data-level=resident]');
     const all=await totals();assert.ok(core.every((n,i)=>n<all[i]));
-    await pg.click('[data-format=name]');await pg.waitForFunction(()=>location.hash==='#quiz=resident&type=find');
+    await pg.click('[data-format=name]');await pg.waitForFunction(()=>location.hash==='#quiz=resident&type=find&type=biopsy');
     assert.deepEqual([await number('[data-area=""]+*')>0,await pg.getAttribute('[data-format=name]','aria-pressed')],[true,'false']);
     // Syndromes are only there to be named.
     assert.ok(await pg.isDisabled('[data-area=Syndromes]'));
-    await pg.click('[data-format=find]');assert.equal(await pg.getAttribute('[data-format=name]','aria-pressed'),'true');
-    assert.equal(await number('[data-area=Syndromes]'),12);await pg.click('[data-format=find]');
+    // One type alone. Pressing it again exchanges it for the other two.
+    await pg.click('[data-format=find]');await pg.waitForFunction(()=>location.hash==='#quiz=resident&type=biopsy');
+    assert.ok(await pg.isDisabled('[data-area="Oral cavity"]')&&await pg.isEnabled('[data-area=Digestive]'));
+    // Normal tissue has no biopsies to ask about, whatever the area.
+    await pg.click('[data-kind=pathology]');assert.deepEqual([await pg.textContent('#quizStart'),await pg.isDisabled('#quizStart')],['Choose another type',true]);await pg.click('[data-kind=pathology]');
+    await pg.click('[data-format=biopsy]');for(const [type,on] of [['name','true'],['find','true'],['biopsy','false']])assert.equal(await pg.getAttribute('[data-format='+type+']','aria-pressed'),on);
+    assert.equal(await number('[data-area=Syndromes]'),12);await pg.click('[data-format=biopsy]');
     await pg.click('[data-kind=histology]');await pg.click('[data-area="Oral cavity"]');await pg.click('[data-area=Breast]');
     await pg.waitForFunction(()=>location.hash==='#quiz=resident&include=pathology&area=oral-cavity&area=breast');
     assert.equal(await pg.textContent('#quizStart'),'Start 10 questions');
@@ -190,6 +196,29 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     assert.deepEqual([(await now(pg)).id,(await now(pg)).round],[q.id,1]);
     await pg.click('#quizTop .end');assert.equal((await now(pg)).state,'setup','nothing to score');
     await pg.context().close()
+  }
+
+  // A question on a biopsy says how it was taken. Its site stays hidden until the answer, and then a button leads there.
+  async function biopsies(){
+    const pg=await reader('#quiz=student&question=biopsy-pca&question=biopsy-prostate-missed&question=pca');await settled(pg);
+    const plane=()=>pg.evaluate(()=>histo.mode()[1]),state=()=>pg.evaluate(()=>histo.biopsy());let told=0;
+    for(let i=0;i<3;i++){
+      const q=await now(pg),on=q.format==='biopsy';await secret(pg,q,'at first');
+      if(!on){assert.equal(await plane(),0);assert.deepEqual([(await state()).text,(await state()).site],['',false],'the last biopsy is put away');await pg.click('#quizGiveUp');await settled(pg);assert.ok(await pg.isHidden('#biopsyBar'));await pg.click('#quizNext');continue}
+      told++;const before=await view(pg),text=(await state()).text;assert.equal(await plane(),3);
+      assert.equal(await pg.textContent('#quizSite'),'Prostate · 18-gauge core biopsy');assert.ok(await pg.isHidden('#biopsyBar')&&await pg.isHidden('#takeBiopsy'));
+      for(const key of ['b','B','v','s'])await pg.keyboard.press(key);assert.deepEqual(await view(pg),before);
+      assert.ok(await pg.isHidden('#quizNormal'),'Normal would show whether there is a lesion');await pg.click('#quizHint');await secret(pg,q,'after a hint');
+      for(let k=0;k<5;k++)await pg.keyboard.press('=');await settled(pg);await pg.click('#quizBack');await settled(pg);(await view(pg)).forEach((v,k)=>assert.ok(Math.abs(v-before[k])<before[2],'back to the whole biopsy'));
+      assert.ok((await pg.locator('#quizChoices button').allTextContents()).length===4);
+      await pg.locator('#quizChoices button').evaluateAll((bs,name)=>bs.find(b=>b.textContent===name).click(),q.name);await settled(pg);
+      assert.equal(await pg.textContent('#quizVerdict'),'Correct, with a hint');assert.ok(await pg.isVisible('#quizWhy')&&(await pg.textContent('#quizWhy')).length>20);
+      assert.equal(await pg.evaluate(()=>histo.pathology()),'pca');assert.deepEqual([(await state()).text,await plane()],[text,3],'the biopsy stays for a closer look');
+      await pg.click('#biopsySite');await settled(pg);assert.deepEqual([await plane(),(await state()).site],[0,true]);assert.ok(await pg.isVisible('#quizNext'));
+      await pg.click('#quizNext');await settled(pg)
+    }
+    assert.equal(told,2);assert.equal(await pg.textContent('#quizScore'),'2 of 3 correct');assert.deepEqual([(await view(pg)).slice(3),await pg.isHidden('#biopsyBar')],[[0,0],true]);
+    await pg.click('#quizReview button >> nth=0');await settled(pg);assert.equal((await now(pg)).state,'case');await pg.click('#quizNext');await pg.context().close()
   }
 
   // A question about a normal structure keeps the reader near its field and its ring on the spot.
@@ -453,8 +482,8 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   }
 
   try{
-    await Promise.all([setup(),rounds('#quiz=student',0),rounds('#quiz=resident',11),rounds('#quiz=resident&include=pathology',23),reveal(),near(),find(),back(),stains(),syndrome(),share(),leave(),phone()]);
+    await Promise.all([setup(),rounds('#quiz=student',0),rounds('#quiz=resident',11),rounds('#quiz=resident&include=pathology',23),reveal(),biopsies(),near(),find(),back(),stains(),syndrome(),share(),leave(),phone()]);
     assert.deepEqual(errors,[]);
-    console.log('quiz: setup, 60 questions without a giveaway, typed, chosen and clicked answers, hints, stains, syndromes, comparison, results, shared rounds, links, keys and phone passed')
+    console.log('quiz: setup, 60 questions without a giveaway, typed, chosen and clicked answers, hints, stains, biopsies, syndromes, comparison, results, shared rounds, links, keys and phone passed')
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

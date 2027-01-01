@@ -7,7 +7,7 @@
 const own=(()=>{
   const panel=$('own'),rows=$('ownItems'),store='histosapiens-list',most=100;
   let known=null;
-  const tools=()=>known??=listTools(cases,STOPS,quiz.bank(),eng.stains,fold);
+  const tools=()=>known??=listTools(cases,[...STOPS,...biopsyStops],quiz.bank(),eng.stains,fold);
   // The reader's list, and the tour that came with a link.
   const lists={mine:{title:'',entries:[],stops:0},shared:null};
   let collecting=false,coded='';   // coded: what the code shown last is for: mine, shared or quiz
@@ -64,15 +64,19 @@ const own=(()=>{
     const st=tour[cur],v=dest||view,all=v.fit&&!pathology&&STOPS.find(s=>s.home&&(s.pl|0)===plane);
     if(all)return {at:'t/'+all.id};
     const as=normal=>pathology===(normal?'':st.path||'')&&stain===(st.stain||'');
-    if(st&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&framed(st,v)&&as(st.normal))return entryOf(st);
+    if(st&&planeOf(st)===plane&&(st.sex===undefined||st.sex===sex)&&(plane!==3||st.biopsy===biopsy.text)&&framed(st,v)&&as(st.normal))return entryOf(st);
     const c=caseView||caseLinks.get(st?.path),beside=!pathology&&c&&(stain||normalPath(c))?c.id:'';
     const fine=stain==='em'?6:4;
-    return {view:{x:+(v.x/1000).toFixed(fine),y:+(v.y/1000).toFixed(fine),w:+(v.s*Math.min(W,H*1.25)).toPrecision(5),pl:plane,sex,
+    return {view:{x:+(v.x/1000).toFixed(fine),y:+(v.y/1000).toFixed(fine),w:+(v.s*Math.min(W,H*1.25)).toPrecision(5),pl:section(),sex,...plane===3?{biopsy:biopsy.text}:{},
       path:pathology||beside,stain,...beside?{normal:true}:{}}}
   }
   // A view takes the name of the tissue in its middle until the reader finds a better one.
-  const nameOf=({x,y,w,pl,sex:sx})=>ask({x:x*1000,y:y*1000,px:w/900,sex:sx,plane:pl,stain:labelStain}).then(r=>
-    !r.organ||r.organ==='Glass'?'':r.part&&r.part!==r.organ?r.part:r.organ.split(' · ')[0]);
+  // A biopsy takes that of its instrument and organ.
+  const nameOf=({x,y,w,pl,sex:sx,biopsy:text})=>{
+    const b=text&&biopsyOf({biopsy:text,pl,sex:sx}),at=b?toSection(b,x,y):[x,y];
+    return ask({x:at[0]*1000,y:at[1]*1000,px:b?4:w/900,sex:sx,plane:pl,stain:labelStain}).then(r=>b?biopsyNames[b.samples[0].tool]+(r.organ&&r.organ!=='Glass'?' · '+siteName(r.organ):''):
+    !r.organ||r.organ==='Glass'?'':r.part&&r.part!==r.organ?r.part:r.organ.split(' · ')[0])
+  };
   function addView(){
     const e=onScreen(),had=place(e)>=0;
     toggle(e);

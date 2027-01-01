@@ -46,7 +46,7 @@ function nameBox(input,list,{search,choose,say}){
 const quiz=(()=>{
   const box=$('quiz'),ring=$('quizRing'),mark=$('quizMark'),input=$('quizInput'),names=$('quizNames');
   const menuTitle=$('hide').title,kinds={histology:'Histology',pathology:'Pathology'};
-  const formats={name:'Name it',find:'Find it'},touch=matchMedia('(hover:none)').matches,clicked=touch?'tapped':'clicked on';
+  const formats={name:'Name it',find:'Find it',biopsy:'Biopsy'},touch=matchMedia('(hover:none)').matches,clicked=touch?'tapped':'clicked on';
   let state='',level='student',size=10,chosen=new Set(Object.keys(kinds)),types=new Set(Object.keys(formats)),areas=new Set();
   let bank=null,round=[],at=0,item=null,field=null,placed=null,reviewing=false;
   let ready=[];             // the round that Start plays
@@ -55,7 +55,7 @@ const quiz=(()=>{
   // Questions already asked during this visit wait until the others have had a turn.
   const asked=new Map();
   let came=[0,0];           // the anatomy and section on view before the round
-  const questions=()=>(bank??=questionBank(cases,STOPS,landmarks,quizData,fold)).questions;
+  const questions=()=>(bank??=questionBank(cases,STOPS,landmarks,{...quizData,biopsies:biopsyQuiz},fold)).questions;
   const text=(id,value)=>{$(id).textContent=value};
   function make(tag,parent,content='',fields={}){
     const el=Object.assign(document.createElement(tag),fields);
@@ -72,7 +72,7 @@ const quiz=(()=>{
     if(!asking)quizBounds=null;
     if(next!=='ask'&&next!=='place')ring.hidden=true;
     mark.hidden=true;clearTimeout(clicking);clicking=0;
-    dirty=true
+    biopsies.refresh();dirty=true
   }
 
   // ---- sharing ----
@@ -116,7 +116,7 @@ const quiz=(()=>{
     key=keyOf(ready);many=ready.length;sharing.clear();
     const n=ready.length;
     $('quizStart').disabled=$('quizGo').lastElementChild.disabled=!n;
-    text('quizStart',n?'Start '+n+(n===1?' question':' questions'):'Choose another area');
+    text('quizStart',n?'Start '+n+(n===1?' question':' questions'):'Choose another '+(count({areas:new Set()})?'area':'type'));
     scheduleLink()
   }
   $('quizTab').onclick=()=>{if(state!=='setup')showSetup()};
@@ -137,7 +137,7 @@ const quiz=(()=>{
 
   // ---- questions ----
   function start(list){
-    came=[sex,plane];
+    came=[sex,section()];
     key=keyOf(list);many=list.length;sharing.match(roundLink());
     round=list.map((q,i)=>{
       // Draw lots in the same way on every device that opens this round.
@@ -180,7 +180,8 @@ const quiz=(()=>{
     text('quizNote','');
     $('quizHints').replaceChildren();
     typing.clear();
-    $('quizNormal').hidden=!q.c||find;
+    // On a biopsy, Normal would settle whether there is a lesion at all.
+    $('quizNormal').hidden=!q.c||find||!!q.fields[0].biopsy;
     $('quizStains').hidden=true;$('quizLesions').hidden=!q.every;$('quizLesions').replaceChildren();
     showAnswers();showTools();
     box.scrollTop=0;
@@ -194,6 +195,13 @@ const quiz=(()=>{
     const {q,sites}=it;
     if(sites.has(f.id))return;
     sites.set(f.id,q.site||'');
+    // For a biopsy, also how it was taken
+    if(f.biopsy){
+      const b=biopsyOf(f,f.sex??q.sex??sex),name=' · '+biopsyNames[b.samples[0].tool],[x,y]=toSection(b,(b.box[0]+b.box[2])/2,(b.box[1]+b.box[3])/2);
+      if(q.site)sites.set(f.id,q.site+name);
+      else ask({x:x*1000,y:y*1000,px:4,sex:b.sex,plane:b.pl,path:q.c?.id||'',stain:''}).then(r=>{sites.set(f.id,siteName(r.organ)+name);if(item===it&&asking)showSite()});
+      return
+    }
     if(!q.site)ask({x:f.x*1000,y:f.y*1000,px:f.w/900,sex:f.sex??q.sex??sex,plane:f.pl|0,path:q.c.id,stain:''}).then(r=>{
       sites.set(f.id,siteName(r.organ));if(item===it&&asking)showSite()
     })
@@ -237,7 +245,9 @@ const quiz=(()=>{
   }
   // Fit the field into that part. A section shown whole keeps its own middle.
   function frame(f){
-    const part=free(),s=Math.max(finest(),stopScale(f),(f.h||0)/2/part.h),{x,y}=f.view?{x:f.view[0]*1000,y:f.view[1]*1000}:point(f);
+    const part=free();
+    if(f.biopsy&&!f.w)return stopFrame(f,part);
+    const s=Math.max(finest(),stopScale(f),(f.h||0)/2/part.h),{x,y}=f.view?{x:f.view[0]*1000,y:f.view[1]*1000}:point(f);
     const [dx,dy]=!f.view&&item.shift||[0,0];
     return {x:x-(part.x+dx*part.w)*s,y:y-(part.y+dy*part.h)*s,s,fit:false}
   }
@@ -252,11 +262,11 @@ const quiz=(()=>{
       const waiting=item;
       locate(st).then(()=>{if(item===waiting&&field===f&&asking)place(f)});return
     }
-    const sx=f.sex??q.sex??sex,pl=f.pl|0,near=fly&&sx===sex&&pl===plane;
+    const sx=f.sex??q.sex??sex,near=fly&&sx===sex&&planeOf(f)===plane&&(!f.biopsy||f.biopsy===biopsy.text);
     stopFlight();quizBounds=null;
     if(!near){
-      restoringLink=true;setMode(sx,pl);restoringLink=false;
-      if(!warmed.has(plane)){warmed.add(plane);setTimeout(locateAll,2500,plane)}
+      restoringLink=true;if(f.biopsy)openStop({...f,sex:sx});else{setMode(sx,f.pl|0);biopsies.drop()}restoringLink=false;
+      if(!warmed.has(section())){warmed.add(section());setTimeout(locateAll,2500,section())}
     }
     // Leaving the electron microscope starts a flight back to the scale of light.
     showTissue();stopFlight();
@@ -280,7 +290,7 @@ const quiz=(()=>{
   function circle(el,x,y){el.x=x/1000;el.y=y/1000}
   // Whether the reader has left the field where it was put.
   const unmoved=()=>placed&&Math.hypot(view.x-placed.x,view.y-placed.y)<view.s&&Math.abs(view.s/placed.s-1)<.001;
-  const point=f=>({x:(f.stop?.fx??f.x)*1000,y:(f.stop?.fy??f.y)*1000});
+  const point=f=>f.biopsy&&!f.w?{x:(biopsy.box[0]+biopsy.box[2])*500,y:(biopsy.box[1]+biopsy.box[3])*500}:{x:(f.stop?.fx??f.x)*1000,y:(f.stop?.fy??f.y)*1000};
   function showTissue(){
     const {q,normal}=item,c=q.c;
     if(!c)return setTissue('','',item.stain);
@@ -345,6 +355,8 @@ const quiz=(()=>{
     text('quizGiven',[given&&!right&&(find?'You '+clicked+' “'+given+'.”':'You answered '+given+'.'),
       looked.size&&'Stains you looked at: '+[...looked].join(', ')+'.'].filter(Boolean).join(' '));
     text('quizWhy',!q.c?q.clue:q.every?q.c.summary:field.s);
+    // The panel of the case says nothing about the biopsy.
+    $('quizWhy').classList.toggle('told',q.format==='biopsy');
     // A wrong answer can be seen in the same field if that case has a finding there.
     const other=given&&!right&&!find&&!bySite(q.c)&&comparisonGroups.get(q.c)?.find(c=>c!==q.c&&bank.nameOf(c.id)===given&&
       c.stops.some(st=>st.x===field.x&&st.y===field.y&&(st.pl|0)===(field.pl|0)));
@@ -496,15 +508,15 @@ const quiz=(()=>{
       const p=new URLSearchParams({quiz:level});
       if(size!==10)p.set('count',size);
       if(chosen.size===1)p.set('include',[...chosen][0]);
-      if(types.size===1)p.set('type',[...types][0]);
+      if(types.size<Object.keys(formats).length)for(const type of types)p.append('type',type);
       for(const area of areas)p.append('area',routeKey(area));
       return '#'+p
     },
     restore(p){
       level=p.get('quiz')==='resident'?'resident':'student';
-      const kind=p.get('include'),type=p.get('type'),wanted=p.getAll('area');
+      const kind=p.get('include'),type=p.getAll('type').filter(t=>formats[t]),wanted=p.getAll('area');
       chosen=new Set(kinds[kind]?[kind]:Object.keys(kinds));
-      types=new Set(formats[type]?[type]:Object.keys(formats));
+      types=new Set(type.length?type:Object.keys(formats));
       areas=new Set(questions().map(q=>q.area).filter(a=>wanted.includes(routeKey(a))));
       size=[...$('quizSize').children].map(b=>Number(b.dataset.size)).find(n=>n===Number(p.get('count')))||10;
       showSetup();

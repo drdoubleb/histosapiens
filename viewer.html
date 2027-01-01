@@ -508,7 +508,7 @@ body:not([data-quiz=done]) #quizDone,#side.searching #quiz,
 body:is([data-quiz=ask],[data-quiz=case],[data-quiz=place]) #side :is(header,#sections,#performance,#backCases,footer),body[data-quiz=place] #nav,
 body:is([data-quiz=setup],[data-quiz=ask],[data-quiz=place],[data-quiz=done]) #side:not(.searching) :is(#library,#tourhead,#caseList,#stops){display:none}
 /* While a question is open, nothing on the page may name the tissue or its place. */
-body[data-quiz=ask] :is(#crumb,#nav,#copyLink,#obj [data-m=fit],#mini,#lv,#title,#annotations,#inspect,#quickLabels,#quickCase,#quickStain,#quickStains){display:none!important}
+body[data-quiz=ask] :is(#crumb,#nav,#copyLink,#takeBiopsy,#obj [data-m=fit],#mini,#lv,#title,#annotations,#inspect,#quickLabels,#quickCase,#quickStain,#quickStains){display:none!important}
 body:is([data-quiz=ask],[data-quiz=place]) #side{bottom:auto;max-height:calc(100% - 32px)}
 body:is([data-quiz=ask],[data-quiz=case],[data-quiz=place]) #quiz{padding-top:12px;flex:none;max-height:100%;box-sizing:border-box}
 body[data-quiz=case] #quiz{border-bottom:1px solid var(--line);margin-bottom:9px}
@@ -526,7 +526,7 @@ body[data-quiz=setup] #performance{display:none}
   #quiz .tools:has(#quizStain:not([hidden])) button{flex-basis:30%}
   .names div{padding-block:10px}
 }
-@media(min-width:761px){body[data-quiz=case] #quizWhy{display:none}}
+@media(min-width:761px){body[data-quiz=case] #quizWhy:not(.told){display:none}}
 /* ---------- tours and quizzes of one's own ---------- */
 #tourPick{display:flex;gap:6px}
 #tourPick select{flex:1;min-width:0}
@@ -654,7 +654,7 @@ body:is([data-quiz=setup],[data-quiz=ask],[data-quiz=case],[data-quiz=place],[da
       <h2 id="quizKindTitle">Questions about</h2>
       <div id="quizKind" class="choices two" role="group" aria-labelledby="quizKindTitle"><button data-kind="histology"></button><button data-kind="pathology"></button></div>
       <h2 id="quizFormatTitle">Question type</h2>
-      <div id="quizFormat" class="choices two" role="group" aria-labelledby="quizFormatTitle"><button data-format="name"></button><button data-format="find"></button></div>
+      <div id="quizFormat" class="choices two" role="group" aria-labelledby="quizFormatTitle"><button data-format="name"></button><button data-format="find"></button><button data-format="biopsy"></button></div>
       <h2 id="quizSizeTitle">Number of questions</h2>
       <div id="quizSize" class="choices two" role="group" aria-labelledby="quizSizeTitle"><button data-size="10">10</button><button data-size="20">20</button><button data-size="30">30</button><button data-size="40">40</button><button data-size="50">50</button></div>
       <h2 id="quizAreaTitle">Areas</h2>
@@ -771,9 +771,10 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 #nav button{width:30px;height:28px;border-radius:7px;border:1px solid var(--line);color:var(--ink);font-size:15px;line-height:1}
 #nav button:hover{background:var(--hover)}
 #nav span{min-width:52px;text-align:center}
-#copyLink{display:flex;align-items:center;justify-content:center;gap:6px;min-width:32px;height:30px;border-radius:7px;padding:0 8px;background:var(--haem-wash);color:var(--link);font-size:13px;font-weight:500;white-space:nowrap}
-#copyLink svg{width:17px;height:17px}
-#copyLink:hover,#copyLink:focus-visible{background:var(--haem-lit);color:var(--ink)}
+:is(#copyLink,#takeBiopsy){display:flex;align-items:center;justify-content:center;gap:6px;min-width:32px;height:30px;border-radius:7px;padding:0 8px;background:var(--haem-wash);color:var(--link);font-size:13px;font-weight:500;white-space:nowrap}
+:is(#copyLink,#takeBiopsy) svg{width:17px;height:17px}
+:is(#copyLink,#takeBiopsy):is(:hover,:focus-visible){background:var(--haem-lit);color:var(--ink)}
+#takeBiopsy[aria-pressed=true]{background:var(--haem);color:var(--on-haem)}
 #linkMessage{position:absolute;bottom:calc(100% + 8px);right:0;max-width:100%;padding:7px 12px;background:var(--raised);color:var(--ink);border-radius:8px;font-size:13px;box-shadow:0 2px 9px #1c12253d;pointer-events:none}
 #linkMessage:empty{display:none}
 #linkDialog{width:min(410px,80vw);padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--raised);color:var(--ink)}
@@ -796,6 +797,21 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 #shareCorner{right:16px;top:16px;overflow:hidden;background:#fff}
 #shareCorner img{display:block;width:clamp(150px,22vh,280px);image-rendering:pixelated}
 #shareCorner[hidden],body:has(#shareCorner:not([hidden])) #hud{display:none}
+/* The instruments, or what a biopsy is and where it came from, above the bar. */
+#biopsyBar{left:300px;right:150px;bottom:76px;margin:auto;width:max-content;max-width:calc(100% - 470px);box-sizing:border-box;padding:6px 7px;display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;font-size:13px}
+body.bare #biopsyBar{left:16px;max-width:calc(100% - 180px)}
+#biopsyBar[hidden],#biopsyBar [hidden]{display:none}
+#biopsyTools,#biopsyDo{display:flex;gap:4px}
+#biopsyBar button{display:flex;align-items:center;gap:6px;height:30px;padding:0 9px;border-radius:7px;color:var(--link);font-weight:500;white-space:nowrap}
+#biopsyBar button:hover{background:var(--hover);color:var(--ink)}
+#biopsyBar svg,#takeBiopsy svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#biopsyBar svg{width:18px;height:18px}
+#biopsyTools [aria-pressed=true]{background:var(--haem-lit);color:var(--ink)}
+#biopsyNote{flex:1 1 auto;margin:0;padding-left:5px;color:var(--soft);text-wrap:balance}
+#biopsyNote b{font-weight:600;color:var(--ink)}
+#biopsyDo button:not(#biopsyClose){background:var(--haem-wash)}
+#biopsyBar #biopsyClose{width:30px;justify-content:center;padding:0;color:var(--dim);font-size:18px}
+body.cutting #view{cursor:crosshair}
 @media(min-width:1350px){
   #where{flex-wrap:nowrap}
   #where>:not(#crumb){flex-shrink:0}
@@ -823,6 +839,15 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
   #crumb:has(small){white-space:normal}
   #bar{margin-right:auto}
   #nav button{width:44px;height:36px;font-size:18px}
+  #takeBiopsy{width:44px;height:36px}
+  #takeBiopsy span{display:none}
+  #biopsyBar,body.bare #biopsyBar{left:8px;right:8px;width:auto;max-width:none}
+  #biopsyTools{flex:1 1 100%}
+  #biopsyTools button{flex:1;flex-direction:column;justify-content:center;gap:1px;height:46px;padding:0;font-size:11px}
+  #biopsyNote{flex:1 1 0;min-width:0}
+  #biopsyDo{order:1;flex:1 1 100%}
+  #biopsyDo button{flex:1;justify-content:center;height:38px}
+  #biopsyBar #biopsyClose{width:38px;height:34px}
 }
 </style>
 <dl id="hud" class="panel">
@@ -843,11 +868,24 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
     <button id="prev" title="Previous stop (←)" aria-label="Previous stop">‹</button><span class="num" id="count">–</span><button id="next" title="Next stop (→)" aria-label="Next stop">›</button>
   </div>
   <button id="addView" title="Add this view to your list (T)"></button>
+  <button id="takeBiopsy" title="Take a biopsy (B)" aria-label="Take a biopsy" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="needleIcon" d="M2.2 6.4l4.2-4.2M4.3 4.3l2.9 2.9M5.1 9.3l4.2-4.2M7.2 7.2l10.6 10.6"/></svg><span>Biopsy</span></button>
   <button id="copyLink" title="Copy link to this view" aria-label="Copy link to this view">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 7l2.5-2.5a5 5 0 0 1 7 7L17 14M14 17l-2.5 2.5a5 5 0 0 1-7-7L7 10M8.5 15.5l7-7"/></svg><span>Copy link</span>
   </button>
   </div>
   <div id="linkMessage" role="status"></div>
+</div>
+<div id="biopsyBar" class="panel" role="group" aria-label="Biopsy" hidden>
+  <div id="biopsyTools" role="group" aria-label="Instrument">
+    <button data-tool="needle"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#needleIcon"/></svg>Needle</button>
+    <button data-tool="punch"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5h9v5h-9zM7 7.5v8.3c0 1 1.3 1.7 3 1.7s3-.7 3-1.7V7.5M7 15.8c0-1 1.3-1.7 3-1.7s3 .7 3 1.7"/></svg>Punch</button>
+    <button data-tool="shave"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 7.5h17M4 7.5c1 7.3 11 7.3 12 0"/></svg>Shave</button>
+    <button data-tool="forceps"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8v5.6M10 7.4C4.5 8 3.6 14 7.2 17.6c1.7-1 2.6-2.2 2.8-3.8.2 1.6 1.1 2.8 2.8 3.8C16.4 14 15.5 8 10 7.4"/></svg>Forceps</button>
+    <button data-tool="excision"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="4" stroke-dasharray="2.7 2.8"/></svg>Excision</button>
+  </div>
+  <p id="biopsyNote" role="status"></p>
+  <div id="biopsyDo"><button id="biopsySite"></button><button id="biopsyMore" title="Take another sample from this section">Add another</button></div>
+  <button id="biopsyClose" aria-label="Close" title="Close">×</button>
 </div>
 <dialog id="linkDialog" aria-labelledby="linkLabel"><form method="dialog">
   <label id="linkLabel" for="linkText">Copy this link to share the view</label>
@@ -904,13 +942,16 @@ body.bare #title{left:270px}
 'use strict';
 const cv=document.getElementById('view'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-const SLS=[{x0:-370,y0:-300,x1:370,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:86}];   // glass slide per section plane, mm
-const PLN=['CORONAL','SAGITTAL','TRANSVERSE'],PLSUB=['HUMAN · WHOLE MOUNT','HUMAN · HEAD AND TRUNK','BRAINSTEM, CORD, MUSCLE'],PLT=['Coronal section','Sagittal section','Transverse · Brainstem, Cord and Muscle'];
+const SLS=[{x0:-370,y0:-300,x1:370,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:86},{x0:0,y0:0,x1:75,y1:25}];   // glass slide per section plane, mm, and that of a biopsy
+const PLN=['CORONAL','SAGITTAL','TRANSVERSE'],PLSUB=['HUMAN · WHOLE MOUNT','HUMAN · HEAD AND TRUNK','BRAINSTEM, CORD, MUSCLE'],PLT=['Coronal section','Sagittal section','Transverse · Brainstem, Cord and Muscle','Biopsy'];
 const TILE=256,P0=4096;                              // level 0 is 4.096 mm per pixel
 // The finest view, um per CSS pixel, and the finest level of tiles. The electron microscope goes about a hundred times closer.
 const finest=(mode=stain)=>mode==='em'?0.0013:0.11,deepest=(mode=stain)=>mode==='em'?22:15;
 const small=()=>innerWidth<=760,bare=()=>document.body.classList.contains('bare');
-let SL=SLS[0],plane=0,sex=0;                         // sex: 0 female, 1 male
+let SL=SLS[0],plane=0,sex=0;                         // sex: 0 female, 1 male. Plane 3 is the slide of a biopsy
+let biopsy=null;                                     // see src/viewer/biopsy.js. It stays while the reader looks at the place it came from
+// The section that the tissue on view was cut from, and the slide on which a tour stop is shown.
+const section=()=>plane===3?biopsy.pl:plane,planeOf=st=>st.biopsy?3:st.pl|0;
 let dpr=1,W=0,H=0;
 const view={x:0,y:(SL.y0+SL.y1)*500,s:2400,fit:true}; // centre (um), um per CSS pixel
 // The engine exposes the case catalogue without setting up any anatomy.
@@ -935,10 +976,11 @@ let highPerformance=false;
 const cacheLimit=()=>highPerformance?Math.max(600,MAXT):MAXT;
 // Keep only the normal overviews permanently. Other cases share the bounded
 // LRU cache. Their current coarse tiles still belong to the active plan.
-const pinned=k=>k.endsWith('/')&&k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // levels 0 to 2
+const pinned=k=>k.endsWith('/')&&k.charCodeAt(1)===47&&k.charCodeAt(0)<51&&!k.includes('~');   // levels 0 to 2
 // Share a tile only when its entire footprint is in a common region. Allow for the different
 // hair zones as well as the breast, bowel and pelvis. This applies to every fallback level too.
 function sharedTile(L,tx,ty,pl){
+  if(pl===3)return true;   // its key holds the anatomy
   // The tile key also tells workers which anatomy to draw. A male-only
   // lesion can affect an otherwise shared region, such as a rib.
   if(renderPath&&(caseView||caseLinks.get(pathology))?.sex!==undefined)return false;
@@ -946,7 +988,7 @@ function sharedTile(L,tx,ty,pl){
   const w=TILE*P0/Math.pow(2,L),top=ty*w,bottom=top+w;
   return bottom<=90000||pl===0&&(top>=1280000||
     top>=260000&&bottom<=740000&&tx*w>=-150000&&(tx+1)*w<=150000)}
-function tkey(L,tx,ty,sx=sex,pl=plane,mode=stain){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl+'/'+renderPath+(mode?'/'+mode:'')}
+function tkey(L,tx,ty,sx=sex,pl=plane,mode=stain){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+(pl===3?'3~'+biopsy.pl+biopsy.sex+'~'+biopsy.text:pl)+'/'+renderPath+(mode?'/'+mode:'')}
 function trimCache(){
   const limit=cacheLimit();
   if(cache.size-nPin<=limit)return;
@@ -966,7 +1008,8 @@ function touch(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key
 // Workers do all the computing: tiles, and the questions the page asks (what is under the pointer, where a tour stop's subject is, the overview
 // picture). The page's own thread never builds the anatomy, so it never stalls; it only falls back to doing so where workers cannot be started.
 const workers=[],pins=[];let wanted=[],askN=0;const asks=new Map();
-function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L);return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:+p[3],plane:+p[4],path:p[5],stain:p[6]||''}}
+function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L),[pl,from,text]=p[4].split('~');
+  return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:from?+from[1]:+p[3],plane:from?+from[0]:+pl,path:p[5],stain:p[6]||'',biopsy:from?readSamples(text):null}}
 function onTile(key,buf){   // the tile stays marked as in progress until its bitmap is in the cache, or a redraw in between would ask for it again
   const img=new ImageData(new Uint8ClampedArray(buf),TILE,TILE);
   if(window.createImageBitmap)createImageBitmap(img).then(b=>put(key,b),()=>fallbackPut(key,img));else fallbackPut(key,img);
@@ -992,10 +1035,11 @@ function locateIn(E,st){
   return [st.x,st.y];
 }
 function answerQ(E,j){
-  E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);
+  E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);E.setBiopsy(j.biopsy||null);
   // Use H&E for the navigator and for labels unless the stain reveals
   // an otherwise invisible structure, such as an acid-fast bacillus.
   E.setStain(j.stain||'');
+  if(j.touch)return {id:j.id,at:j.touch.map(([x,y])=>E.biopsy.surface(j.skin,x,y,j.reach))};   // where an instrument meets the skin or a lining
   if(j.samples){
     const samples=[];
     for(let i=0;i<j.samples.length;i+=2){
@@ -1014,7 +1058,7 @@ function answerQ(E,j){
 function workerMain(E){
   self.onmessage=function(e){const j=e.data;
     if(j.warm!==undefined){E.setPlane(j.warm);E.identify(0,0,1e5);if(j.prepare)self.postMessage({ready:true})}
-    else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);E.setStain(j.stain);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
+    else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);E.setStain(j.stain);E.setBiopsy(j.biopsy);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
     else{const r=answerQ(E,j);self.postMessage(r,r.buf?[r.buf]:[])}};
 }
 const performanceTitle=$('performance').title;
@@ -1061,7 +1105,7 @@ function configureWorkers(){
         workers.splice(workers.indexOf(w),1);retireWorker(w);performanceHint()
       };
       workers.push(w);
-      if(w.preparing)w.postMessage({warm:plane,prepare:true})
+      if(w.preparing)w.postMessage({warm:section(),prepare:true})
     }
   }catch(err){ /* Keep any workers already started. Fall back only if none survived. */ }
   finally{if(url)URL.revokeObjectURL(url)}
@@ -1069,7 +1113,7 @@ function configureWorkers(){
 // a question goes to a worker that is free, or else waits behind the one tile a busy worker has in progress
 function sendAsk(a){a.w=workers.find(w=>!w.busy)||workers[0];
   if(a.w)a.w.postMessage(a.msg);else{asks.delete(a.msg.id);a.res(answerQ(eng,a.msg))}}
-function ask(msg){return new Promise(res=>{msg.id=++askN;msg.path??=renderPath;const a={msg,res,w:null};asks.set(msg.id,a);sendAsk(a)})}
+function ask(msg){return new Promise(res=>{msg=fromSection(msg);msg.id=++askN;msg.path??=renderPath;const a={msg,res,w:null};asks.set(msg.id,a);sendAsk(a)})}
 const warmed=new Set();
 function warmPlane(p){if(warmed.has(p))return;warmed.add(p);for(const w of workers)w.postMessage({warm:p});setTimeout(locateAll,1500,p)}
 let slowTimer=0;
@@ -1089,9 +1133,9 @@ function pump(){
       if(!key)break;inflight.add(key);w.busy=true;w.key=key;w.postMessage(tileJob(key))}
   }else if(!slowTimer){ // no workers: render on the main thread, one tile per tick
     slowTimer=setTimeout(()=>{slowTimer=0;let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)&&!inflight.has(k)){key=k;break}}
-      if(key){inflight.add(key);const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.setPathology(j.path);eng.setStain(j.stain);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
+      if(key){inflight.add(key);const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.setPathology(j.path);eng.setStain(j.stain);eng.setBiopsy(j.biopsy);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
 }
-function setPins(){pins.length=0;for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow(2,L);for(let ty=Math.floor(SL.y0*1000/tw);ty*tw<SL.y1*1000;ty++)for(let tx=Math.floor(SL.x0*1000/tw);tx*tw<SL.x1*1000;tx++)pins.push(tkey(L,tx,ty))}}
+function setPins(){pins.length=0;if(plane!==3)for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow(2,L);for(let ty=Math.floor(SL.y0*1000/tw);ty*tw<SL.y1*1000;ty++)for(let tx=Math.floor(SL.x0*1000/tw);tx*tw<SL.x1*1000;tx++)pins.push(tkey(L,tx,ty))}}
 
 // ---------- drawing ----------
 let dirty=true,countDirty=false,flight=null,dest=null;
@@ -1119,7 +1163,7 @@ function draw(){
   const sd=view.s/dpr,cw=cv.width,ch=cv.height,now=performance.now();
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cw,ch);   // the stage around the slide is the page behind the canvas
   const X=mm=>(mm*1000-view.x)/sd+cw/2,Y=mm=>(mm*1000-view.y)/sd+ch/2;
-  const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000,(SL.x1-SL.x0)*30)/sd;   // corners in proportion on a small slide
+  const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000,(SL.x1-SL.x0)*(plane===3?16:30))/sd;   // corners in proportion on a small slide
   // slide glass with a soft drop shadow; when the view lies wholly inside the slide there is no edge to draw and nothing to clip
   const glass=stain==='polarized'||stain.endsWith('-fish')||eng.stains.get(stain).dark?'#07090d':stain==='urate'?'#c12a73':'#f7f6f9';
   const edge=sx0>-60*dpr||sy0>-60*dpr||sx1<cw+60*dpr||sy1<ch+60*dpr;
@@ -1133,6 +1177,7 @@ function draw(){
   tilesFor(view,L,list,0,0);
   const used=new Set(),use=k=>{const v=touch(k);if(v)used.add(k);return v};   // stand-in tiles this picture is drawn from
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  biopsies.hold(X,Y);
   for(const t of list){
     const tx=t[2],ty=t[3],dx0=Math.round(tx*ts+ox),dy0=Math.round(ty*ts+oy),dx1=Math.round((tx+1)*ts+ox),dy1=Math.round((ty+1)*ts+oy);
     const bmp=touch(t[0]);
@@ -1149,7 +1194,7 @@ function draw(){
         if(gb){const fx=Math.round(gx*q+ox),fy=Math.round(gy*q+oy);ctx.drawImage(gb,fx,fy,Math.round((gx+1)*q+ox)-fx,Math.round((gy+1)*q+oy)-fy)}}}
   }
   ctx.restore();
-  drawLabel(X,Y,sd);drawLevels(X,Y);quiz.draw(X,Y);
+  drawLabel(X,Y,sd);biopsies.draw(X,Y,glass);drawLevels(X,Y);quiz.draw(X,Y);
   if(lvOn&&atStop&&tour[cur].nodes)drawNodeKeys(X,Y,tour[cur]);
   // A cold switch can leave just the slide glass until the first matching tile arrives.
   const note=$('switching');
@@ -1193,6 +1238,8 @@ function draw(){
 }
 let missing=0;
 function labelScale(){return Math.min(1,(SL.x1-SL.x0)/660)}
+// The label lies across the top of a section and at the left end of the slide of a biopsy. x and y in mm
+const onLabel=(x,y)=>plane===3?x<20.5:y<SL.y0+250*labelScale();
 // ---------- level markers ----------
 // On the sagittal section, and for the muscle on the coronal one, a line marks each level that the transverse slide shows; on the transverse slide each
 // section carries its name.
@@ -1247,6 +1294,7 @@ function drawNodeKeys(X,Y,st){
     ctx.fillStyle='#fffaf8';ctx.fillText(code,c,b+0.5)}
   ctx.restore()}
 function drawLabel(X,Y,sd){
+  if(plane===3)return drawBiopsyLabel(X,Y,1000/sd);
   const f=labelScale(),k=1000/sd*f;if(Y(SL.y0+250*f)<0||k<0.08)return;
   ctx.save();ctx.setTransform(k,0,0,k,X((SL.x0+SL.x1)/2),Y(SL.y0));
   ctx.fillStyle='#fffdf6';ctx.strokeStyle='rgba(60,50,80,.25)';ctx.lineWidth=1.2;
@@ -1257,6 +1305,21 @@ function drawLabel(X,Y,sd){
   ctx.fillText(PLSUB[plane],-272,134);ctx.fillText(PLN[plane]+' · '+eng.stains.get(stain).name+(stain==='em'?' · 70 nm':' · 4 µm'),-272,170,405);
   ctx.fillStyle='#8a8198';ctx.font='400 21px "IBM Plex Mono",Menlo,monospace';ctx.fillText('blocks 0 · knives 0 · scanner none',-272,208);
   ctx.fillStyle='#2b2438';ctx.translate(148.2,38.4);ctx.fill(QRP);   // four modules of clear card on every side
+  ctx.restore();
+}
+// The slide of a biopsy has its label at one end. Its number comes from the samples, so that the same biopsy always has the same one.
+function drawBiopsyLabel(X,Y,k){
+  if(X(20)<0||k<2.5)return;
+  const ink='#2b2438',text=(t,y,font,color=ink)=>{ctx.fillStyle=color;ctx.font=font+' "IBM Plex Mono",Menlo,monospace';ctx.fillText(t,1.9,y,16.8)};
+  const [{kind}]=biopsy.pieces,what={core:'NEEDLE CORE',punch:'PUNCH',shave:'SHAVE',bite:'FORCEPS',block:'EXCISION'}[kind];
+  ctx.save();ctx.setTransform(k,0,0,k,X(0),Y(0));
+  ctx.fillStyle='#fffdf6';ctx.strokeStyle='rgba(60,50,80,.25)';ctx.lineWidth=.08;
+  ctx.beginPath();ctx.roundRect(1,1.2,18.6,22.6,.7);ctx.fill();ctx.stroke();
+  text('FABLE-26-'+(1000+textHash(biopsy.text)%9000),4.3,'600 2.2px');
+  text(asking?'SITE WITHHELD':(biopsy.organ||'').trim().toUpperCase()||'BIOPSY',7.2,'500 1.6px');
+  text(biopsy.samples.some(q=>biopsy.samples[0].tool!==q.tool)?'BIOPSIES':what+(biopsy.samples.length>1?' × '+biopsy.samples.length:''),9.5,'500 1.35px');
+  text(eng.stains.get(stain).name+(stain==='em'?' · 70 nm':' · 4 µm'),11.5,'500 1.35px');
+  ctx.fillStyle=ink;ctx.translate(1.9,13);ctx.scale(.072,.072);ctx.fill(QRP);
   ctx.restore();
 }
 // The code on the label is a real one: a QR code (version 3, error correction M) that reads https://www.drdoubleb.com/histosapiens, this page's
@@ -1318,7 +1381,7 @@ function objective(m){
   const v=dest||view;stopFlight();
   if(m==='fit'||m==='-'&&v.fit){home();return}
   const s=Math.min(m==='+'?v.s/2:m==='-'?Math.min(v.s*2,fitS()):stain==='em'?ONSCREEN/PRINTS[m]:10/+m,quizBounds?.s||Infinity);
-  const [x,y]=v.fit?focusFromFit[plane]:[v.x,v.y];
+  const [x,y]=v.fit?plane===3?[biopsy.pieces[0].X*1000,biopsy.pieces[0].Y*1000]:focusFromFit[plane]:[v.x,v.y];
   flyTo(x,y,s)}
 function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   pauseInspection();
@@ -1327,17 +1390,19 @@ function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio
   const vt=cv.width*cv.height/(TILE*TILE);
   MAXT=Math.round(Math.max(small()?200:240,Math.min(small()?260:900,vt*(small()?6:4.5)),vt*2.5));
   if(highPerformance){if(small())setPerformance(false);else performanceHint()}
-  if(view.fit)fitNow();else clampView();dirty=true;if(atStop)planNext()}
+  if(view.fit)fitNow();else clampView();dirty=true;biopsies.place();if(atStop)planNext()}
 // change the section plane and/or the anatomy; tiles are keyed by both, so those already computed stay available for switching back
-function setMode(nsex,npl){
-  nsex=nsex?1:0;npl=npl===2?2:npl?1:0;if(nsex===sex&&npl===plane)return;
+// Leaving a biopsy puts it away, unless this is a look at the place it came from (keep).
+function setMode(nsex,npl,keep=false){
+  nsex=nsex?1:0;npl=npl>1?npl:npl?1:0;if(nsex===sex&&npl===plane)return;
   clearInspection();
-  const planeChanged=npl!==plane;sex=nsex;plane=npl;SL=SLS[plane];if(!restoringLink)warmPlane(plane);
+  const planeChanged=npl!==plane;if(!keep&&npl!==3)biopsies.drop();
+  sex=nsex;plane=npl;SL=SLS[plane];if(!restoringLink)warmPlane(section());
   const note=$('switching');
   note.hidden=planeChanged;
   if(!planeChanged)note.textContent=asking?'Loading…':sex?'Loading male anatomy…':'Loading female anatomy…';
   const st=tour[cur];
-  if(st&&((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)){
+  if(st&&(planeOf(st)!==plane||st.sex!==undefined&&st.sex!==sex)){
     st.el.setAttribute('aria-current','false');$('count').textContent='–'}
   else if(!planeChanged&&caseView&&st?.sex!==undefined&&guidedFrame?.st===st&&framed(st,view))markStop();
   // A manual anatomy change may leave the section on which this case
@@ -1347,7 +1412,7 @@ function setMode(nsex,npl){
   setPins();
   document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
-  document.getElementById('sexsw').style.display=plane===2?'none':'';   // the transverse sections are the same in both
+  document.getElementById('sexsw').style.display=plane>1?'none':'';   // the transverse sections are the same in both, and a biopsy keeps its own
   if(planeChanged){flight=null;dest=null;fitNow();total()}
   if(!restoringLink){where(true);buildMini()}
   dirty=true;
@@ -1357,7 +1422,7 @@ function total(){$('tot').textContent=fmtPx((SL.x1-SL.x0)*4000*(SL.y1-SL.y0)*400
 // pointer: drag to pan, wheel or pinch to zoom, double-tap or double-click to zoom in
 const pts=new Map();let pinch=0,pmid=null,tap=null,lastTap=0,lastXY=null;
 cv.addEventListener('pointerdown',e=>{
-  if(e.button!==0)return;
+  if(biopsies.down(e)||e.button!==0)return;
   pauseInspection();
   try{cv.setPointerCapture(e.pointerId)}catch(err){}pts.set(e.pointerId,[e.clientX,e.clientY]);stopFlight();cv.classList.add('drag');
   tap=pts.size===1?{t:performance.now(),x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}:null;
@@ -1365,6 +1430,7 @@ cv.addEventListener('pointerdown',e=>{
   if(pts.size===2){const p=[...pts.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);pmid=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]}});
 const nearTap=e=>Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=(tap.touch?7:3);
 cv.addEventListener('pointermove',e=>{
+  if(biopsies.move(e))return;
   const p=pts.get(e.pointerId);
   if(!p){
     if(!pts.size&&!spot&&e.pointerType!=='touch'&&!e.buttons)previewAt(e.clientX,e.clientY);
@@ -1382,7 +1448,7 @@ cv.addEventListener('pointermove',e=>{
     pinch=d;pmid=m}
   whereSoon()});
 const up=e=>{
-  if(!pts.delete(e.pointerId))return;
+  if(biopsies.end(e)||!pts.delete(e.pointerId))return;
   if(labelsOn)dirty=true;if(!pts.size)cv.classList.remove('drag');pinch=0;pmid=null;
   const now=performance.now(),x=e.clientX,y=e.clientY;
   if(tap&&nearTap(e)&&e.type==='pointerup'&&(!tap.touch||now-tap.t<320)){
@@ -1404,10 +1470,11 @@ cv.addEventListener('wheel',e=>{
   e.preventDefault();stopFlight();
   const dz=e.deltaMode===1?e.deltaY*30:e.deltaY;
   zoomAt(Math.exp(Math.max(-120,Math.min(120,dz))*0.0022),e.clientX,e.clientY);
+  if(biopsies.armed())return;
   if(spot){pauseInspection();whereSoon()}else previewAt(e.clientX,e.clientY)
 },{passive:false});
 function zoomIn(px,py){stopFlight();flyTo(view.x+(px-W/2)*view.s,view.y+(py-H/2)*view.s,view.s/3)}
-cv.addEventListener('dblclick',e=>{if(!e.sourceCapabilities?.firesTouchEvents)zoomIn(e.clientX,e.clientY)});
+cv.addEventListener('dblclick',e=>{if(!biopsies.armed()&&!biopsies.lifting()&&!e.sourceCapabilities?.firesTouchEvents)zoomIn(e.clientX,e.clientY)});
 
 // ---------- readouts ----------
 let hover=null,spot=null,whereT=0;
@@ -1430,11 +1497,11 @@ function where(arrived=false){
   const [x,y]=spot||(hover?slidePoint(...hover):[view.x,view.y]),px=P0/2**levelFor(view.s/dpr,0);
   // The bottom bar and the callout share one sample. Recheck the live position
   // on reply, even if a new pointer move is still waiting on the throttle.
-  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane||lastPoint.path!==renderPath||lastPoint.stain!==labelStain)
-    lastPoint={x,y,px,sex,plane,path:renderPath,stain:labelStain};
+  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane||lastPoint.path!==renderPath||lastPoint.stain!==labelStain||plane===3&&lastPoint.of!==biopsy)
+    lastPoint={x,y,px,sex,plane,path:renderPath,stain:labelStain,of:biopsy};
   const point=lastPoint;
   if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000){spot=null;show('crumb','Stage');return}
-  if(y<(SL.y0+250*labelScale())*1000){spot=null;show('crumb','Slide label');return}
+  if(onLabel(x/1000,y/1000)){spot=null;show('crumb','Slide label');return}
   if(!point.reply){
     if(arrived)show('crumb','Locating…');
     if(whereBusy)return;
@@ -1820,8 +1887,8 @@ function renderStops(){
     const intro=document.createElement('li');intro.className='intro';intro.textContent=caseView.summary;ol.appendChild(intro)}
   if(caseView)listRelated();
   tour.forEach((st,i)=>{
-  const pl=st.pl|0,prev=i?tour[i-1].pl|0:-1;
-  if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl?PLT[pl]:i&&!caseView?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
+  const pl=planeOf(st),prev=i?planeOf(tour[i-1]):-1;
+  if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl===3?'On biopsy':pl?PLT[pl]:i&&!caseView?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
   const li=document.createElement('li'),b=document.createElement('button');
   b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+st.t+(st.sex!==undefined&&!st.entry?.view?'<span class="sx">'+(st.sex?'male':'female')+'</span>':'')+'</span><span class="s">'+st.s+'</span>';
   b.addEventListener('click',()=>{setPlay(false);b.blur();if(small())document.body.classList.add('bare');go(i)});li.appendChild(b);ol.appendChild(li);st.el=b});
@@ -1838,7 +1905,7 @@ function hideTitle(){clearTimeout(titleT);clearTimeout(titleT2);titleEl.classLis
 // A finding has more to read than an ordinary stop. Its title card stays up for 4 s longer, and auto-play waits as long before moving on.
 const readingTime=()=>caseView?4000:0;
 function showTitle(i){const st=tour[i],k=titleEl.children;
-  k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].innerHTML=st.t.replaceAll('&','<span class="amp">&amp;</span>');k[2].textContent=st.s;
+  k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[planeOf(st)];k[1].innerHTML=st.t.replaceAll('&','<span class="amp">&amp;</span>');k[2].textContent=st.s;
   titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400+readingTime())}
 // After a link, the first tiles take a while. The card waits for them and then has its usual time, unless the reader moves on.
 function holdTitle(visit=goN){
@@ -1856,7 +1923,7 @@ function stopScale(st){
 function planNext(){
   nextUp=null;if(cur<0)return;
   const k=cur,st=tour[(cur+1)%tour.length],pl=st.pl|0;
-  if((st.normal?'':st.path||'')!==pathology)return;
+  if((st.normal?'':st.path||'')!==pathology||st.biopsy||plane===3)return;
   if(st.find&&st.fx===undefined){locate(st).then(()=>{if(cur===k&&atStop&&tour[(cur+1)%tour.length]===st)planNext()});return}
   const sl=SLS[pl],from=pl!==plane?homeView(sl):[view.x,view.y,view.s];        // changing section starts from that section's overview
   const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(finest(st.stain||''),stopScale(st))];
@@ -1882,11 +1949,12 @@ function go(i,done,auto,fromSearch=false){
   // Comparing tissue or moving around that field keeps the manual choice.
   setSlideCase(st.normal?'':st.path||'',st.stain||'');
   markStop();
-  setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
+  if(st.biopsy)openStop(st);else{setMode(st.sex!==undefined?st.sex:sex,st.pl|0);biopsies.drop()}
   hideTitle();
   const arrived=()=>{atStop=true;rememberStop();where(true);own.arrived(st);if(!auto)showTitle(k);warmPlane(tour[(k+1)%tour.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
-    if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
+    if(st.biopsy){const v=stopFrame(st);flyTo(v.x,v.y,v.s,arrived)}
+    else if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
     if(fromSearch||caseView&&!auto)shortFlight();
     if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
   if(st.find&&st.fx===undefined){flight=dest=null;scheduleLink();locate(st).then(fly)}else fly();
@@ -1897,7 +1965,7 @@ function togglePanel(){
   closeQuickChoices();pauseInspection();document.body.classList.toggle('bare');
   if(bare()&&!finder.hidden)clearSearch();
   if(!bare()&&caseView&&cur>0&&(caseView.normalCase?ol.scrollHeight>ol.clientHeight:$('stains').classList.contains('expanded')))markStop();
-  if(view.fit)fitNow();dirty=true
+  if(view.fit)fitNow();biopsies.place();dirty=true
 }
 function previous(){setPlay(false);go(cur<0?-1:cur-1)}
 $('play').addEventListener('click',()=>{$('play').blur();if(small())document.body.classList.add('bare');setPlay(!playing)});
@@ -1911,7 +1979,7 @@ addEventListener('keydown',e=>{
   if(quickMenu&&choiceKey(e))return;
   if((k==='PageUp'||k==='PageDown'||k==='Home')&&(caseList.contains(e.target)||$('resultPages').contains(e.target)))return;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
-  if(quiz.key(e))return;
+  if(quiz.key(e)||biopsies.key(k))return;
   if(k==='Escape'){if(!finder.hidden)closeSearch();else clearInspection()}
   else if(k==='/'){e.preventDefault();openSearch()}
   else if(k==='a'||k==='A'){if(!e.repeat)toggleLabels()}
@@ -1923,7 +1991,7 @@ addEventListener('keydown',e=>{
   else if(k==='p'||k==='P')setPlay(!playing)
   else if((k==='t'||k==='T')&&own.collecting()){if(!e.repeat)own.add()}
   else if(k==='s'||k==='S'){if(plane<2){stopFlight();setMode(1-sex,plane)}}
-  else if(k==='v'||k==='V'){stopFlight();setMode(sex,(plane+1)%3)}
+  else if(k==='v'||k==='V'){stopFlight();setMode(sex,plane===3?biopsy.pl:(plane+1)%3)}
   else if(k==='h'||k==='H')togglePanel()
   // D belongs to the light and dark modes, at the top of the page.
   else if(k==='l'||k==='L'){lvOn=!lvOn;dirty=true;scheduleLink()}
@@ -1934,16 +2002,17 @@ addEventListener('keydown',e=>{
 const mc=$('minic'),mctx=mc.getContext('2d');let mini=null,miniView=null;
 // Bound the number of thumbnails kept when browsing a large case library.
 const minis=new Map(),pendingMinis=new Set(),MSZ=[[92,258],[92,258],[110,130]];
-const miniKey=()=>sex*3+plane+'/'+renderPath;
-function buildMini(){const m=miniKey(),sl=SL;mini=minis.get(m)||null;miniView=null;
+// Beside a biopsy it shows the section, and where the field lies in it.
+const miniKey=()=>sex*3+section()+'/'+renderPath;
+function buildMini(){const m=miniKey(),pl=section(),sl=SLS[pl];mini=minis.get(m)||null;miniView=null;
   if(small())return;
-  if(mc.width!==MSZ[plane][0]||mc.height!==MSZ[plane][1]){mc.width=MSZ[plane][0];mc.height=MSZ[plane][1];mc.style.width=mc.width+'px';mc.style.height=mc.height+'px'}
+  if(mc.width!==MSZ[pl][0]||mc.height!==MSZ[pl][1]){mc.width=MSZ[pl][0];mc.height=MSZ[pl][1];mc.style.width=mc.width+'px';mc.style.height=mc.height+'px'}
   if(mini){minis.delete(m);minis.set(m,mini);drawMini();return}
   mctx.clearRect(0,0,mc.width,mc.height);
   $('mini').hidden=true;
   if(pendingMinis.has(m))return;pendingMinis.add(m);
-  const w=MSZ[plane][0],h=MSZ[plane][1],px=Math.max((sl.x1-sl.x0)*1000/w,(sl.y1-sl.y0)*1000/h),x0=(sl.x0+sl.x1)*500-w*px/2,y0=sl.y0*1000;
-  ask({w,h,x0,y0,px,sex,plane}).then(r=>{const img=new ImageData(new Uint8ClampedArray(r.buf),w,h),d=img.data;
+  const w=MSZ[pl][0],h=MSZ[pl][1],px=Math.max((sl.x1-sl.x0)*1000/w,(sl.y1-sl.y0)*1000/h),x0=(sl.x0+sl.x1)*500-w*px/2,y0=sl.y0*1000;
+  ask({w,h,x0,y0,px,sex,plane:pl}).then(r=>{const img=new ImageData(new Uint8ClampedArray(r.buf),w,h),d=img.data;
     for(let j=0;j<h;j++)if(y0+j*px>sl.y1*1000)d.fill(0,j*w*4,(j+1)*w*4);   // below the slide the stage shows through
     pendingMinis.delete(m);
     minis.set(m,{img,px,x0,y0});
@@ -1952,17 +2021,19 @@ function buildMini(){const m=miniKey(),sl=SL;mini=minis.get(m)||null;miniView=nu
 function drawMini(){if(!mini||small())return;
   if(miniView&&miniView.x===view.x&&miniView.y===view.y&&miniView.s===view.s)return;
   miniView={...view};$('mini').hidden=false;mctx.putImageData(mini.img,0,0);
-  const x=(view.x-W/2*view.s-mini.x0)/mini.px,y=(view.y-H/2*view.s-mini.y0)/mini.px,w=W*view.s/mini.px,h=H*view.s/mini.px;
+  const at=plane===3?toSection(biopsy,view.x/1000,view.y/1000).map(v=>v*1000):[view.x,view.y],k=plane===3?0:view.s;
+  const x=(at[0]-W/2*k-mini.x0)/mini.px,y=(at[1]-H/2*k-mini.y0)/mini.px,w=W*k/mini.px,h=H*k/mini.px;
   // Mark the sites in this section even when the lesion is subpixel here.
   if(pathology){
     mctx.lineWidth=1.5;mctx.strokeStyle='#3a2255';mctx.fillStyle='#f9bc5b';
-    for(const st of caseLinks.get(pathology).stops)if((st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)){
+    for(const st of caseLinks.get(pathology).stops)if((st.pl|0)===section()&&(st.sex===undefined||st.sex===sex)){
       mctx.beginPath();mctx.arc((st.x*1000-mini.x0)/mini.px,(st.y*1000-mini.y0)/mini.px,2.7,0,2*Math.PI);
       mctx.fill();mctx.stroke()}
   }
   mctx.strokeStyle='#e0356f';mctx.lineWidth=1.5;
   if(w<4){mctx.beginPath();mctx.arc(x+w/2,y+h/2,4,0,6.3);mctx.stroke()}else mctx.strokeRect(x,y,w,h)}
-mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClientRect();stopFlight();
+mc.addEventListener('pointerdown',e=>{if(!mini||biopsies.lifting())return;const r=mc.getBoundingClientRect();stopFlight();
+  if(plane===3)return biopsies.key('b');
   flyTo(mini.x0+(e.clientX-r.left)/r.width*mc.width*mini.px,mini.y0+(e.clientY-r.top)/r.height*mc.height*mini.px,view.s)});
 
 /*__LIBRARY__*/
@@ -1988,7 +2059,7 @@ document.querySelectorAll('#plsw button').forEach(b=>{
     timer=setTimeout(()=>{const w=workers.find(w=>!w.busy);
       if(w&&!warmed.has(p)){w.postMessage({warm:p});previewed=true}},250)});
   b.addEventListener('pointerleave',()=>clearTimeout(timer))});
-window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight,quiz:()=>quiz.now(),list:()=>own.now()};
+window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight,quiz:()=>quiz.now(),list:()=>own.now(),biopsy:()=>biopsies.now()};
 })();
 </script>
 </body>

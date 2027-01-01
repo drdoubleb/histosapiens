@@ -100,6 +100,7 @@ function catalogue(){
     const [t,s,x,y,w,pl,sx,part,aliases]=row;
     add(t,s,pl,sx,part+' '+aliases,null,set===organs?'Anatomy':'Histology',row)
   }
+  biopsyStops.forEach((st,i)=>{add(st.t,st.s,st.pl|0,st.sex??-1,'biopsy specimen '+biopsyNames[st.biopsy.split('_')[0]]+' '+(caseLinks.get(st.path)?.name||''),null,'Biopsy',null);entries.at(-1).taken=i});
   for(const c of cases){
     const first=c.stops[0];
     add(c.name,c.summary||c.detail||c.system,first.pl|0,first.sex??-1,c.aliases,null,'Pathology',null,c,0);
@@ -218,6 +219,7 @@ function visit(i){
   stopFlight();search.blur();clearSearch();
   if(small())document.body.classList.add('bare');
   if(hit.disease){openCase(hit.disease,hit.site);return}
+  if(hit.taken!==undefined){tourChoice.value='biopsies';selectRoute(false);go(hit.taken,null,false,true);return}
   let target=hit.row;
   if(hit.stop!==null){
     const st=STOPS[hit.stop];
@@ -304,7 +306,7 @@ function maskAnnotations(){
     g.style.visibility=hide?'hidden':''
   }
 }
-const labelObstacles='#side,#hide,#quickLabels,#quickCase,#quickStain,#quickStains,#hud,#shareCorner,#mini,#where,#title.on,#lv button:not([hidden])';
+const labelObstacles='#side,#hide,#quickLabels,#quickCase,#quickStain,#quickStains,#hud,#shareCorner,#mini,#where,#biopsyBar,#title.on,#lv button:not([hidden])';
 function captionPosition(x,y,w,h){
   const controls=[...document.querySelectorAll(labelObstacles)]
     .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
@@ -362,9 +364,9 @@ function updateAnnotations(){
   if(!labelsOn&&!labelView)return;
   // Wait for a stationary field and its tiles. A new field invalidates both queued work
   // and a worker reply already in transit, even on a round trip to the same position.
-  const ready=labelsOn&&!asking&&!flight&&!pts.size&&!missing&&(!small()||bare())&&
+  const ready=labelsOn&&!asking&&!flight&&!pts.size&&!missing&&(!small()||bare())&&!biopsies.armed()&&!biopsies.lifting()&&
     !(lvOn&&atStop&&tour[cur].nodes);
-  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,renderPath,labelStain,bare(),lvOn].join('/'):'';
+  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane===3?biopsy.text:plane,sex,renderPath,labelStain,bare(),lvOn].join('/'):'';
   if(key===labelView)return;
   labelView=key;
   const generation=++labelGeneration;
@@ -382,8 +384,8 @@ for(const event of ['transitionend','transitioncancel'])titleEl.addEventListener
 // also carry a regional name, checked against the tissue before placement.
 async function sampleField(generation){
   const s=view.s,px=P0/2**levelFor(s/dpr,0),points=[],samples=[];
-  const left=Math.max(8,W/2+(SL.x0*1000-view.x)/s),right=Math.min(W-8,W/2+(SL.x1*1000-view.x)/s);
-  const top=Math.max(8,H/2+((SL.y0+250*labelScale())*1000-view.y)/s),bottom=Math.min(H-8,H/2+(SL.y1*1000-view.y)/s);
+  const left=Math.max(8,W/2+((plane===3?20.5:SL.x0)*1000-view.x)/s),right=Math.min(W-8,W/2+(SL.x1*1000-view.x)/s);
+  const top=Math.max(8,H/2+((plane===3?SL.y0:SL.y0+250*labelScale())*1000-view.y)/s),bottom=Math.min(H-8,H/2+(SL.y1*1000-view.y)/s);
   if(left>=right||top>=bottom)return;
   function add(x,y,priority=0,foldName,finding){
     const u=W/2+(x-view.x)/s,v=H/2+(y-view.y)/s;
@@ -413,8 +415,10 @@ async function sampleField(generation){
       add((st.fx??st.x)*1000,(st.fy??st.y)*1000,1)
   }
   const specimen=pathology?caseLinks.get(pathology):renderPath?caseView:null;
-  if(specimen)for(const st of specimen.stops){
-    if((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)continue;
+  if(specimen)for(let st of specimen.stops){
+    if((st.pl|0)!==section()||st.sex!==undefined&&st.sex!==sex)continue;
+    // On a biopsy, only the findings that it holds
+    if(plane===3){const at=toSlide(biopsy,...st.at||[st.x,st.y]);if(!at)continue;st={...st,x:at[0],y:at[1],at:null}}
     // At low power use the coordinates of the finding, even when the
     // affected cells are too small for the organ rendering to show them.
     // The label can point at a structure to one side of the view.
@@ -513,7 +517,10 @@ function drawAnnotations(points,tissues,s){
   const boxes=[],pins=[],names=[];
   const mid=W/2+((SL.x0+SL.x1)*500-view.x)/s,slideTop=H/2+(SL.y0*1000-view.y)/s;
   const k=labelScale()*1000/s;
-  boxes.push({left:mid-300*k,right:mid+300*k,top:slideTop+20*k,bottom:slideTop+245*k});
+  if(plane===3)boxes.push({left:W/2-view.x/s,right:W/2+(20000-view.x)/s,top:slideTop,bottom:slideTop+25000/s},
+    ...biopsies.badges().map(({x,y})=>({left:x-10,right:x+10,top:y-10,bottom:y+10})));
+  else boxes.push({left:mid-300*k,right:mid+300*k,top:slideTop+20*k,bottom:slideTop+245*k});
+  for(const [x,y] of biopsies.cutPoints())boxes.push({left:x-2,right:x+2,top:y-2,bottom:y+2});
   for(const el of document.querySelectorAll(labelObstacles)){
     if(el===titleEl)continue;
     const r=el.getBoundingClientRect();
@@ -526,6 +533,8 @@ function drawAnnotations(points,tissues,s){
     !boxes.some(o=>o.left<r+6&&o.right>l-6&&o.top<b+6&&o.bottom>t-6);
   const limit=small()?3:s<=3?4:6;
   let balance=0;
+  // Beside a biopsy there is bare glass. Captions go there if they can, and the tissue stays clear.
+  const pieces=plane===3?biopsy.pieces.map(({seen:[l,t,r,b]})=>({left:W/2+(l*1000-view.x)/s,right:W/2+(r*1000-view.x)/s,top:H/2+(t*1000-view.y)/s,bottom:H/2+(b*1000-view.y)/s})):[];
   const svg=(tag,attrs,parent=annotations)=>{
     const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
     for(const k in attrs)el.setAttribute(k,attrs[k]);
@@ -536,16 +545,19 @@ function drawAnnotations(points,tissues,s){
     // Project outwards. Reserve the entire leader as well as its caption,
     // so another callout cannot cross it or hide its point of origin.
     const axis=view.fit?mid:W/2+(bare()?0:145);
-    const dir=view.fit&&balance&&Math.abs(x-axis)<15?-Math.sign(balance):x<axis?-1:1,up=y<H/2?-1:1;
-    for(const side of [dir,-dir])for(const slope of [up,-up,0]){
+    const piece=pieces.find(o=>x>o.left&&x<o.right&&y>o.top&&y<o.bottom);
+    const dir=view.fit&&balance&&Math.abs(x-axis)<15?-Math.sign(balance):x<axis?-1:1,up=(piece?y-piece.top<piece.bottom-y:y<H/2)?-1:1;
+    for(const beside of piece?[true,false]:[false])for(const side of [dir,-dir])for(const slope of [up,-up,0]){
       // On the whole mount, align captions just outside the glass when there is room.
       let end=x+side*(small()?(projected?22:38):58);
-      if(view.fit&&!small()&&plane!==2){
+      if(view.fit&&!small()&&plane<2){
         const edge=mid+side*((SL.x1-SL.x0)*500/s+12);
         if((edge-end)*side>0&&Math.abs(edge-x)<180&&edge>width+10&&edge<W-width-10)end=edge
       }
-      const cy=Math.round(y+slope*(small()?31:42));
-      const height=projected?40:26,left=Math.round(end-(side<0?width:0)),top=cy-height/2;
+      const height=projected?40:26,clear=beside&&(slope<0?piece.top:piece.bottom)+slope*(height/2+9);
+      if(beside&&(!slope||Math.abs(clear-y)>150))continue;
+      const cy=Math.round(beside?clear:y+slope*(small()?31:42)),left=Math.round(end-(side<0?width:0)),top=cy-height/2;
+      if(beside&&pieces.some(o=>o.left<left+width&&o.right>left&&o.top<top+height&&o.bottom>top))continue;
       const box={left:Math.min(x-5,left),right:Math.max(x+5,left+width),top:Math.min(y-5,top),bottom:Math.max(y+5,top+height)};
       if(!free(box.left,box.top,box.right,box.bottom))continue;
       if(left<W/2+28&&left+width>W/2-28&&Math.abs(cy-H/2)<39)continue;
