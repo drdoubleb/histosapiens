@@ -49,10 +49,32 @@ function gutPrep(o){
       // (On the side of a fold crypts and villi stand square to its surface. So far along the wall they reach back over the place where it begins to tilt.)
       vilBend(o,s);const u=(s+(on?1:-1)*(vbSlope>0===on?1100:330)*1.25*abs(vbSlope)/hyp(1,vbSlope))/VC-0.5;
       T.push(VC*((on?Math.ceil(u):floor(u))+0.5))}
-    H.push(T[0],T[1])}
+    o.ends=T.concat(o.spur?[o.spur.t0,o.spur.t1]:[]);H.push(...o.ends)}
   o.fix=F;o.hold=H
 }
-function gutTilt(t,reach){const T=vilO.tilt;return !T?0:abs(t-T[0])<reach?T[0]:abs(t-T[1])<reach?T[1]:0}   // (the nearer of them)
+// Where the lining passes from one way of drawing to another: the nearest such place, or 0 if none is within reach.
+function gutEnd(t,reach){const T=vilO.ends;if(T)for(let i=0;i<T.length;i++)if(abs(t-T[i])<reach)return T[i];return 0}
+// The place along the lining at a sharp edge where two stretches of wall meet back to back (o.spur). The outline doubles back on itself there. On either side the place is
+// told from the straight wall, and round the edge from a line that follows the surface.
+function gutSpur(S,x,y,t){
+  const X=x/1000,Y=y/1000,P=S.pts,n=P.length,a=X-P[0],b=Y-P[1],c=X-P[n-2],d=Y-P[n-1];
+  if(a*a+b*b>0.64)return t;
+  const u=-1000*(a*S.ux+b*S.uy),v=1000*(c*S.vx+d*S.vy);   // (um beyond the edge along either wall)
+  if(u<0&&v<0)return S.t0+1000*mx(0,mn(S.L,cvAlong(S,X,Y,S.L/2)));
+  return v<0||u>=0&&X-Y<P[n-2]-S.mid?mix(S.t0-u,t,sstep(250,450,u)):mix(S.t1+v/S.k,t,sstep(150,400,v))
+}
+// Round the edge: a single row of cells over the lamina propria.
+function gutEdge(t,g,px,x,y,tm,gob,S){
+  if(g<0){gLab='Lumen';return}
+  const q=t-S.t0,L=1000*S.L,near=mn(q,L-q);
+  if(g<23){
+    gLab='Surface epithelium';levelCell(q,L-q,L,6.4);
+    colK=2;colCell(2e5+shC,shF,g,23,px,mn(shW,6.8),gob,49,0.6,0.05,g);
+    if(g<1.7)oE+=0.3*det(px,0.5,2.5);return}
+  if(g>tm-38){gLab='Muscularis mucosae';smusCoat(x,g,px,g-tm+38,tm-g);return}
+  if(px<CELL_PX&&(g<36||near<16||g>tm-50))cellEdge=true;
+  gLab='Lamina propria';lamina(x,y,px)
+}
 // Distance along an outline is told by its nearest point, and beside a corner of its polyline that is one and the same for a whole wedge. Out in the lumen, as
 // far off as the tip of a villus, the count then moves in steps. Here each point of the grid is placed by the normals to the outline, which turn smoothly from
 // corner to corner (see cvAlong). Returns how sharply the outline bends, every quarter of a millimetre (per um, above 0 where the lumen is on the inner side):
@@ -168,7 +190,23 @@ function cryptOf(c){
   R[i+2]=top;R[i+3]=end;return i
 }
 // The nearest crypt to a point: how far outside its lumen the point lies. The lumen is a little wider in one place than in another.
-let cyI=0,cyC=0,cyX=0,cyTop=0,cyEnd=0;
+let cyI=0,cyC=0,cyX=0,cyTop=0,cyEnd=0,cyLong=0;   // (cyLong: the depth of its base at its own axis, by which its cells are counted)
+// On a lip of the ileocecal valve the mucosa thickens from that of the ileum to that of the colon. A crypt there is as long as the mucosa is deep at its own axis, t um
+// along the lining: its cells are counted along that length. lipD: 1 or -1 there, as the count runs, and 0 elsewhere; lipT: where the margin lies.
+let lipD=0,lipT=0,lipA=0,lipB=0;
+function gutLip(t,tm){return lipD?mix(lipA,lipB,sstep(-820,820,lipD*(t-lipT))):tm}
+// Beside the mouth of a duct the mucosa thins (J.mt in the tube). How deep it is at the axis of the crypt c, um.
+function gutThin(o,c){
+  const L=o.thin||(o.thin=new Float32Array(Math.ceil(o.sh.L*1000/VC)+80));
+  if(c<0||c>=L.length)return 300;
+  if(!L[c]){
+    const P=o.sh.poly,C=o.sh.cum,n=P.length/2;let s=c*VC/o.cs,i=0,k=n-1,v=300;if(o.sK&&s>o.sK[0])s+=o.sK[1];
+    while(i<k){const m=(i+k+1)>>1;if(C[m]*1000<=s)i=m;else k=m-1}
+    const e=(i+1)%n,x=P[2*e]-P[2*i],y=P[2*e+1]-P[2*i+1],l=hyp(x,y)||1,u=s/1000-C[i],A=P[2*i]+x/l*u,B=P[2*i+1]+y/l*u,d=sdf(o.sh,A-y/l*0.17,B+x/l*0.17)>0?0.17:-0.17,X=A-y/l*d,Y=B+x/l*d;
+    for(const J of o.mrg||[])if(J.mt){const a=sdf(o.sh,X,Y)*1000,b=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000;if(b<lim)v=mix(v,J.tm,sstep(J.mt,0,abs(b-a))*sstep(lim,lim-600,b))}
+    L[c]=v}
+  return L[c]
+}
 let vilDeep=0;   // how much deeper than 300 um the mucosa is here: towards a junction with another tube the crypts are longer or shorter
 function cryptNear(t,g,edge){
   const m=floor(t/VC),R=cryR;let dl=1e9;
@@ -176,16 +214,16 @@ function cryptNear(t,g,edge){
     if(edge&&(c*VC-edge)*(t-edge)<0)continue;   // (none beyond the free margin of a lip)
     const i=cryptOf(c),x=t-R[i],r=R[i+1];let top=R[i+2],end=R[i+3];
     if(top>500)continue;
-    if(vilDeep){end+=vilIll===2?celRise(c*VC):vilDeep;top=mn(top,end-4)}   // (in celiac disease each crypt has a length of its own)
+    let long=end;if(vilDeep){const own=!vilIll&&!lipD;if(own)long+=gutThin(vilO,c)-300;end+=vilIll===2?celRise(c*VC):gutLip(c*VC,300+vilDeep)-300;top=mn(top,end-4);if(!own)long=end}   // (in celiac disease and on the valve each crypt has a length of its own)
     let d=hyp(x,mx(0,mx(top-g,g-end)))-r;if(vilFine)d-=0.24*r*sin(g/16.3+2.1*c);
-    if(R[i+5]&&!vilDeep){const d2=hyp(x,mx(0,mx(R[i+5]-g,g-R[i+6])))-r;if(d2<d){d=d2;top=R[i+5];end=R[i+6]}}
-    if(d<dl){dl=d;cyI=i;cyC=c;cyX=x;cyTop=top;cyEnd=end}}
+    if(R[i+5]&&!vilDeep){const d2=hyp(x,mx(0,mx(R[i+5]-g,g-R[i+6])))-r;if(d2<d){d=d2;top=R[i+5];long=end=R[i+6]}}
+    if(d<dl){dl=d;cyI=i;cyC=c;cyX=x;cyTop=top;cyEnd=end;cyLong=long}}
   return dl
 }
 // The cells of an open crypt, a whole number from the shoulder on one side round the base to that on the other. a, b: where these begin (um below the floor).
 function cryptOpenQ(g,x,k,end,a,b){
   const l=end-a+10*PI,m=end-b+10*PI,q=g>=end?atan2(x,g-end)*20:(x>0?1:-1)*(end-g+10*PI);
-  return 6.6*((q+l)/(l+m)*Math.round((l+m)/6.6)+k*148)
+  return 6.6*((q+l)/(l+m)*Math.round((l+m+2*(cyLong-end))/6.6)+k*148)
 }
 // ----- villi -----
 // Between two gaps lie one or two bodies: a villus, two that share a trunk, one cut free of its foot, or the stump of one with its upper part above it.
@@ -631,7 +669,8 @@ function crypt23(g,q,dl,px,gob,k,base,left,v,x,y){
 function mucSmall(t,g,px,x,y,tm,height,gob,edge){
   vilH=height;
   if(obOn&&t>vilO.tilt[0]&&t<vilO.tilt[1]){mucSmallRows(t,g,px,x,y,tm,height,gob);return}
-  if(!edge)edge=gutTilt(t,300);
+  if(!edge)edge=gutEnd(t,300);
+  if(vilO.spur&&t>vilO.spur.t0&&t<vilO.spur.t1-60){gutEdge(t,g,px,x,y,tm,gob,vilO.spur);return}
   vilDeep=tm-300;vilKap=vilCurve(vilIll===2?g-vilDeep:g);vilFine=px<6;
   const R=vilR,o=vilO;let k=0,m=-1;
   if(g<62){
@@ -666,7 +705,7 @@ function mucSmall(t,g,px,x,y,tm,height,gob,edge){
         // The row of cells runs from one shoulder to the other, which may lie at different depths.
         const a=vilSlot(c-1),b=vilSlot(c),h=(n,f)=>vilJ<1||R[n+6]===4||vilEnds(n,edge)?24:R[f+2];
         q=cryptOpenQ(g,cyX,c,cyEnd,h(a,a+24),h(b,b+14))
-      }else q=cryptQ(g,cyX,c,cyEnd,cyTop);
+      }else q=cryptQ(g,cyX,c,cyEnd,cyTop,false,cyLong);
       crypt23(g,q,d,px,gob*(0.7+0.6*h2(c,o.seed,1976))*(vilIll?1-(vilIll===2?0.42:0.72)*illMuch(c*VC):1),c,cyEnd-vilDeep>190?cyEnd+4-cryR[i+4]:1e9,cyX<0,0,x,y);
       return}}
   const mm=gutMM(o,t,38);
@@ -688,7 +727,7 @@ function vilRod(t,g,at){   // (at: how far along the wall from there its part of
     if(t<R[k]+vlA)k=vilSlot(R[k+7]-1);
     else if(t>=R[k+1]+vlB)k=vilSlot(R[k+8]);
     else break}
-  const kind=R[k+6],e=gutTilt(t-at,700);
+  const kind=R[k+6],e=gutEnd(t-at,700);
   if(kind===4)return false;
   if(e){vilLines(k,R[k+VHD]);if(R[k]+mn(0,vlA)-at<e&&R[k+1]+mx(0,vlB)-at>e)return false}   // (nor does one stand or lean across the place where the wall begins to tilt)
   // Towards a junction the villus is cut short, and its end is as wide as it is there. Of two halves beside a cleft one is drawn, and what the plane of the
@@ -757,7 +796,7 @@ function mucSmallRows(t,gm,px,x,y,tm,height,gob){
     if(rv>=U){di=gm;zone=2}
     else if((gm+8)*U>=(U-rv)*mx(0,8-Y)){di=hyp(U-rv,gm+8)-8;zone=1}}
   rwR=r0;rwU=U;rwY=Y;rwW=W;
-  let dcap=1e9,kc=0,dxc=0,dvc=0,tc=0,ec=0,rl=4.2,pz=0;const rim=gutTilt(t,80);
+  let dcap=1e9,kc=0,dxc=0,dvc=0,tc=0,ec=0,rl=4.2,pz=0;const rim=gutEnd(t,80);
   if(gm>-18){const Pr=obRow(VC*0.866),C=cryR;
     for(let sd=0;sd<2;sd++){if(sd&&obVm-obV>40)break;const vv=sd?obV2:obV,tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
       for(let j=j0-1;j<=j0+1;j++){const dj=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dj)>40)continue;
@@ -818,7 +857,7 @@ function vilCover(t,g,px,height,edge){
   if(g>=0)return 1;
   const far=vilMean(-g/height/vilJ/(vilIll?1-0.73*illMuch(t):1));
   if(px>=105||obOn)return far;
-  vilH=height;vilKap=vilCurve(vilIll===2?g-celRise(t):g);vilFine=px<6;vilAt(t,g,edge||gutTilt(t,300));
+  vilH=height;vilKap=vilCurve(vilIll===2?g-celRise(t):g);vilFine=px<6;vilAt(t,g,edge||gutEnd(t,300));
   return mix(far,aa(vD,px),sstep(105,26,px))
 }
 function vilMean(u){return 0.46*sstep(1.06,0.6,u)+0.05*sstep(0.15,0,u)}
@@ -858,7 +897,7 @@ function gutTone(small,g,px,c,tm,t){
   if(small&&g<0){gtH=(0.162+ill)*c;gtE=0.36*c;gtY=0.028*c;return}
   if(!small&&px<60&&g>0&&!obOn){
     const k=floor(t/CO),q=colCrypt(k);
-    c*=1+sstep(60,20,px)*(0.14-1.05*aa(-colDist(q,t-(k+0.5)*CO-coR[q],g,tm),px))}
+    c*=1+sstep(60,20,px)*(0.14-1.05*aa(-colDist(q,t-(k+0.5)*CO-coR[q],g,gutLip((k+0.5)*CO,tm)),px))}
   gtMean(small?gtSmall:gtColon,g>tm/2?g+(small?300:520)-tm:g,px);   // (the deeper half is counted from the base)
   gtH=(gtH+ill)*c;gtE*=c;gtY*=c
 }
@@ -927,8 +966,8 @@ function colDist(i,x,g,tm){
 }
 // Match the rounded ends of the crypts. Between two adjacent crypts either one can limit the size of a stromal cell.
 function cryptRoom(t,g,tm){
-  const k=floor(t/CO),x=t-(k+0.5)*CO,i=colCrypt(k),s=x>0?1:-1,d=colDist(i,x-coR[i],g,tm),j=colCrypt(k+s);
-  return mn(mn(g-21,tm-gutMM(vilO,t,42)-1-g),mn(d,colDist(j,x-s*CO-coR[j],g,tm))-21)
+  const k=floor(t/CO),x=t-(k+0.5)*CO,i=colCrypt(k),s=x>0?1:-1,d=colDist(i,x-coR[i],g,gutLip((k+0.5)*CO,tm)),j=colCrypt(k+s);
+  return mn(mn(g-21,tm-gutMM(vilO,t,42)-1-g),mn(d,colDist(j,x-s*CO-coR[j],g,gutLip((k+s+0.5)*CO,tm)))-21)
 }
 function colonLamina(x,y,px,t,g,tm,edge){
   // Where the mucosa leaves the plane the glands have a second coordinate.
@@ -960,7 +999,7 @@ function mucColon(t,gm,px,x,y,tm,edge){
       for(let j=j0-1;j<=j0+1;j++){const dj=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dj)>40)continue;
         const tj=tt-(j&1)*CO*0.5,q=floor(tj/CO),m=q+j*7919+sd*3571,n=colCrypt(m),u=tj-(q+0.5)*CO-R[n],e=colDist(n,hyp(u,dj),gm,tm);
         if(e<best){best=e;k=m;i=n;dx=u;dv=dj}}}}
-  dc=colDist(i,obOn?hyp(dx,dv):dx,gm,tm)-0.17*R[i+1]*sin(gm/24+2.1*k);
+  dc=colDist(i,obOn?hyp(dx,dv):dx,gm,gutLip((k+0.5)*CO,tm))-0.17*R[i+1]*sin(gm/24+2.1*k);
   const rl=R[i+1],end=coEnd,top=coTop,open=top<0,gob=0.55*R[i+6];
   if(obOn){
     const r=hyp(dx,dv),a=atan2(dv,dx),turn=open&&dc<SHR&&gm<SHR;

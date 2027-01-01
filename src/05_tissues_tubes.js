@@ -151,14 +151,14 @@ function obRow(P){return obVm/(Math.round(obVm/P-0.5)+0.5)}   // (rows of about 
 // Count the epithelial cells around the blind end of each crypt at the
 // radius of its nuclear row. Both flanks then meet without stretched nuclei.
 // Close the other end too on a section that misses the opening.
-function cryptQ(g,dx,k,end,top,open){   // (open: the row ends at top, where the shoulder of its mouth begins)
+function cryptQ(g,dx,k,end,top,open,long=end){   // (open: the row ends at top, where the shoulder of its mouth begins; long: the depth of the base by which the cells are counted)
   const s=dx>0?1:-1,r=20;
   if(open){const l=end-top+PI*r/2,q=g>=end?atan2(dx,g-end)*r:s*(end-g+PI*r/2);return 6.6*((q/l+1)*0.5*Math.round(2*l/6.6)+k*148)}
   if(g>=end)return atan2(dx,g-end)*r+k*977.3;
   if(top<0)return s*(end-g+PI*r/2)+k*977.3;
   const len=2*(end-top+PI*r);
   const q=g>=top?s*(end-g+PI*r/2):s*len/2-atan2(dx,top-g)*r;
-  return 6.6*((q/len+0.5)*Math.round(len/6.6)+k*148)
+  return 6.6*((q/len+0.5)*Math.round((len+2*(long-end))/6.6)+k*148)
 }
 // The surgical anal canal starts at the sling of puborectalis. Rectal
 // mucosa continues inside it. The last crypt on each wall ends before
@@ -1186,6 +1186,7 @@ function tube(x,y,px,d,o){
   }
   // Crypts sway together, and the base of the mucosa rises and falls. Every lesion below is laid out in the same coordinates, so it goes with them.
   if(sways&&gm<tm&&(gut||gm>-70)){
+    if(o.spur)sm=gutSpur(o.spur,x,y,sm);
     sm*=o.cs;
     if(o.wrap){
       if(o.seam)sm+=o.seam*sstep(o.wrap-o.seam-1800,o.wrap-o.seam,sm);
