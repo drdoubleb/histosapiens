@@ -12,7 +12,7 @@ function coronalPylorus(X,Y,d,other){
 function coronalBowelSurfaces(face,loops,duo,asc,dsc,hfl,sfl,sig,ile,apx,jej){
   // The direction of the mesenteric border of each loop, towards the
   // root or the fold that leads to it. Preserve the sex of pelvic loops.
-  const direction=[-48,-90,-125,-52,-17,-86,-116,-142,-153,-46,-69,-107,-116,-113],
+  const direction=[-48,-90,-125,-52,-37,-86,-116,-142,-153,-46,-69,-107,-116,-113],
     mes='Mesenteric connective tissue',free=()=>1;
   loops.forEach(([[cx,cy],o],i)=>{
     const a=direction[i]*PI/180;

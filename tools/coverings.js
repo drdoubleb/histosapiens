@@ -27,8 +27,28 @@ function surface(organ,x,y,dx,dy,opposite=S){
   }else assert(i<0&&!layers.includes('Mesothelium'),tag+' should be attached');
   count++
 }
+// No other organ covers a loop of small bowel. From its middle every line outwards crosses the muscle coat and ends in the serosa or at the mesentery.
+// (The lower pole of the right kidney once lay over one of them, so that villi ran straight into its capsule.)
+const bowel='Small intestine',low=[-71,815.5];
+function loop(x,y){
+  const coat=/^(Serosa|Mesenteric connective tissue)$/;
+  for(let k=0;k<48;k++){
+    const c=Math.cos(k*Math.PI/24),s=Math.sin(k*Math.PI/24);let muscle=false,q;
+    for(let r=0;r<22000;r+=muscle?40:250){
+      q=E.identify(x*1000+r*c,y*1000+r*s,2);
+      if(q.organ!==bowel||muscle&&coat.test(q.part))break;
+      if(q.part==='Muscularis propria')muscle=true}
+    assert(muscle&&q.organ===bowel&&coat.test(q.part),'the loop at '+x+', '+y+' is covered by '+q.organ)}
+  count++
+}
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);
+  for(const [x,y] of [[-36,772],[-6,766],[24,774],[-66,864],low,[-30,802],[30,804],[60,826],[92,836],[-80,838],...sex?[[-57,836],[-16,830],[16,834],[-44,862]]:[]])loop(x,y);
+  // Nor does a tumor of the right ovary. The largest pushes the nearest loop out of the section.
+  for(const id of ['hgsc','sbot']){E.setPathology(id);loop(...low)}
+  E.setPathology('ov-mucinous');
+  if(sex)loop(...low);else{assert.notEqual(E.identify(low[0]*1000,low[1]*1000,2).organ,bowel);count++}
+  E.setPathology('');
   coat('Esophagus',27,560,A);
   coat('Esophagus',44.24,560,S);
   coat('Gallbladder',-86.7,660,A);
