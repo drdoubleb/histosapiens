@@ -13599,7 +13599,7 @@ R[i]=h;R[i+1]=h*n;R[i+2]=24*n;R[i+3]=c;R[i+4]=n;R[i+5]=p;R[i+6]=a-h;R[i+7]=mx(0,
 const vilTmp=VLN*VLF-VLF;
 function vilSlot(c){
 let a=c;while(!vilGap(a))a--;
-const o=vilO,key=(((a+64)*8192+o.seed)*2+($N[297]>o.height-1?1:0))*2+$N[298],n0=((a*3+o.seed)&(VLN-1))%(VLN-1),k=n0*VLF;
+const o=vilO,key=(((a+64)*8192+o.seed)*2+($N[297]>o.height-1?1:0))*2+$N[298],n0=((a*5+floor(a/132)*37+o.seed)&(VLN-1))%(VLN-1),k=n0*VLF;
 if(vilK[n0]===key)return k;
 vilK[n0]=key;vwK[2*n0]=vwK[2*n0+1]=0;vilNew(k,a,o);return k
 }
@@ -14002,8 +14002,9 @@ if(e){vilLines(k,R[k+VHD]);if(R[k]+mn(0,$N[327])-at<e&&R[k+1]+mx(0,$N[328])-at>e
 $N[379]=vilShare(vilO,(R[k]+R[k+1])/2-at);
 const m=k+VHD+(kind===2?VBD:0);
 if(at)$N[379]=mn($N[379],vilTall(vilO,(R[k]+R[k+1])/2-at)/R[m]);
-const y=R[m+2]-R[m]*(1-$N[379]),f=sstep(4,60,y-z);
-vilWalls(k,m,mx(0,y),1,false);
+const y=R[m+2]-R[m]*(1-$N[379]);
+if($N[379]===1){$N[325]=R[m+15];$N[326]=R[m+16];$N[322]=$N[324]=R[m+17];$N[321]=R[m+18];$N[323]=R[m+19]}
+else vilWalls(k,m,mx(0,y),1,false);
 const la=$N[325],lb=$N[326],lean=($N[322]+$N[324])/2,c=$N[301]&&y>18?mx(0.3,1-$N[301]*y*sstep(18,60,y)):1;
 let a=$N[321],b=$N[323],h=hyp(1,lean);
 $N[374]=(lb-la-a-b)/2/h;
@@ -14012,13 +14013,21 @@ $N[369]=((lb-la)*c-a-b)/2/h;$N[368]=y;$N[371]=k;$N[372]=m;
 $N[370]=((kind===1?R[k+10]-R[k+12]:R[k+1]-R[m+11])-R[k]-R[m+5])/2;
 const v=mx(0.4,mx($N[370]+8,$N[374]+2)/107);
 if(z>y){$N[366]=((t-(la+lb)/2-(a-b)/2/c)*sg-lean*(z-y))/h;$N[367]=$N[369];$N[373]=v*$N[369]/$N[374];return true}
-vilWalls(k,m,mx(0,z),1,false);a=$N[321];b=$N[323];h=hyp(1,($N[322]+$N[324])/2);
-if(f){vilWalls(k,m,mx(0,z),1,true);a=mix(a,$N[321],f);b=mix(b,$N[323],f)}
+vilRodWalls(k,m,z,y,$N[379]);a=$N[321];b=$N[323];h=hyp(1,($N[322]+$N[324])/2);
 const w=$N[326]-$N[325]-a-b;
 if(sg!==1){const d=(sg-1)*R[m+20];a=mx(5,a+d);b=mx(5,b+d)}
 const ul=(t-$N[325])*sg-a,ur=($N[326]-t)*sg-b;
 $N[366]=(ul-ur)/2/h;$N[367]=(ul+ur)/2/h;$N[373]=v*(ul+ur)/w;
 return true
+}
+function vilRodWalls(k,m,z,y,j){
+z=mx(0,z);
+if(j===1){vilWall(k,m,z);return}
+const f=sstep(4,60,y-z);
+if(f<1)vilWalls(k,m,z,1,false);
+if(f>0){
+const a=$N[321],b=$N[323],p=$N[322],q=$N[324];vilWalls(k,m,z,1,true);
+if(f<1){$N[321]=mix(a,$N[321],f);$N[323]=mix(b,$N[323],f);$N[322]=mix(p,$N[322],f);$N[324]=mix(q,$N[324],f)}}
 }
 function vilTall(o,t){
 const n=Math.round(t/VC),L=o.tall||(o.tall=new Float32Array(Math.ceil(o.sh.L*1000/VC)+80));
@@ -14026,12 +14035,7 @@ if(n<0||n>=L.length)return 1e3;
 if(!L[n]){const b=vilBend(o,n*VC);L[n]=mx(1,mn(0.5/mx(1e-4,b),$N[332]-40))}
 return L[n]
 }
-function vilRodWide(k,m,z,y){
-const f=sstep(4,60,y-z);
-vilWalls(k,m,mx(0,z),1,false);const h=hyp(1,($N[322]+$N[324])/2);let w=$N[326]-$N[323]-$N[325]-$N[321];
-if(f){vilWalls(k,m,mx(0,z),1,true);w=mix(w,$N[326]-$N[323]-$N[325]-$N[321],f)}
-return w/2/h
-}
+function vilRodWide(k,m,z,y,j){vilRodWalls(k,m,z,y,j);return ($N[326]-$N[323]-$N[325]-$N[321])/2/hyp(1,($N[322]+$N[324])/2)}
 const obuK=new Float64Array(512).fill(-1),obuV=new Uint8Array(512);
 function obCryptAt(j,sd){return (j||sd?VS*(j*13+sd*31+5):0)-(j&1)*VC*0.5}
 function obVillusAt(j,sd){return (j||sd?VS*(j*11+sd*29+3):0)-(j&1)*93}
@@ -14043,15 +14047,15 @@ for(let q=mx(0,j0-1);q<=j0+1;q++){const at=obVillusAt(q,sd);if(vilRod(t+at,0,at)
 obuK[n]=key;obuV[n]=r;return r
 }
 function mucSmallRows(t,gm,px,x,y,tm,height,gob){
-$N[301]=gm<-1?($N[300]-1)/gm:0;$N[320]=0;
-const R=vilR,z=-gm;let best=-1e9,X=0,V=0,Y=0,r=0,r0=0,W=0,F=0,k=0,m=-1,K=0.46;
+$N[301]=gm<-1?($N[300]-1)/gm:0;$N[320]=0;vilFine=px<6;
+const R=vilR,z=-gm;let best=-1e9,X=0,V=0,Y=0,r=0,r0=0,W=0,F=0,k=0,m=-1,K=0.46,J=1;
 {const Pr=obRow(220);
 for(let sd=0;sd<2;sd++){if(sd&&$N[405]-$N[403]>140)break;const vv=sd?$N[404]:$N[403],tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
-for(let j=j0-1;j<=j0+1;j++){const dv=vv-j*Pr;if(j<0||j*Pr>$N[405]||abs(dv)>150)continue;
+for(let j=j0-1;j<=j0+1;j++){const dv=vv-j*Pr;if(j<0||j*Pr>$N[405]||abs(dv)>(gm< -30?118:150))continue;
 const at=obVillusAt(j,sd);
 if(!vilRod(tt+at,gm,at))continue;
 const dj=dv*$N[373],q=hyp($N[366],dj),e=z>$N[368]?$N[369]-hyp(q,z-$N[368]):$N[367]-q;
-if(e>best){best=e;X=$N[366];V=dj;K=$N[373];Y=$N[368];r=$N[369];r0=$N[374];W=$N[367];F=$N[370];k=$N[371];m=$N[372]}}}}
+if(e>best){best=e;X=$N[366];V=dj;K=$N[373];Y=$N[368];r=$N[369];r0=$N[374];W=$N[367];F=$N[370];k=$N[371];m=$N[372];J=$N[379]}}}}
 const rv=hyp(X,V),U=Y<8?sqrt(mx(0,(r+8)*(r+8)-(8-Y)*(8-Y))):F+8;
 let di=best,zone=0;
 if(m<0){di=gm;zone=2}
@@ -14092,7 +14096,7 @@ $N[391]=0;colCell($N[388],hyp($N[389],$N[390]),d,23,px,6.4,gob,49,0.6,m>=0&&hyp(
 else{
 const n=bcTurn(),h=mx(6,r0-14),q1=h*n+mx(0,Y-8),L=q1+n*25,w=L/(mx(1,Math.round(L/6.4-0.5))+0.5),
 q=zone?q1+(atan2(gm+8,U-rv)-PI/2+n)*25:z>Y?h*atan2(rv,z-Y):h*PI/2+Y-z,i=Math.round(q/w),c=i*w;
-if(c>h*n&&c<q1)$N[378]=vilRodWide(k,m,Y-c+h*n,Y);
+if(c>h*n&&c<q1)$N[378]=vilRodWide(k,m,Y-c+h*n,Y,J);
 ringCell(i,q-c,vilRing(c),atan2(V,X),R[k+7]);
 const e=$N[394]-($N[395]?$N[390]/$N[395]:0),cut=tc<0&&q>q1-20&&hyp($N[395]*cos(e)-X+dxc,($N[395]*sin(e)-V)/K+dvc)<rl+SHR+2.6;
 $N[393]=w;$N[391]=6;colCell($N[388],hyp($N[389],$N[390]),d,23,px,6.4,gob*R[k+13],2*R[k+7]+50,0.6,cut?-1:0.082,d)}

@@ -286,7 +286,7 @@ function vilFeet(i,a,r,k){   // (k: 1, falling to 0 where the villi are short: t
 const vilTmp=VLN*VLF-VLF;   // (the last record is kept for feet that change from point to point)
 function vilSlot(c){
   let a=c;while(!vilGap(a))a--;
-  const o=vilO,key=(((a+64)*8192+o.seed)*2+(vilH>o.height-1?1:0))*2+vilIll,n0=((a*3+o.seed)&(VLN-1))%(VLN-1),k=n0*VLF;
+  const o=vilO,key=(((a+64)*8192+o.seed)*2+(vilH>o.height-1?1:0))*2+vilIll,n0=((a*5+floor(a/132)*37+o.seed)&(VLN-1))%(VLN-1),k=n0*VLF;
   if(vilK[n0]===key)return k;
   vilK[n0]=key;vwK[2*n0]=vwK[2*n0+1]=0;vilNew(k,a,o);return k
 }
@@ -736,8 +736,9 @@ function vilRod(t,g,at){   // (at: how far along the wall from there its part of
   roJ=vilShare(vilO,(R[k]+R[k+1])/2-at);
   const m=k+VHD+(kind===2?VBD:0);
   if(at)roJ=mn(roJ,vilTall(vilO,(R[k]+R[k+1])/2-at)/R[m]);
-  const y=R[m+2]-R[m]*(1-roJ),f=sstep(4,60,y-z);
-  vilWalls(k,m,mx(0,y),1,false);
+  const y=R[m+2]-R[m]*(1-roJ);
+  if(roJ===1){wlL=R[m+15];wrL=R[m+16];wlS=wrS=R[m+17];wlX=R[m+18];wrX=R[m+19]}   // (kept with the villus)
+  else vilWalls(k,m,mx(0,y),1,false);
   const la=wlL,lb=wrL,lean=(wlS+wrS)/2,c=vilKap&&y>18?mx(0.3,1-vilKap*y*sstep(18,60,y)):1;   // (on a bend of the wall it is wider or narrower: see vilEnd)
   let a=wlX,b=wrX,h=hyp(1,lean);
   roQ=(lb-la-a-b)/2/h;
@@ -746,13 +747,22 @@ function vilRod(t,g,at){   // (at: how far along the wall from there its part of
   roF=((kind===1?R[k+10]-R[k+12]:R[k+1]-R[m+11])-R[k]-R[m+5])/2;
   const v=mx(0.4,mx(roF+8,roQ+2)/107);   // (so that it ends short of the next row, whatever its breadth on a bend)
   if(z>y){roX=((t-(la+lb)/2-(a-b)/2/c)*sg-lean*(z-y))/h;roW=roR;roV=v*roR/roQ;return true}   // (across its axis, which may lean)
-  vilWalls(k,m,mx(0,z),1,false);a=wlX;b=wrX;h=hyp(1,(wlS+wrS)/2);
-  if(f){vilWalls(k,m,mx(0,z),1,true);a=mix(a,wlX,f);b=mix(b,wrX,f)}   // (its outline ripples, but not beside the round end)
+  vilRodWalls(k,m,z,y,roJ);a=wlX;b=wrX;h=hyp(1,(wlS+wrS)/2);
   const w=wrL-wlL-a-b;
   if(sg!==1){const d=(sg-1)*R[m+20];a=mx(5,a+d);b=mx(5,b+d)}
   const ul=(t-wlL)*sg-a,ur=(wrL-t)*sg-b;
   roX=(ul-ur)/2/h;roW=(ul+ur)/2/h;roV=v*(ul+ur)/w;
   return true
+}
+// Its walls at the height z. Their outline ripples, but not beside its round end, at y. j: the share of its height that it keeps.
+function vilRodWalls(k,m,z,y,j){
+  z=mx(0,z);
+  if(j===1){vilWall(k,m,z);return}
+  const f=sstep(4,60,y-z);
+  if(f<1)vilWalls(k,m,z,1,false);
+  if(f>0){
+    const a=wlX,b=wrX,p=wlS,q=wrS;vilWalls(k,m,z,1,true);
+    if(f<1){wlX=mix(a,wlX,f);wrX=mix(b,wrX,f);wlS=mix(p,wlS,f);wrS=mix(q,wrS,f)}}
 }
 // How tall a villus can be there, above a bend of the wall (see vilNew). Kept for each crypt along the tilted stretch.
 function vilTall(o,t){
@@ -761,13 +771,8 @@ function vilTall(o,t){
   if(!L[n]){const b=vilBend(o,n*VC);L[n]=mx(1,mn(0.5/mx(1e-4,b),vbRoom-40))}
   return L[n]
 }
-// Half the girth of such a rod at the height z, as vilRod finds it. y: the middle of its round end.
-function vilRodWide(k,m,z,y){
-  const f=sstep(4,60,y-z);
-  vilWalls(k,m,mx(0,z),1,false);const h=hyp(1,(wlS+wrS)/2);let w=wrL-wrX-wlL-wlX;
-  if(f){vilWalls(k,m,mx(0,z),1,true);w=mix(w,wrL-wrX-wlL-wlX,f)}
-  return w/2/h
-}
+// Half the girth of such a rod at the height z.
+function vilRodWide(k,m,z,y,j){vilRodWalls(k,m,z,y,j);return (wrL-wrX-wlL-wlX)/2/hyp(1,(wlS+wrS)/2)}
 // Does a villus stand over the mouth of crypt c of row j, or so near that the crypt would open into its foot? Found once for each crypt.
 const obuK=new Float64Array(512).fill(-1),obuV=new Uint8Array(512);
 function obCryptAt(j,sd){return (j||sd?VS*(j*13+sd*31+5):0)-(j&1)*VC*0.5}   // (how far along the wall from there a row of crypts has its pattern, and a row of villi)
@@ -780,15 +785,15 @@ function obUnder(c,j,sd){
   obuK[n]=key;obuV[n]=r;return r
 }
 function mucSmallRows(t,gm,px,x,y,tm,height,gob){
-  vilKap=gm<-1?(tSc-1)/gm:0;vilDeep=0;
-  const R=vilR,z=-gm;let best=-1e9,X=0,V=0,Y=0,r=0,r0=0,W=0,F=0,k=0,m=-1,K=0.46;
+  vilKap=gm<-1?(tSc-1)/gm:0;vilDeep=0;vilFine=px<6;
+  const R=vilR,z=-gm;let best=-1e9,X=0,V=0,Y=0,r=0,r0=0,W=0,F=0,k=0,m=-1,K=0.46,J=1;
   {const Pr=obRow(220);
     for(let sd=0;sd<2;sd++){if(sd&&obVm-obV>140)break;const vv=sd?obV2:obV,tt=sd?t+obDU:t,j0=Math.round(vv/Pr);
-      for(let j=j0-1;j<=j0+1;j++){const dv=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dv)>150)continue;
+      for(let j=j0-1;j<=j0+1;j++){const dv=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dv)>(gm< -30?118:150))continue;   // (none is broader than that; on the floor the nearest counts)
         const at=obVillusAt(j,sd);
         if(!vilRod(tt+at,gm,at))continue;
         const dj=dv*roV,q=hyp(roX,dj),e=z>roY?roR-hyp(q,z-roY):roW-q;
-        if(e>best){best=e;X=roX;V=dj;K=roV;Y=roY;r=roR;r0=roQ;W=roW;F=roF;k=roK;m=roM}}}}
+        if(e>best){best=e;X=roX;V=dj;K=roV;Y=roY;r=roR;r0=roQ;W=roW;F=roF;k=roK;m=roM;J=roJ}}}}
   // Towards a junction it is the rod that shortens: the end stays round. Shorter than its own half-width, it is the top of that round end, a low mound.
   const rv=hyp(X,V),U=Y<8?sqrt(mx(0,(r+8)*(r+8)-(8-Y)*(8-Y))):F+8;
   let di=best,zone=0;
@@ -832,7 +837,7 @@ function mucSmallRows(t,gm,px,x,y,tm,height,gob){
       const n=bcTurn(),h=mx(6,r0-14),q1=h*n+mx(0,Y-8),L=q1+n*25,w=L/(mx(1,Math.round(L/6.4-0.5))+0.5),
         q=zone?q1+(atan2(gm+8,U-rv)-PI/2+n)*25:z>Y?h*atan2(rv,z-Y):h*PI/2+Y-z,i=Math.round(q/w),c=i*w;
       // (a ring counts its cells by the girth of the villus at its own middle)
-      if(c>h*n&&c<q1)rwW=vilRodWide(k,m,Y-c+h*n,Y);
+      if(c>h*n&&c<q1)rwW=vilRodWide(k,m,Y-c+h*n,Y,J);
       ringCell(i,q-c,vilRing(c),atan2(V,X),R[k+7]);
       // (beside the mouth of a crypt its own rings take over, and no nucleus is cut there)
       const e=rgA-(rgR?bkV/rgR:0),cut=tc<0&&q>q1-20&&hyp(rgR*cos(e)-X+dxc,(rgR*sin(e)-V)/K+dvc)<rl+SHR+2.6;
