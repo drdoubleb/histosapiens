@@ -308,7 +308,7 @@ for(const sex of [0,1]){
   assert(hof>10&&hof<140,'prominent hof area '+hof);
   for(const id of ['','myeloma','amyloid','myeloma-al']){
     E.setPathology(id);E.setPlane(0);
-    for(const [x,y,chain] of [[151889.2,399323.1,'lambda'],[151927,399238,'kappa'],[38746.8,807527.3,'lambda']]){
+    for(const [x,y,chain] of [[151889.2,399323.1,'lambda'],[151927,399238,'kappa'],[38746,807522.9,'lambda']]){
       for(const stain of ['cd138','kappa','lambda']){
         E.setStain(stain);
         const q=E.identify(x,y,0.25);
