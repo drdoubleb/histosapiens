@@ -56,10 +56,10 @@ Compare the two dark cell layers of the **Eccrine duct** with the paler secretor
 
 **Bowel walls beside other organs.** At four more places another organ covered part of the bowel wall. Each wall is now complete.
 
-- The [duodenojejunal flexure](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=28&y=719&zoom=0.3) lies below the body of the pancreas and turns in a round bend. [Villi stand all the way round it](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=22.6&y=715.5&zoom=3). The lining was flat there for about a centimeter, much as in celiac disease.
-- The [sigmoid colon](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=118&y=840&zoom=0.25) follows the left iliac bone, with a thin layer of fat between them.
-- The [cecum](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-127&y=824&zoom=0.4) lies against the right iliac bone in the same way.
-- In the sagittal section, the [third part of the duodenum](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-28.3&y=688&zoom=0.5) is flattened between the superior mesenteric artery and the aorta.
+- The [duodenojejunal flexure](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=28&y=722&zoom=0.2) lies below the body of the pancreas and turns in a round bend. [Villi stand all the way round it](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=22.6&y=715.5&zoom=3). The lining was flat there for about a centimeter, much as in celiac disease.
+- The [sigmoid colon](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=116&y=842&zoom=0.2) follows the left iliac bone, with a thin layer of fat between them.
+- The [cecum](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-131&y=824&zoom=0.25) lies against the right iliac bone in the same way.
+- In the sagittal section, the [third part of the duodenum](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-28.3&y=687.6&zoom=0.4) is flattened between the superior mesenteric artery and the aorta.
 
 The upper row shows [the slide after #257](https://github.com/drdoubleb/histosapiens/commit/cd8baa1).
 
