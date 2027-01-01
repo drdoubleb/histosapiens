@@ -45,13 +45,15 @@ function esoSlot(k){
 // border a point is along the lining, and how much of the way it has gone.
 function esoPast(t){return gPl?t<6.8e5?t-271900:1088660-t:1e5}
 function esoShare(t){return sstep(0,1500,esoPast(t))}
+// Over its last 300 um, on either wall, it thins to meet the stomach. An island would have no room there. a, b: from where to where along the lining.
+function esoThins(a,b){const p=gPl?583004:340032,q=gPl?770500:401856;return b>p-310&&a<p+310||b>q-310&&a<q+310}
 function esoAt(t){
   let k=floor(t/EWP);
   if(t<esoEdge(k))k--;else if(t>=esoEdge(k+1))k++;
   const i=ewI=esoSlot(k),a=PI*(t-ewR[i])/ewR[i+1],s=sin(a),q=3*PI*ewR[i+2]/ewR[i+1],e=esoShare(t);
   ewW=10+40*vnoise(t/900,5,391)-ewR[i+2]*s*s*s;ewP=-q*s*s*cos(a);
   if(e<1){ewW=mix(sqWave(t),ewW,e);ewP=mix((sqWave(t+1)-sqWave(t-1))/2,ewP,e)}
-  ewO=ewR[i+6]>0&&(!gPl||esoShare(ewR[i])===1&&esoShare(ewR[i]+ewR[i+1])===1)?1:0
+  ewO=ewR[i+6]>0&&(!gPl||esoShare(ewR[i])===1&&esoShare(ewR[i]+ewR[i+1])===1)&&!esoThins(ewR[i],ewR[i]+ewR[i+1])?1:0
 }
 function esoWave(t){esoAt(t);return ewW}
 // The row of basal cells follows the base round every papilla. For a point q um above the base at t (after esoAt): how far it lies from it, the shortest way. Leaves the

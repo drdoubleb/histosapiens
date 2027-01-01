@@ -50,6 +50,16 @@ for(const [plane,x,y,w] of [[0,39200,715800,2600],[0,33500,715200,3000],[0,36600
     cores++;
     for(const [a,b] of [[10,0],[-10,0],[0,10],[0,-10]])assert.notEqual(E.identify(X+a,Y+b,1).part,'Lumen','a villus is cut across at '+X.toFixed(0)+', '+Y.toFixed(0))}}
 E.setPlane(0);
+// Nor does a crypt or the surface lie bare where two linings meet: both end between two crypts. Six places where segments of the colon join, the mouth of the appendix, and the lips of
+// the pylorus. (The crypts there were once cut flat along the line between them.)
+let lumens=0;
+for(const [x,y] of [[-134000,715875],[-114005,716300],[116503,690263],[135499,689885],[115510,814567],[134501,815125],[-110900,827950],[-112450,830500],[25945,664050],[30314,673120]])
+  for(let k=0;k<9000;k++){
+    const X=x+(rnd()-0.5)*1100,Y=y+(rnd()-0.5)*700;
+    if(!/^(Crypt lumen|Lumen)$/.test(E.identify(X,Y,1).part))continue;
+    lumens++;
+    for(const [a,b] of [[10,0],[-10,0],[0,10],[0,-10]])
+      assert(!/^(Lamina propria|Muscularis mucosae|Lymphocyte|Plasma cell)$/.test(E.identify(X+a,Y+b,1).part),'the lining is bare at '+X.toFixed(0)+', '+Y.toFixed(0))}
 // From the muscle of the second part inwards to the first gland: loose tissue of uneven width.
 const free=[];
 for(let y=687000;y<703000;y+=400){
@@ -107,5 +117,6 @@ for(const px of [0.7,2.5]){
   anyOrder(0,'','',-110.9,804,px);anyOrder(0,'','',-115.2,760,px);anyOrder(0,'','',49,673.9,px);anyOrder(1,'','',-7.45,431.8,px);
   anyOrder(0,'','beta-catenin',-49.4,693.6,px);anyOrder(0,'gastrinoma','',px<1?10.85:12,667.6,px);anyOrder(1,'','',-22.5,692.5,px);
   anyOrder(0,'','',29.6,713.7,px);anyOrder(0,'','',36.5,708.2,px);anyOrder(0,'','',39.2,715.8,px);anyOrder(0,'','',-115.9,806,px);   // (the inner edge of the flexure, the jejunum as it leaves the plane, a lip of the valve)
+  anyOrder(0,'','',116.4,690.28,px);anyOrder(0,'','',25.95,664.05,px);   // (two segments of the colon, and the pylorus)
   anyOrder(0,'adenoma','',122.4,745.2,px);anyOrder(0,'celiac','cd3',-47.8,694.85,px);anyOrder(0,'giardia','giemsa',-47.24,695.1,px);anyOrder(0,'crohn','',-100.4,812.35,px)}
-console.log('Gut lining: spread of villous length/width '+seen.join(', ')+'. Villi to crypts '+ratios.join(', ')+'. '+cores+' points in the cores of villi, none beside the lumen. Loose tissue under the glands of Brunner '+near+' to '+far+' um. At the edges of '+domes+' domes nuclei cover at least '+(100*least).toFixed(0)+'% more within than without. '+fields+' fields the same in any order.')
+console.log('Gut lining: spread of villous length/width '+seen.join(', ')+'. Villi to crypts '+ratios.join(', ')+'. '+cores+' points in the cores of villi, none beside the lumen, and no bare stroma beside '+lumens+' points in the lumen at ten joins. Loose tissue under the glands of Brunner '+near+' to '+far+' um. At the edges of '+domes+' domes nuclei cover at least '+(100*least).toFixed(0)+'% more within than without. '+fields+' fields the same in any order.')

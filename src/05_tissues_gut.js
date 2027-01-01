@@ -39,6 +39,7 @@ function gutPrep(o){
   }else if(n==='Rectum'){const e=4*156;H.push(e,Math.round(L/156)*156+e)}
   else if(n==='Transverse colon')H.push(0,L*o.cryptScale,49335-2145,49335+2145,4290,39468);   // (its ring closes there; the two carcinomas meet it at the others)
   else H.push(0,L);
+  if(o.muc===mucColon)gutJoins(o,H);
   if(o.valve)for(const l of [o.valve.top,o.valve.bottom]){const t=o.muc===mucSmall?l.ti:l.tc;H.push(t);if(o.muc===mucSmall)F.push(3*Math.round((t-31)/186))}
   if(o.ob&&o.muc===mucSmall){
     // Between these two places its crypts and villi are cut at an angle (see mucSmallRows). Each lies midway between two crypts, on a floor where no villus stands.
@@ -51,6 +52,58 @@ function gutPrep(o){
       T.push(VC*((on?Math.ceil(u):floor(u))+0.5))}
     o.ends=T.concat(o.spur?[o.spur.t0,o.spur.t1]:[]);H.push(...o.ends)}
   o.fix=F;o.hold=H
+}
+// Two tubes that meet end to end (J.ee) have almost the same outline round the join, so that now the one lumen is nearer and now the other. In the lining a single line on
+// either wall divides them, where both are equally near. It is kept with the place of the join and serves both tubes: for each wall where it crosses the bowel at the surface
+// (mm along it from the join), how that changes with the distance from the axis, and how far from the axis the surface lies. J.ew: on which side of the line the tube o is.
+function endLine(o,J){
+  const E=J.ee,at=(u,p)=>{const x=E[0]-E[3]*p+E[2]*u,y=E[1]+E[2]*p+E[3]*u;return sdf(o.sh,x,y)-sdf(J.sh,x,y)};
+  let L=E.line;
+  if(!L){
+    L=[];
+    for(const q of [-1,1]){
+      let r=0;while(r<40&&sdf(o.sh,E[0]-E[3]*q*r,E[1]+E[2]*q*r)<0)r+=0.005;
+      const s=at(-0.4,q*(r+0.25))<0,cross=g=>{let u=-0.4;while(u<0.4&&at(u,q*(r+g))<0===s)u+=0.002;return u},u=cross(0.02),k=(cross(0.48)-u)/0.46;
+      L.push(u-0.02*k,k,r)}
+    E.line=L}
+  J.ew=at(0.4,L[2]+0.25)<0?1:-1
+}
+function endOwn(o,J,X,Y){
+  if(!J.ew)endLine(o,J);
+  const E=J.ee,L=E.line,x=X-E[0],y=Y-E[1],p=E[2]*y-E[3]*x,i=p<0?0:3,v=x*E[2]+y*E[3]-L[i]-L[i+1]*(abs(p)-L[i+2]);
+  return J.ew>0?v>=0:v<0
+}
+// The crypts of the colon are counted from that line, so that it runs between two crypts on both sides. Kept for each wall: its place along the lining (t) and in the pattern (e: a
+// whole number of pairs, so that the crypts of colitis end there too), which way the lining runs from there (d), where it is on the slide (x, y), the direction into this tube
+// (a, b) and its slant (k). The lining may begin and end within reach of it. It is then counted as it is farther from the line.
+function gutJoins(o,H){
+  for(const J of o.mrg||[])if(J.ee){
+    if(!J.ew)endLine(o,J);
+    const E=J.ee,L=E.line,w=J.ew,W=1000*o.sh.L;
+    for(const i of [0,3]){
+      const p=(i?1:-1)*L[i+2],u=L[i],s=v=>1000*sarc(o.sh,E[0]-E[3]*p+E[2]*(u+w*v),E[1]+E[2]*p+E[3]*(u+w*v)),near=(q)=>q-W*Math.round(q/W),
+        d=near(s(0.3)-s(0.2))>0?1:-1,f=s(1.25),t=(f-d*1250+near(s(0.2)-200*d-f+1250*d))*o.cs;
+      (o.joins=o.joins||[]).push({t,e:156*Math.round(t/156),d,c:0,x:1000*(E[0]-E[3]*p+E[2]*u),y:1000*(E[1]+E[2]*p+E[3]*u),a:E[2]*w,b:E[3]*w,k:L[i+1]*w})}}
+  // Round the mouth of the appendix the line between the two walls halves the corner. c: how fast the place along the lining changes with the difference between the distances
+  // from the two lumens (measured on the slide, as is the place of the line).
+  const c=o.name==='Ascending colon'?[138484,138528,1,0.7,136012,136032,-1,0.62]:o.name==='Appendix'?[82142,82134,-1,0.73,5275,5304,1,0.65]:[];
+  for(let i=0;i<c.length;i+=4)(o.joins=o.joins||[]).push({t:c[i],e:c[i+1],d:c[i+2],c:c[i+3],x:0,y:0,a:0,b:0,k:0});
+  for(const j of o.joins||[])H.push(j.t)
+}
+// The place along the pattern near such a line, for a point at t and g um deep. m: by how much it is nearer to this tube than to the other, where they share a corner.
+// Leaves the place of the line, if its crypts are within reach, or 0.
+let gjE=0;
+function gutJoin(o,t,g,x,y,m){
+  gjE=0;
+  const W=1000*o.sh.L*o.cs;
+  for(let i=0;i<o.joins.length;i++){
+    const j=o.joins[i];let q=t-j.t;if(q>W/2)q-=W;else if(q<-W/2)q+=W;
+    if(abs(q)>1300)continue;
+    if(j.c&&m>1400)break;
+    const v=mx(0.01,j.c?m*j.c:(x-j.x)*j.a+(y-j.y)*j.b-j.k*g);   // (um into this tube)
+    if(v<160)gjE=j.e;
+    return mix(j.e+j.d*v,j.t+q,sstep(j.c?30:100,j.c?900:1100,v))}
+  return t
 }
 // Where the lining passes from one way of drawing to another: the nearest such place, or 0 if none is within reach.
 function gutEnd(t,reach){const T=vilO.ends;if(T)for(let i=0;i<T.length;i++)if(abs(t-T[i])<reach)return T[i];return 0}
@@ -195,15 +248,21 @@ let cyI=0,cyC=0,cyX=0,cyTop=0,cyEnd=0,cyLong=0;   // (cyLong: the depth of its b
 // along the lining: its cells are counted along that length. lipD: 1 or -1 there, as the count runs, and 0 elsewhere; lipT: where the margin lies.
 let lipD=0,lipT=0,lipA=0,lipB=0;
 function gutLip(t,tm){return lipD?mix(lipA,lipB,sstep(-820,820,lipD*(t-lipT))):tm}
-// Beside the mouth of a duct the mucosa thins (J.mt in the tube). How deep it is at the axis of the crypt c, um.
+// Where the bowel shares its wall with another tube its mucosa is thinner or thicker (o.mrg in the tube). How deep it is at the axis of the crypt c, um.
 function gutThin(o,c){
-  const L=o.thin||(o.thin=new Float32Array(Math.ceil(o.sh.L*1000/VC)+80));
-  if(c<0||c>=L.length)return 300;
+  const small=o.muc===mucSmall,G=small?VC:CO,L=o.thin||(o.thin=new Float32Array(Math.ceil(o.sh.L*1000/G)+80));
+  if(c<0||c>=L.length)return o.tm;
   if(!L[c]){
-    const P=o.sh.poly,C=o.sh.cum,n=P.length/2;let s=c*VC/o.cs,i=0,k=n-1,v=300;if(o.sK&&s>o.sK[0])s+=o.sK[1];
+    const P=o.sh.poly,C=o.sh.cum,n=P.length/2;let s=(small?c:c+0.5)*G/o.cs,i=0,k=n-1,v=o.tm;if(o.sK&&s>o.sK[0])s+=o.sK[1];
     while(i<k){const m=(i+k+1)>>1;if(C[m]*1000<=s)i=m;else k=m-1}
-    const e=(i+1)%n,x=P[2*e]-P[2*i],y=P[2*e+1]-P[2*i+1],l=hyp(x,y)||1,u=s/1000-C[i],A=P[2*i]+x/l*u,B=P[2*i+1]+y/l*u,d=sdf(o.sh,A-y/l*0.17,B+x/l*0.17)>0?0.17:-0.17,X=A-y/l*d,Y=B+x/l*d;
-    for(const J of o.mrg||[])if(J.mt){const a=sdf(o.sh,X,Y)*1000,b=sdf(J.sh,X,Y)*1000,lim=(J.sh.band-0.1)*1000;if(b<lim)v=mix(v,J.tm,sstep(J.mt,0,abs(b-a))*sstep(lim,lim-600,b))}
+    const e=(i+1)%n,x=P[2*e]-P[2*i],y=P[2*e+1]-P[2*i+1],l=hyp(x,y)||1,u=s/1000-C[i],A=P[2*i]+x/l*u,B=P[2*i+1]+y/l*u,q=sdf(o.sh,A-y/l*0.17,B+x/l*0.17)>0?1:-1;
+    for(let h=0;h<2;h++){   // (told well down the crypt: its length depends on the thickness, so once more)
+      const d=0.00065*v*q,X=A-y/l*d,Y=B+x/l*d;v=o.tm;
+      for(const J of o.mrg||[]){
+        if(J.bx&&(X<J.bx[0]||Y<J.bx[1]||X>J.bx[2]||Y>J.bx[3]))continue;
+        if(J.pyl){v=300+700*sstep(-1.5,2.5,pylorusBack(X,Y));continue}
+        const b=sdf(J.sh,X,Y)*1000,a=abs(b-sdf(o.sh,X,Y)*1000),lim=(J.sh.band-0.1)*1000,far=sstep(lim,lim-600,b);
+        if(b<lim)v=J.mt?mix(v,J.tm,sstep(J.mt,0,a)*far):mix(v,J.tm,(o.mrgW===undefined?0.5:o.mrgW)*sstep(o.mrgL||2500,0,a)*far)}}
     L[c]=v}
   return L[c]
 }
@@ -903,7 +962,7 @@ function gutTone(small,g,px,c,tm,t){
   if(small&&g<0){gtH=(0.162+ill)*c;gtE=0.36*c;gtY=0.028*c;return}
   if(!small&&px<60&&g>0&&!obOn){
     const k=floor(t/CO),q=colCrypt(k);
-    c*=1+sstep(60,20,px)*(0.14-1.05*aa(-colDist(q,t-(k+0.5)*CO-coR[q],g,gutLip((k+0.5)*CO,tm)),px))}
+    c*=1+sstep(60,20,px)*(0.14-1.05*aa(-colDist(q,t-(k+0.5)*CO-coR[q],g,colDeep(k,tm)),px))}
   gtMean(small?gtSmall:gtColon,g>tm/2?g+(small?300:520)-tm:g,px);   // (the deeper half is counted from the base)
   gtH=(gtH+ill)*c;gtE*=c;gtY*=c
 }
@@ -961,6 +1020,12 @@ function colCrypt(k){
   else{R[i+4]=0.14+0.2*e;R[i+5]=R[i+4]+0.16+0.06*h2(k,6,1980)}
   return i
 }
+// How deep the mucosa is at the axis of the crypt in slot k, if it is tm at the point that asks. Where it thins towards another tube a crypt has one depth throughout.
+function colDeep(k,tm){
+  if(lipD)return gutLip((k+0.5)*CO,tm);
+  if(tm===vilO.tm||obOn)return tm;
+  const v=gutThin(vilO,k);return abs(v-tm)<8?v:tm
+}
 // How far a point lies outside the lumen of the crypt in slot k, x um from its axis. Leaves the ends of the profile it is nearest to.
 let coTop=0,coEnd=0;
 function colDist(i,x,g,tm){
@@ -972,8 +1037,8 @@ function colDist(i,x,g,tm){
 }
 // Match the rounded ends of the crypts. Between two adjacent crypts either one can limit the size of a stromal cell.
 function cryptRoom(t,g,tm){
-  const k=floor(t/CO),x=t-(k+0.5)*CO,i=colCrypt(k),s=x>0?1:-1,d=colDist(i,x-coR[i],g,gutLip((k+0.5)*CO,tm)),j=colCrypt(k+s);
-  return mn(mn(g-21,tm-gutMM(vilO,t,42)-1-g),mn(d,colDist(j,x-s*CO-coR[j],g,gutLip((k+s+0.5)*CO,tm)))-21)
+  const k=floor(t/CO),x=t-(k+0.5)*CO,i=colCrypt(k),s=x>0?1:-1,d=colDist(i,x-coR[i],g,colDeep(k,tm)),j=colCrypt(k+s);
+  return mn(mn(g-21,tm-gutMM(vilO,t,42)-1-g),mn(d,colDist(j,x-s*CO-coR[j],g,colDeep(k+s,tm)))-21)
 }
 function colonLamina(x,y,px,t,g,tm,edge){
   // Where the mucosa leaves the plane the glands have a second coordinate.
@@ -1005,7 +1070,7 @@ function mucColon(t,gm,px,x,y,tm,edge){
       for(let j=j0-1;j<=j0+1;j++){const dj=vv-j*Pr;if(j<0||j*Pr>obVm||abs(dj)>40)continue;
         const tj=tt-(j&1)*CO*0.5,q=floor(tj/CO),m=q+j*7919+sd*3571,n=colCrypt(m),u=tj-(q+0.5)*CO-R[n],e=colDist(n,hyp(u,dj),gm,tm);
         if(e<best){best=e;k=m;i=n;dx=u;dv=dj}}}}
-  dc=colDist(i,obOn?hyp(dx,dv):dx,gm,gutLip((k+0.5)*CO,tm))-0.17*R[i+1]*sin(gm/24+2.1*k);
+  dc=colDist(i,obOn?hyp(dx,dv):dx,gm,colDeep(k,tm))-0.17*R[i+1]*sin(gm/24+2.1*k);
   const rl=R[i+1],end=coEnd,top=coTop,open=top<0,gob=0.55*R[i+6];
   if(obOn){
     const r=hyp(dx,dv),a=atan2(dv,dx),turn=open&&dc<SHR&&gm<SHR;

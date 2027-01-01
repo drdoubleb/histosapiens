@@ -66,9 +66,9 @@ A cell at the edge of a tissue is now drawn whole or left out. The upper row of 
 
 ![Megakaryocytes, blood cell precursors and plasma cells beside bone, a megakaryocyte beside a metastasis, and two vessels among Brunner glands](refine-marrow-edges.webp)
 
-**Turns and ends of the small bowel.** At the [duodenojejunal flexure](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=29.62&y=713.72&zoom=10) the wall folds back on itself. A single row of cells covers the rounded edge. The jejunum then [turns out of the section](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=39.25&y=715.85&zoom=8), and each villus is a complete round or oval profile. At the [foot of the papilla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-40.7&y=713.35&zoom=5) the villi stand upright and in order, as they do on every fold. In the crypts beside the [outlet of the ampulla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-43.07&y=708.56&zoom=60) and on the [lips of the ileocecal valve](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-115.77&y=806.03&zoom=40), the nuclei are whole.
+**Turns and joins of the bowel.** At the [duodenojejunal flexure](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=29.62&y=713.72&zoom=10) the wall folds back on itself. A single row of cells covers the rounded edge. The jejunum then [turns out of the section](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=39.25&y=715.85&zoom=8), and each villus is a complete round or oval profile. At the [foot of the papilla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-40.7&y=713.35&zoom=5) the villi stand upright and in order, as they do on every fold. In the crypts beside the [outlet of the ampulla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-43.07&y=708.56&zoom=60) and on the [lips of the ileocecal valve](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-115.77&y=806.03&zoom=40), the nuclei are whole. On both lips of the [pylorus](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=25.95&y=664.05&zoom=18) the last gastric ridge meets the duodenal surface at one height. Where [two segments of the colon](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=116.38&y=690.28&zoom=24) join, the line between them runs between two crypts. It once cut a crypt lengthwise.
 
-![The inner edge of the flexure, jejunal villi cut across, the foot of the papilla, a crypt beside the outlet of the ampulla and a lip of the valve](refine-small-bowel.webp)
+![The inner edge of the flexure, jejunal villi cut across, the foot of the papilla, a crypt beside the outlet of the ampulla, a lip of the valve, the pylorus, and the join of descending colon and splenic flexure](refine-bowel-joins.webp)
 
 ## Revisit a field
 
@@ -101,6 +101,8 @@ Centres are in millimetres. Widths are in micrometres. For example, after runnin
 | Foot of the papilla | Coronal | −40.700 | 713.350 | 2600 |
 | Crypt beside the outlet | Coronal | −43.070 | 708.560 | 160 |
 | Lip of the ileocecal valve | Coronal | −115.770 | 806.030 | 260 |
+| Pylorus | Coronal | 25.950 | 664.050 | 560 |
+| Descending colon and splenic flexure | Coronal | 116.380 | 690.280 | 420 |
 | Mouth of an endometrial gland | Sagittal | −23.554 | 851.785 | 240 |
 | Fungiform papilla | Sagittal | −60.9457 | 160.4558 | 1400 |
 | Basal row of the tongue | Sagittal | −62.2254 | 160.6107 | 110 |

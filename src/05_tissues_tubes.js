@@ -272,8 +272,11 @@ function mucStomach(t,gm,px,x,y,tm,zone,md){
 // No two pits are alike. The ridge between two pits stands higher or lower than the next (pitDrop, um below the highest), some pits are narrow slits, and here
 // and there the section passes beside one just below its mouth (pitShut).
 // n: the place of the ridge, counted in half pits, so that gastritis, whose pits lie farther apart, finds the same height where the two meet.
-function pitDrop(n,most){const h=h2(n,7,1985);return most*h*(0.4+0.6*h)}
-function pitShut(k){return h2(k,3,1986)<0.12&&h2(k-1,3,1986)>=0.12}
+// At the pylorus and the cardia the gastric lining begins with a ridge (see mucStomach for its place along either wall). It stands as high as the lining it meets, and the
+// pit beside it is open.
+const PITEND=[4652,4430,7392,8736,16750,12674];
+function pitDrop(n,most){if(PITEND.includes(n))return 0;const h=h2(n,7,1985);return most*h*(0.4+0.6*h)}
+function pitShut(k){return h2(k,3,1986)<0.12&&h2(k-1,3,1986)>=0.12&&!PITEND.includes(2*k)&&!PITEND.includes(2*k+2)}
 // The measures of the pit in slot k, kept once found: the share that sets its depth, how far its axis lies to one side and how wide it is (all as parts of the
 // range), the heights of the ridges on either side, as shares of the most by which they differ, 1 if it is shut, and how far apart its two parts then lie.
 const PIN=128,pitK=new Float64Array(PIN).fill(NaN),pitR=new Float64Array(PIN*8);
@@ -812,6 +815,8 @@ function submucosa(x,y,px,enteric,tonsil){
       if(tdG>tbTm+67&&tdGm>tbTm+81&&tdG<tbEnd-67&&tdJ>2500&&meissner(x,y,px,dx,dy,vi,vj))return}}
   fibro(x,y,px,0.4,161);
 }
+// Distance back from the outlet of the stomach along each lip, mm, positive on the gastric side. The change of direction is in the open lumen.
+function pylorusBack(X,Y){return mix((X-26-0.91*(Y-664.1))*0.74,X-30.3+0.08*(Y-673),sstep(666,671,Y))}
 function foldKnot(clearance,h,height){return mn(height,900*mx(0,clearance-1.15*h))}   // (it stays a grid cell short of the midline, where distance along the wall is blurred)
 // How high the folds of a tube stand at a place, sRaw um along its wall: fA, or less where the lumen has no room. How fast that changes along the wall is left in
 // foldD (slope: as it does without the limit). smooth: a step in the slope of a ruga cuts every gland crossing it, so the height is limited at each clearance
@@ -1057,13 +1062,13 @@ function tube(x,y,px,d,o){
       // (what the lumen holds is told its depth in the two lumens together, the corner between them rounded as their walls are, so that it runs on
       // unbroken into either; a depth from one lumen alone would end it along the other's outline, and leave a notch where the two outlines cross)
       const fo=J.own?sstep(J.ext*1000+800,J.ext*1000,g0):1;   // (round a thin tube's mouth only: deeper in the thick wall that closes round it, no corner)
-      if(gj<g0){if(!J.own||gj<J.ext*1000)return false;const dn=g0-gj;if(dn<1500&&fo>0){const h=1-dn/1500;g-=h*h*(J.r===undefined?R:J.r)*fo}
+      const end=J.ee&&gj>=0&&gj+g0<1400&&abs(gj-g0)<24,own=end?endOwn(o,J,X,Y):gj>=g0;   // (end: in the lining, where two tubes meet end to end)
+      if(end&&g0<0&&!own){gOrg=nm;gLab='Lumen';return}
+      if(end&&own&&gj<g0)g-=g0-gj;   // (the surface is that of the two lumens together)
+      if(!own){if(!J.own||gj<J.ext*1000)return false;const dn=g0-gj;if(dn<1500&&fo>0){const h=1-dn/1500;g-=h*h*(J.r===undefined?R:J.r)*fo}
         if(J.mt&&dn<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dn)*sstep(lim,lim-600,gj));tsm+=tm-t;tm=t}continue}   // (the mucosa thins alike on both sides of the line between them: see J.mt)   // (the same rounding on either side of the line between them)   // (J.own: a thin tube that runs through this one's thick wall (the ampulla through the papilla) has only its own wall: beyond it the point is this tube's)
       if(J.pyl){
-        // Distance back from the outlet along each lip, positive on the
-        // gastric side. The change of direction is in the open lumen.
-        const a=(X-26-0.91*(Y-664.1))*0.74,b=X-30.3+0.08*(Y-673),
-          u=mix(a,b,sstep(666,671,Y)),w=sstep(-1.5,2.5,u);
+        const u=pylorusBack(X,Y),w=sstep(-1.5,2.5,u);
         // The circular coat swells as the gastric mucosa thins. Its
         // outer boundary continues smoothly into the duodenal bulb.
         // Total wall thickness is 2.05 mm in the bulb, 4.32 mm on the
@@ -1227,6 +1232,7 @@ function tube(x,y,px,d,o){
       if(sm<0)sm+=o.wrap;else if(sm>=o.wrap)sm-=o.wrap}
     sm+=gutSway(o,sm,gm,tm);
     gm=gutDepth(o,sm,gm,tm);
+    if(o.joins&&gm>=0){sm=gutJoin(o,sm,gm,x,y,mj?md:1e4);rectEdge=gjE}
     if(vilIll===1)sm=ibdSlant(sm,gm)}
   if(nm==='Duodenum'&&!gPl&&sm>99000&&sm<109000&&pathOn('duodenal-adenoma')&&duoTubules(x,y,px,gm,sm,sRaw))return;
   if(uc||crohn){
