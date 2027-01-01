@@ -833,12 +833,12 @@ function foldBend(o,s){
   const b=o.bend,n=b.length,q=s/(o.sh.L*1000)*n+n-0.5,k=q|0,u=q-k,i=k<n?k:k<2*n?k-n:k-2*n,j=i+1<n?i+1:0;
   return b[i]+(b[j]-b[i])*u
 }   // (read between the steps in which it is kept: a step would show in the villi)
-// How far out in the lumen (um) it changes nowhere fast enough to matter: so far foldRel need not be asked.
+// How far out in the lumen (um) it changes nowhere fast enough to matter: so far foldRel need not be asked. (Inside the next tube nothing of this one is drawn: see endMoved.)
 function foldCalm(o){
-  const {x0,y0,h,nx,ny,d}=o.sh;let c=o.sh.band*1000;
+  const {x0,y0,h,nx,ny,d,hid}=o.sh;let c=o.sh.band*1000;
   for(let j=1;j<ny-1;j+=2)for(let i=1;i<nx-1;i+=2){
     const g=-d[j*nx+i]*1000;
-    if(g>0&&g<c){const X=x0+i*h,Y=y0+j*h;if(foldRel(o,X,Y,sarc(o.sh,X,Y)*1000,-g)<1)c=g}}
+    if(g>0&&g<c){const X=x0+i*h,Y=y0+j*h;if((!hid||hyp(X-hid[0],Y-hid[1])>5)&&foldRel(o,X,Y,sarc(o.sh,X,Y)*1000,-g)<1)c=g}}
   return mx(0,c-1500*h)
 }
 function foldRoom(o,sRaw,fA,slope,smooth){
@@ -1089,7 +1089,7 @@ function tube(x,y,px,d,o){
       const dl=gj-g0,far=leafy?1:sstep(lim,lim-600,gj);ck=mn(ck,sstep(400,1800,dl));
       const ml=o.mrgL||2500;   // (o.mrgL: over what distance the wall eases back to its own measures)
       const away=leafy?endDist(o,J,sarc(o.sh,X,Y)*1000):0;   // (um along this tube's own wall from the line)
-      if(leafy||dl<ml&&!J.pyl){const w=(o.mrgW===undefined?0.5:o.mrgW)*(leafy?sstep(10500,5500,abs(away)):sstep(ml,0,dl)*far);   // (o.mrgW: 0.5 where two like walls meet halfway; 0 and 1 where a thin tube takes on the wall of a thick one)
+      if(leafy||dl<ml&&!J.pyl){const w=(o.mrgW===undefined?0.5:o.mrgW)*(leafy?sstep(10500,5500,abs(away)):sstep(ml,0,dl)*far);   // (o.mrgW: 0.5 where two like walls meet halfway; 0 and 1 where a thin tube takes on the wall of a thick one. Small bowel that runs on from the other tube keeps the other's wall for 5.5 mm, as far as the two walls lie back to back inside a turn)
         tm=mix(tm,J.tm,w);tsm=mix(tsm,J.tsm,w);tmp=mix(tmp,J.tmp,w);tad=mix(tad,J.tad,w)}
       if(J.mt&&dl<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dl)*far);tsm+=tm-t;tm=t}   // (J.mt: over what distance this tube's mucosa alone thins to the other's, so that the two meet at the same depth on the line between them: a thin tube through a thick one's wall; the submucosa takes up the difference, and the coats beneath stay where they were)
       // Include the inward shift of a swollen wall in the fold's reach.

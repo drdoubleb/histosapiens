@@ -157,7 +157,7 @@ function cull(x0,y0,x1,y1,px){ // mm rect -> candidate organs (px: the pixel siz
 // or vessels that each name the other meet as a branch instead of as two closed ends. An entry may be {sh, bx}: that lumen counts only inside the box
 // bx (mm), for a tube that opens into another at one place and passes behind it at another. An organ with `under` (a list of organs) gives way wherever
 // one of those would draw: the ureter and renal vessels pass into the kidney this way. (u.uR: how far from its own outline that organ draws, if less than its ext.)
-function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex||j.bx&&(X<j.bx[0]||Y<j.bx[1]||X>j.bx[2]||Y>j.bx[3]))continue;if(sdf(j.sh||j,X,Y)<t-(j.tie||0))return true}return false}   // inside one of the lumens, and deeper in it than in the organ's own (j.tie: by so much, mm, where the two tubes themselves decide between them: see J.ee in the tube)
+function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex||j.bx&&(X<j.bx[0]||Y<j.bx[1]||X>j.bx[2]||Y>j.bx[3]))continue;const f=sdf(j.sh||j,X,Y);if(f<t&&(!j.tie||f<t-j.tie))return true}return false}   // inside one of the lumens, and deeper in it than in the organ's own (j.tie: by more than this, mm, where two tubes decide between themselves: see J.ee in the tube)
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<(u.uR||u.ext)&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 // app = index+1 of the appendage (a shape joined to the body outline) the point lies in, or 0
 function tissueAt(x,y,px,dB,app,P){

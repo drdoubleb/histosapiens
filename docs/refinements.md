@@ -50,9 +50,20 @@ Compare the two dark cell layers of the **Eccrine duct** with the paler secretor
 
 ![Open ampulla and the columnar lining at the upper and lower lips](refine-papilla.webp)
 
-**A loop below the right kidney.** The [lower pole of the right kidney](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-74&y=806&zoom=0.2) lay over part of a loop of small bowel, so that villi ran straight into the renal capsule. The loop now lies 15 mm lower. Its wall is complete, and the perirenal fat separates it from the kidney. Where the [jejunum turns out of the section](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=36.5&y=711&zoom=0.4), single villi can now be told apart from as far away as in the rest of the small bowel. They used to blur into a pale band. The upper row shows [the slide after #256](https://github.com/drdoubleb/histosapiens/commit/a6274b5).
+**A loop below the right kidney.** The [lower pole of the right kidney](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-74&y=806&zoom=0.2) lay over part of a loop of small bowel, so that villi ran straight into the renal capsule. The loop now lies 15 mm lower. Its wall is complete, and the perirenal fat separates it from the kidney. Where the [jejunum turns out of the section](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=38.2&y=721.5&zoom=0.4), single villi can now be told apart from as far away as in the rest of the small bowel. They used to blur into a pale band. The upper row shows [the slide after #256](https://github.com/drdoubleb/histosapiens/commit/a6274b5).
 
 ![A loop of small bowel below the right kidney, the lower pole of that kidney, and the villi of the turning jejunum at low power](refine-bowel-loop.webp)
+
+**Bowel walls beside other organs.** At four more places another organ covered part of the bowel wall. Each wall is now complete.
+
+- The [duodenojejunal flexure](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=28&y=719&zoom=0.3) lies below the body of the pancreas and turns in a round bend. [Villi stand all the way round it](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=22.6&y=715.5&zoom=3). The lining was flat there for about a centimeter, much as in celiac disease.
+- The [sigmoid colon](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=118&y=840&zoom=0.25) follows the left iliac bone, with a thin layer of fat between them.
+- The [cecum](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-127&y=824&zoom=0.4) lies against the right iliac bone in the same way.
+- In the sagittal section, the [third part of the duodenum](https://www.drdoubleb.com/histosapiens/#plane=sagittal&x=-28.3&y=688&zoom=0.5) is flattened between the superior mesenteric artery and the aorta.
+
+The upper row shows [the slide after #257](https://github.com/drdoubleb/histosapiens/commit/cd8baa1).
+
+![The duodenojejunal flexure below the pancreas, its lining, the sigmoid colon and the cecum beside the iliac bones, and the third part of the duodenum between two arteries](refine-bowel-neighbors.webp)
 
 ## Openings, linings and channels
 
@@ -70,7 +81,7 @@ A cell at the edge of a tissue is now drawn whole or left out. The upper row of 
 
 ![Megakaryocytes, blood cell precursors and plasma cells beside bone, a megakaryocyte beside a metastasis, and two vessels among Brunner glands](refine-marrow-edges.webp)
 
-**Turns and joins of the bowel.** At the [duodenojejunal flexure](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=29.62&y=713.72&zoom=10) the wall folds back on itself. A single row of cells covers the rounded edge. The jejunum then [turns out of the section](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=39.25&y=715.85&zoom=8), and each villus is a complete round or oval profile. At the [foot of the papilla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-40.7&y=713.35&zoom=5) the villi stand upright and in order, as they do on every fold. In the crypts beside the [outlet of the ampulla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-43.07&y=708.56&zoom=60) and on the [lips of the ileocecal valve](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-115.77&y=806.03&zoom=40), the nuclei are whole. On both lips of the [pylorus](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=25.95&y=664.05&zoom=18) the last gastric ridge meets the duodenal surface at one height. Where [two segments of the colon](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=116.38&y=690.28&zoom=24) join, the line between them runs between two crypts. It once cut a crypt lengthwise.
+**Turns and joins of the bowel.** Inside the turn of the [duodenojejunal flexure](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=31.55&y=718.72&zoom=10), villi stand on a round fold of the wall. The jejunum then [turns out of the section](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=35.9&y=725.6&zoom=8), and each villus is a complete round or oval profile. At the [foot of the papilla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-40.7&y=713.35&zoom=5) the villi stand upright and in order, as they do on every fold. In the crypts beside the [outlet of the ampulla](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-43.07&y=708.56&zoom=60) and on the [lips of the ileocecal valve](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=-115.77&y=806.03&zoom=40), the nuclei are whole. On both lips of the [pylorus](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=25.95&y=664.05&zoom=18) the last gastric ridge meets the duodenal surface at one height. Where [two segments of the colon](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=116.38&y=690.28&zoom=24) join, the line between them runs between two crypts. It once cut a crypt lengthwise.
 
 ![The inner edge of the flexure, jejunal villi cut across, the foot of the papilla, a crypt beside the outlet of the ampulla, a lip of the valve, the pylorus, and the join of descending colon and splenic flexure](refine-bowel-joins.webp)
 
@@ -100,11 +111,16 @@ Centres are in millimetres. Widths are in micrometres. For example, after runnin
 | Lower ampullary lip | Coronal | −42.93 | 710.915 | 340 |
 | Loop below the right kidney | Coronal | −74.000 | 806.000 | 64000 |
 | Lower pole of the right kidney | Coronal | −78.000 | 807.000 | 12000 |
-| Turning jejunum | Coronal | 36.500 | 711.000 | 12000 |
+| Turning jejunum | Coronal | 38.200 | 721.500 | 12000 |
+| Flexure below the pancreas | Coronal | 28.000 | 719.000 | 46000 |
+| Villi round the flexure | Coronal | 20.900 | 714.000 | 7500 |
+| Sigmoid colon beside the ilium | Coronal | 118.000 | 840.000 | 50000 |
+| Cecum beside the ilium | Coronal | −127.000 | 824.000 | 30000 |
+| Third part of the duodenum | Sagittal | −28.300 | 688.000 | 22000 |
 | Mouth of a colonic crypt | Sagittal | −55.335 | 673.807 | 200 |
 | Foot of a villus | Coronal | −8.543 | 758.051 | 180 |
-| Inner edge of the flexure | Coronal | 29.620 | 713.720 | 1000 |
-| Jejunum cut across | Coronal | 39.250 | 715.850 | 1500 |
+| Inner edge of the flexure | Coronal | 31.550 | 718.720 | 1000 |
+| Jejunum cut across | Coronal | 35.900 | 725.600 | 1500 |
 | Foot of the papilla | Coronal | −40.700 | 713.350 | 2600 |
 | Crypt beside the outlet | Coronal | −43.070 | 708.560 | 160 |
 | Lip of the ileocecal valve | Coronal | −115.770 | 806.030 | 260 |

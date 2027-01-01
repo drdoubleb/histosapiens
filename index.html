@@ -7163,7 +7163,7 @@ const j=(i+1)%m;c[i]=os[i]+add;
 if(!e&&os[i]>=s0+Wb)e=[c[i]*1000,add*1000];
 if(abs(os[i]-s0)<mx(Wa,Wb)+1.5&&i<m-1)add+=hyp(q[j*2]-q[i*2],q[j*2+1]-q[i*2+1])-(os[i+1]-os[i])}
 c[m]=C[n]+add;
-const out=mkShape(q,band,sh.h,true,[sh.x0,sh.y0],c,c[m]);out.cum=c;
+const out=mkShape(q,band,sh.h,true,[sh.x0,sh.y0],c,c[m]);out.cum=c;out.hid=sh.hid;
 return {sh:out,sK:e};
 }
 const CT=['','03','10','13','21','','20','23','32','02','','12','31','01','30',''];
@@ -15024,10 +15024,10 @@ const b=o.bend,n=b.length,q=s/(o.sh.L*1000)*n+n-0.5,k=q|0,u=q-k,i=k<n?k:k<2*n?k-
 return b[i]+(b[j]-b[i])*u
 }
 function foldCalm(o){
-const {x0,y0,h,nx,ny,d}=o.sh;let c=o.sh.band*1000;
+const {x0,y0,h,nx,ny,d,hid}=o.sh;let c=o.sh.band*1000;
 for(let j=1;j<ny-1;j+=2)for(let i=1;i<nx-1;i+=2){
 const g=-d[j*nx+i]*1000;
-if(g>0&&g<c){const X=x0+i*h,Y=y0+j*h;if(foldRel(o,X,Y,sarc(o.sh,X,Y)*1000,-g)<1)c=g}}
+if(g>0&&g<c){const X=x0+i*h,Y=y0+j*h;if((!hid||hyp(X-hid[0],Y-hid[1])>5)&&foldRel(o,X,Y,sarc(o.sh,X,Y)*1000,-g)<1)c=g}}
 return mx(0,c-1500*h)
 }
 function foldRoom(o,sRaw,fA,slope,smooth){
@@ -22732,7 +22732,7 @@ function endMoved(p,band,L,X,Y){
 const c=polyCount(p),n=p.length/2,d=L-c[n];let k=0,b=1e9;
 for(let i=0;i<n;i++){const e=hyp(p[2*i]-X,p[2*i+1]-Y);if(e<b){b=e;k=i}}
 for(let i=k+1;i<=n;i++)c[i]+=d;
-const r=mkShape(p,band,0,true,null,c,L);r.cum=c;return r
+const r=mkShape(p,band,0,true,null,c,L);r.cum=c;r.hid=[X,Y];return r
 }
 function buildCoronal(){
 ORG=[];$N[804]=0;
@@ -60664,7 +60664,7 @@ if(o.tcl)o.tcl(o,cx,cy,R,px);
 tc[tcN++]=o}}
 P.tsub=null;const SB=P.sub;if(SB)for(let i=0;i<SB.length;i++){const a=SB[i];if(a.x1>=x0&&a.x0<=x1&&a.y1>=y0&&a.y0<=y1){P.tsub=SB;break}}
 }
-function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex||j.bx&&(X<j.bx[0]||Y<j.bx[1]||X>j.bx[2]||Y>j.bx[3]))continue;if(sdf(j.sh||j,X,Y)<t-(j.tie||0))return true}return false}
+function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex||j.bx&&(X<j.bx[0]||Y<j.bx[1]||X>j.bx[2]||Y>j.bx[3]))continue;const f=sdf(j.sh||j,X,Y);if(f<t&&(!j.tie||f<t-j.tie))return true}return false}
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<(u.uR||u.ext)&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 function tissueAt(x,y,px,dB,app,P){
 const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[1554]=dB;

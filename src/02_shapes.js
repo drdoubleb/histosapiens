@@ -183,7 +183,7 @@ function bulge(sh,band,cx,cy,H,W){   // (W: one length, or [before, after] the p
     if(!e&&os[i]>=s0+Wb)e=[c[i]*1000,add*1000];
     if(abs(os[i]-s0)<mx(Wa,Wb)+1.5&&i<m-1)add+=hyp(q[j*2]-q[i*2],q[j*2+1]-q[i*2+1])-(os[i+1]-os[i])}
   c[m]=C[n]+add;
-  const out=mkShape(q,band,sh.h,true,[sh.x0,sh.y0],c,c[m]);out.cum=c;
+  const out=mkShape(q,band,sh.h,true,[sh.x0,sh.y0],c,c[m]);out.cum=c;out.hid=sh.hid;
   return {sh:out,sK:e};
 }
 

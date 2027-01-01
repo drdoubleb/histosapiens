@@ -122,7 +122,7 @@ function endMoved(p,band,L,X,Y){
   const c=polyCount(p),n=p.length/2,d=L-c[n];let k=0,b=1e9;
   for(let i=0;i<n;i++){const e=hyp(p[2*i]-X,p[2*i+1]-Y);if(e<b){b=e;k=i}}
   for(let i=k+1;i<=n;i++)c[i]+=d;
-  const r=mkShape(p,band,0,true,null,c,L);r.cum=c;return r
+  const r=mkShape(p,band,0,true,null,c,L);r.cum=c;r.hid=[X,Y];return r   // (hid: see foldCalm)
 }
 function buildCoronal(){
   ORG=[];seedOff=0;
@@ -546,8 +546,8 @@ function buildCoronal(){
   // The ileum opens into the medial wall where the caecum becomes the ascending colon; its wall carries Peyer's patches.
   const ile=NEW(tubeOrg('Ileum',ST([[-91,814],[-100,809],[-108,805],[-114.5,803.5]],3.2,7.5,true),'gi',
     {muc:mucSmall,height:410,gob:0.215,tm:300,vil:680,tsm:750,tmp:600,tad:160,fA:450,fP:3000,cut:30,mH:0.175,mE:0.41,axial:true,seed:950,sub:follSub,galt:2}));
-  // The caecum and the first part of the sigmoid colon lie in the iliac fossae, each against the bone at its side. Between them they leave room for the coats, 2.57 mm, and a
-  // layer of fat.
+  // The caecum and the first part of the sigmoid colon lie in the iliac fossae, each beside the bone. That leaves room for their coats (2.57 mm) and a layer of fat. (Of the
+  // descending colon only the lower end moves, which is hidden in the sigmoid.)
   const wing=mkShape(strokeP(WNP,WNR),7);
   const asc=tubeOrg('Ascending colon',yieldTo(haustra([[-124,716],[-125,760],[-123,800],[-122,823]],[10,10,10.3,11.5],
     [[732,9,1.65],[759,10,2.15],[786,9,1.8]],[[727.5,8,1.3],[741.5,6.5,1.35],[771,8,1.55],[784,7.8,1.1]]),mirS(wing),3.2),'gi',Object.assign({join:[apx.sh,ile.sh]},colon));
