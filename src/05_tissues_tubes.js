@@ -824,7 +824,10 @@ function foldRel(o,X,Y,s,g){
   const L=o.sh.L*1000;let a=sarc(o.sh,X+0.25,Y)*1000-s,b=sarc(o.sh,X,Y+0.25)*1000-s;a-=L*Math.round(a/L);b-=L*Math.round(b/L);
   return sstep(2.6,1.5,hyp(a,b)/250*(o.bend?mx(0.3,1+g*foldBend(o,s)):1))
 }
-function foldBend(o,s){const b=o.bend;return b[mn(b.length-1,s/(o.sh.L*1000)*b.length|0)]}
+function foldBend(o,s){
+  const b=o.bend,n=b.length,q=s/(o.sh.L*1000)*n+n-0.5,k=q|0,u=q-k,i=k<n?k:k<2*n?k-n:k-2*n,j=i+1<n?i+1:0;
+  return b[i]+(b[j]-b[i])*u
+}   // (read between the steps in which it is kept: a step would show in the villi)
 // How far out in the lumen (um) it changes nowhere fast enough to matter: so far foldRel need not be asked.
 function foldCalm(o){
   const {x0,y0,h,nx,ny,d}=o.sh;let c=o.sh.band*1000;
@@ -847,6 +850,33 @@ function foldRoom(o,sRaw,fA,slope,smooth){
   const lim=foldKnot(mix(c0,c1,t),h,fA);
   foldD=lim<fA?lim>0?0.9*(c1-c0)*n/o.sh.L:0:slope;
   return lim
+}
+// Villi are tall beside the folds they stand on, and such an estimate would bend them. The very place on the fold from which the line square to its surface passes through
+// a point in the lumen: s, r, g: the place of the point along the wall and along its outline, and its depth; A, slope: the height of the folds there before it is fitted,
+// and how fast that changes; e: the estimate. Returns how far along the wall that place lies, and leaves the height above it (below 0), how far apart lines stand there that
+// are 1 um apart at the surface, and the height of the fold.
+let ffG=0,ffD=1,ffF=0;
+function foldFoot(o,s,r,g,A,slope,smooth,fm,rel,e){
+  const k=o.bend?foldBend(o,r):0,T=A===o.fA&&!slope&&fm===1?o.folds||foldTable(o):null;
+  for(let n=0;;n++){
+    let f=0,f1=0,f2=0;
+    if(T){
+      const N=T.length>>1,w=N/(o.sh.L*1000),q=(r+e)*w+N,j=q|0,u=q-j,i=2*(j<N?j:j<2*N?j-N:j-2*N),z=i+2<2*N?i+2:0,a=T[i],b=T[i+1],c=3*(T[z]-a)-2*b-T[z+1],d=2*(a-T[z])+b+T[z+1];
+      f=(((d*u+c)*u+b)*u+a)*rel;f1=((3*d*u+2*c)*u+b)*w*rel;f2=(6*d*u+2*c)*w*w*rel;
+    }else{
+      const a=foldRoom(o,r+e,mx(0,A+slope*e),slope,smooth),b=foldD,u=(s+e)*fm/o.fP,p=TAU*u+2.4*vn1pd(u*0.5,o.fN/2,o.seed),d=(TAU+1.2*vnD)*fm/o.fP,i=sin(p),c=0.5*cos(p)*d;
+      f=a*(0.5+0.5*i)*rel;f1=(a*c+b*(0.5+0.5*i))*rel;f2=(2*b*c-a*0.5*i*d*d)*rel}
+    const l=mx(0.4,1-f*k),m=mx(0.4,1+k*(g-f)/2),h=g+f;f1/=l;f2/=l*l;
+    const F=e*m+f1*h,D=1+f2*h+f1*f1,q=sqrt(1+f1*f1);
+    e-=mx(-500,mn(500,F/mx(0.4,D)))/m;
+    if(n>6||abs(F)<2){ffG=h*q;ffD=mn(4,mx(0.35,1+ffG*f2/(q*q*q)));ffF=f;return e}}   // (the last step leaves an error of a hundredth of a um)
+}
+// Where nothing but the room in the lumen limits them, the height of the folds is the same at every visit. It is kept for each 62 um of wall, with its slope, and read between.
+function foldTable(o){
+  const N=Math.ceil(o.sh.L*1000/62),T=o.folds=new Float32Array(2*N);
+  for(let i=0;i<N;i++){const r=o.sh.L*1000*i/N;T[2*i]=vilFold(o,o.sK?sKs(o.sK,r):r,r)}
+  for(let i=0;i<N;i++)T[2*i+1]=(T[2*((i+1)%N)]-T[2*((i+N-1)%N)])/2;
+  return T
 }
 const CLV=0.5;
 function tubeClr(o){ // for each position along a tube's wall: how far (mm) the lumen runs before another part of the wall is nearer. Folds are kept shorter than this,
@@ -1163,11 +1193,15 @@ function tube(x,y,px,d,o){
   if(fA){const u=s*fm/o.fP,ph=TAU*u+2.4*vn1pd(u*0.5,o.fN/2,o.seed),dph=(TAU+1.2*vnD)*fm/o.fP,sn=sin(ph);
     let f=fA*(0.5+0.5*sn),fd=fA*0.5*cos(ph)*dph+fAd*(0.5+0.5*sn),f2=-fA*0.5*sn*dph*dph;   // the fold's height here, its slope along the wall, and how fast that is changing
     if(o.fK){const k=o.fK,q=0.5+0.5*sn,cq=0.5*cos(ph),qk=q**k,q1=q**(k-1);f=fA*qk;fd=fA*k*q1*cq*dph+fAd*qk;f2=fA*k*((k-1)*q**(k-2)*cq*cq-q1*0.5*sn)*dph*dph}   // (o.fK: folds raised to this power, narrow valves with flat wall between them)
-    if(g<-o.calm){const rel=foldRel(o,x/1000,y/1000,obOn?sarc(o.sh,x/1000,y/1000)*1000:sRaw,g);f*=rel;fd*=rel;f2*=rel}
+    let rel=1;if(g<-o.calm){rel=foldRel(o,x/1000,y/1000,obOn?sarc(o.sh,x/1000,y/1000)*1000:sRaw,g);f*=rel;fd*=rel;f2*=rel}
     // Glands and villi stand square to the surface of the fold, not to the wall beneath it: each point is drawn as what lies under the nearest point of
     // that surface, found to first order from the slope (and steadied by the curvature where the fold bends sharply).
-    const q=sqrt(1+fd*fd);gm=(g+f)/q;const dv=mn(2,mx(0.5,1+gm*f2/(q*q*q)));sm-=gm*fd/q/dv;
-    if(gm<0)tSc=dv;rise=f}   // (over the crest of a fold villi stand apart like the ribs of a fan; each keeps its own width: see vilScale)
+    const q=sqrt(1+fd*fd);gm=(g+f)/q;const dv=mn(2,mx(0.5,1+gm*f2/(q*q*q)));rise=f;let e=-gm*fd/q/dv;
+    const far=muc===mucSmall&&gm< -vil-60&&!(nm==='Duodenum'&&!gPl&&sm>98000&&sm<110000&&pathOn('duodenal-adenoma'));   // (no villus reaches so far, but the fronds of an adenoma do)
+    if(far&&gm< -1.5*vil-60){gLab='Lumen';if(ln)gOrg=ln;return}
+    if(gm<0){if(muc===mucSmall&&!o.fK){e=foldFoot(o,s,sRaw,g,fR,fQ,fS,fm,rel,e);gm=ffG;tSc=ffD;rise=ffF}else tSc=dv}
+    sm+=e;
+    if(far&&gm< -vil-60){gLab='Lumen';if(ln)gOrg=ln;return}}   // (over the crest of a fold villi stand apart like the ribs of a fan; each keeps its own width: see vilScale)
   // The outline itself bends as well. In the tight end of a narrow loop the villi stand closer the higher they reach.
   if(o.bend&&g<0&&gm<0){const k=foldBend(o,sRaw);tSc*=mx(0.4,1+g*k)/mx(0.4,1-rise*k)}
   // The rectal outline closes in a fold. Its wall coordinate wraps

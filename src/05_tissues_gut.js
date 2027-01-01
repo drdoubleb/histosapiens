@@ -331,7 +331,7 @@ function vilShare(o,t){
 // How sharply the folded wall bends at t (per um, above 0 in a valley, where the villi draw together towards their tips). In a tight valley they are shorter.
 let vbSlope=0,vbRoom=0;   // (how steeply the fold rises there, and how much room there is beyond it)
 function vilFold(o,s,r){   // how high the fold stands at s (r: the same place as its outline is counted)
-  const h=foldRoom(o,r,o.fA,0,false);
+  const h=foldRoom(o,r,o.fA,0,o.tight>0);
   return h*(0.5+0.5*sin(TAU*s/o.fP+2.4*vn1pd(s/o.fP*0.5,o.fN/2,o.seed)))
 }
 function vilBend(o,t){

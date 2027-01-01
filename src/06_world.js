@@ -62,7 +62,7 @@ function add(name,sh,ext,fn,extra){const o=Object.assign({name,sh,ext,fn},extra|
 // which keeps every older organ's seed, and with it its exact appearance, as it was.
 function NEW(o){seedOff++;return o}
 function tubeOrg(name,sh,kind,p){
-  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-seedOff,vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150,hold:null,fix:null,low:null,thin:null,tall:null,tilt:null,ends:null,spur:null,bare:null,cs:1,wrap:0,seam:0,calm:0,bend:null,tight:0,flat:null},p);
+  const L=sh.L*1000,o=Object.assign({name,sh,fn:tube,kind,seed:300+ORG.length-seedOff,vil:0,fA:0,fP:1,fN:2,axial:false,sero:true,tsm:400,tmp:700,tad:150,hold:null,fix:null,low:null,thin:null,tall:null,tilt:null,ends:null,spur:null,folds:null,bare:null,cs:1,wrap:0,seam:0,calm:0,bend:null,tight:0,flat:null},p);
   if(o.fA){o.fN=Math.max(2,2*Math.round(L/o.fP/2));o.fP=L/o.fN}
   o.cP=L/Math.max(1,Math.round(L/3800));
   if(o.ext===undefined)o.ext=(o.tm+o.tsm+o.tmp+o.tad)/1000;

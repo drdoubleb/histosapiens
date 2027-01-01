@@ -110,8 +110,8 @@ These are centre coordinates in millimetres. Use the tour names above in the bro
 | Glomerular capillary | Coronal | −100.445 | 752.146 | 100 |
 | Juxtaglomerular cells | Coronal | −100.263 | 752.177 | 155 |
 | Papillary duct | Coronal | −74.63 | 751.43 | 460 |
-| Villus plasma cell | Coronal | 38.793 | 807.454 | 165 |
-| Intraepithelial lymphocyte | Coronal | 38.787 | 807.467 | 100 |
+| Villus plasma cell | Coronal | 38.790 | 807.511 | 165 |
+| Intraepithelial lymphocyte | Coronal | 38.781 | 807.529 | 100 |
 | Goblet-rich ileum | Coronal | −99.944 | 812.036 | 1800 |
 | Submucosal ganglion | Coronal | −114.232 | 761.751 | 170 |
 | Sphincter of Oddi | Coronal | −42.505 | 708.541 | 1300 |

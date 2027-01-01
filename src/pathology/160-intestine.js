@@ -93,9 +93,9 @@ register([
         s:"A dark bar of condensed chromosomes marks a dividing epithelial cell. It lies closer to the lumen than the orderly row of oval nuclei on either side."},
       {id:'mucosal-inflammation',t:"Lamina propria",x:-47.7833,y:695.0367,w:180,pl:0,
         s:"Plasma cells and small lymphocytes fill the tissue beneath the surface. Look for the off-center nucleus of a plasma cell and the red granules of a nearby eosinophil."},
-      {id:'tip-lymphocytes',t:"Intraepithelial lymphocytes",x:-47.7444,y:694.8159,w:113,pl:0,
+      {id:'tip-lymphocytes',t:"Intraepithelial lymphocytes",x:-47.7454,y:694.8141,w:113,pl:0,
         s:"Small round nuclei lie between the taller epithelial cells, close to their bases. These lymphocytes are spread along the flattened surface."},
-      {id:'cd3',stain:'cd3',t:"CD3 at the surface",x:-47.7485,y:694.8493,w:390,pl:0,
+      {id:'cd3',stain:'cd3',t:"CD3 at the surface",x:-47.7493,y:694.8479,w:390,pl:0,
         s:"Find the CD3-positive T cells by the brown staining around their small blue nuclei. Switch to Normal to see how few are present there. This pattern supports celiac disease in the appropriate clinical and serologic setting."}
     ]}
 ]);

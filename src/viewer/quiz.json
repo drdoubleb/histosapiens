@@ -103,7 +103,7 @@
 ]},
 {"area":"Digestive","ring":1,"wrong":["Parietal cell","Plasma cell"],"near":["Small intestine","Ileum","Colon","Crypt of Lieberkühn"],"items":[
   {"name":"Paneth cell","at":"Small intestine/Paneth cell","core":1,"clue":"Bright pink granules fill the top of the cell, at the very bottom of a crypt."},
-  {"name":"Goblet cell","at":[[38.7635,807.4,155,0,-1,"Goblet cell"],"Ascending colon/Goblet cell"],"core":1,"clue":"A pale drop of mucin swells the top of the cell.","words":"mucous"},
+  {"name":"Goblet cell","at":[[38.7623,807.4645,155,0,-1,"Goblet cell"],"Ascending colon/Goblet cell"],"core":1,"clue":"A pale drop of mucin swells the top of the cell.","words":"mucous"},
   {"name":"Enterocyte","at":"Small intestine/Enterocyte","core":1,"clue":"This tall cell has an oval nucleus near its base and a brush border on top.","words":"absorptive"},
   {"name":"Intraepithelial lymphocyte","at":"Small intestine/Intraepithelial lymphocyte","core":1,"clue":"A small, round, dark nucleus is squeezed between taller lining cells, near their base.","words":"IEL"}
 ]},
@@ -551,7 +551,7 @@
   {"find":"a goblet cell","at":"Ascending colon/Goblet cell","w":330,"core":1},
   {"find":"an intraepithelial lymphocyte","at":"Small intestine/Intraepithelial lymphocyte","w":190,"core":1},
   {"find":"a plasma cell","at":"Small intestine/Plasma cell","w":190,"clue":"The nucleus lies to one side of purple cytoplasm. Look in the core of the villus.","core":1},
-  {"find":"a lacteal","at":[38.7875,807.441,620,0,-1],"core":1},
+  {"find":"a lacteal","at":[38.7867,807.498,620,0,-1],"core":1},
   {"find":"the submucosal (Meissner) plexus","at":"Ascending colon/Submucosal ganglion cell","w":420,"parts":["Submucosal (Meissner) plexus","Submucosal ganglion cell"],"core":1},
   {"find":"the myenteric (Auerbach) plexus","at":[-63.8527,685.309,700,1,-1],"parts":["Ganglion cell","Myenteric (Auerbach) plexus"],"core":1},
   {"find":"a central vein","at":"Liver/Central vein","w":1500,"core":1},

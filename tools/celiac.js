@@ -23,19 +23,19 @@ for(const sex of [0,1]){
     }
     if(stain){
       // A single IEL. Brown periphery, blue nucleus, pale enterocyte.
-      assert(brown(at(-47744.4,694815.9).rgb));
-      const [r,,b]=at(-47746.4,694815.9).rgb;
+      assert(brown(at(-47745.4,694814.1).rgb));
+      const [r,,b]=at(-47747.4,694814.1).rgb;
       assert(b>r+30);
-      assert(!brown(at(-47742.4,694815.9).rgb))
+      assert(!brown(at(-47743.4,694814.1).rgb))
     }
     // Revisit the tip after changing the case. Both tiles sample exactly
     // the same pixels where they overlap, even on the low power fold.
     for(const p of [0.25,1,4,16]){
       const a=new Uint8ClampedArray(32*32*4),b=new Uint8ClampedArray(8*8*4);
-      E.renderTile(-47744.4-16*p,694815.9-16*p,p,32,a);
+      E.renderTile(-47745.4-16*p,694814.1-16*p,p,32,a);
       E.setPathology('');assert.deepEqual(at(-48034,694670.5),normal);
       E.setPathology(c.id);
-      E.renderTile(-47744.4-5*p,694815.9-2*p,p,8,b);
+      E.renderTile(-47745.4-5*p,694814.1-2*p,p,8,b);
       for(let j=0;j<8;j++)assert.deepEqual(b.subarray(32*j,32*j+32),
         a.subarray(128*(14+j)+44,128*(14+j)+76))
     }

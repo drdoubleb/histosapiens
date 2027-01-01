@@ -10,7 +10,7 @@ for(const sex of [0,1]){
   for(const stain of ['','giemsa']){
     E.setStain(stain);
     E.setPathology('');
-    const lining=at(-47237,695160);
+    const lining=at(-47620,695000);
     assert.equal(lining.part,'Villus epithelium');
     for(const s of c.stops){
       const x=s.x*1000,y=s.y*1000;
@@ -33,10 +33,10 @@ for(const sex of [0,1]){
           a.subarray(128*(14+j)+44,128*(14+j)+76))
       }
     }
-    assert.deepEqual(at(-47237,695160),lining);
-    const bridge=at(-47211.4,695150.5);
+    assert.deepEqual(at(-47620,695000),lining);
+    const bridge=at(-47640.2,695092.2);
     assert.equal(bridge.part,'Giardia · trophozoite');
-    for(const [x,y] of [[-47210.3,695149.3],[-47212.4,695151.8]]){
+    for(const [x,y] of [[-47640.5,695090.7],[-47639.9,695093.7]]){
       const nucleus=at(x,y);
       assert.equal(nucleus.part,'Giardia · nucleus');
       assert(nucleus.rgb[1]<bridge.rgb[1]-40)
@@ -44,7 +44,7 @@ for(const sex of [0,1]){
     // All affected profiles lie in the lumen. The underlying enterocytes
     // and lamina propria must match Normal in each stain.
     const sample=()=>{const row=[];
-      for(let y=694940;y<695170;y+=2)for(let x=-47370;x< -47170;x+=2)row.push(at(x,y));
+      for(let y=694950;y<695180;y+=2)for(let x=-47660;x< -47460;x+=2)row.push(at(x,y));
       return row};
     const infected=sample();
     E.setPathology('');

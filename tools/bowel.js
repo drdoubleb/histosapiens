@@ -67,8 +67,8 @@ function gutFollicles(){
         assert.ok(!seen.has(p),organ+' dome crossed by '+p);
       assert.equal(at(1.06,px).part,'Lumen')}
     for(const px of [16,64,128])assert.equal(at(0,px).part,organ==='Ileum'?"Peyer's patch":'Lymphoid follicle')}
-  profile(38806,807420,'Villus capillary','Villus core');
-  assert.equal(E.identify(38787.5,807441,1).part,'Lacteal');
+  profile(38805.6,807475.4,'Villus capillary','Villus core');
+  assert.equal(E.identify(38786.7,807498,1).part,'Lacteal');
 }
 // Arterioles run between the acini of Brunner's glands. None is covered by one.
 function submucosalVessels(){
@@ -78,9 +78,9 @@ function submucosalVessels(){
 }
 for(const sex of [0,1]){
   E.setSex(sex);E.setPlane(0);gutFollicles();submucosalVessels();
-  profile(38793,807454,plasma,'Villus core');
-  profile(38828,807438.5,lymph,'Villus core');
-  profile(38787,807467,iel,'Villus epithelium');
+  profile(38790,807511.2,plasma,'Villus core');
+  profile(38827.3,807489.7,lymph,'Villus core');
+  profile(38781.4,807528.7,iel,'Villus epithelium');
   profile(-115077.8,760666.8,lymph,'Lamina propria');
   profile(-115474.4,759843,plasma,'Lamina propria');
   profile(113645.3,612314.8,plasma,'Lamina propria');
