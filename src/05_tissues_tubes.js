@@ -1010,7 +1010,7 @@ function obPlace(o,X,Y,d){ // where such a tube has begun to leave the plane: it
 }
 function tube(x,y,px,d,o){
   esoK=1;tSc=1;vilJ=1;glTh=0.5;obOn=0;woven=0;
-  let g=d*1000,jt=1,jv=1;   // jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet (jv: the same for the villi)
+  let g=d*1000,seam=1e9,nU=-1,jt=1,jv=1;   // (seam, nU: see `notch`) jt: 1 away from any junction with another tube, falling to 0 on the line where the two walls meet (jv: the same for the villi)
   let tm=o.tm,tsm=o.tsm,tmp=o.tmp,tad=o.tad,fA=o.fA,muc=o.muc,cut=o.cut,mH=o.mH,mE=o.mE,vil=o.vil,lace=o.lace,nm=o.name,sub=o.sub,wf=o.wf||null,rg=o.kind==='resp',gl=rg,cr=null,ck=1,fm=1,cov=o.cov||null,ln=null,ml=null;   // (ln: a region's name for the lumen it faces, if not its own; ml: its name for its mucosa seen from far off)   // (rg: cartilage rings in the wall; gl: glands; cr: crypts, and how far they are developed here; fm: how many times closer its folds lie)
   // A fornix (o.fx): where a wall of this tube meets something that stands in its lumen (the vagina round the cervix), the angle between the two
   // is rounded by an arc that touches both. Within the sector of that arc, depth is reckoned from the arc and distance along the surface runs
@@ -1062,9 +1062,12 @@ function tube(x,y,px,d,o){
       // (what the lumen holds is told its depth in the two lumens together, the corner between them rounded as their walls are, so that it runs on
       // unbroken into either; a depth from one lumen alone would end it along the other's outline, and leave a notch where the two outlines cross)
       const fo=J.own?sstep(J.ext*1000+800,J.ext*1000,g0):1;   // (round a thin tube's mouth only: deeper in the thick wall that closes round it, no corner)
-      const end=J.ee&&(leafy||gj>=0&&gj+g0<1400)&&abs(gj-g0)<24,own=end?endOwn(o,J,X,Y):gj>=g0;   // (end: in the lining, where two tubes meet end to end)
+      // (end: in the lining, where two tubes meet end to end. notch: in the outer coats inside a turn, where the two walls lie back to back: see turnSide)
+      const notch=leafy&&mn(g0,gj)>1450&&hyp(X-J.turn.x,Y-J.turn.y)<2.5,end=J.ee&&(leafy||gj>=0&&gj+g0<1400)&&abs(gj-g0)<24&&!notch,
+        own=notch?turnSide(J.turn,X,Y,J.ew<0):end?endOwn(o,J,X,Y):gj>=g0;
       if(end&&g0<0&&!own&&!leafy){gOrg=nm;gLab='Lumen';return}
       if(end&&own&&gj<g0)g-=g0-gj;   // (the surface is that of the two lumens together)
+      if(notch&&own){seam=ltQ;if(ltW){nU=mix(sarc(o.sh,X,Y)*1000,ltU,ltW);g=mix(g,ltG,ltW);if(obOn)obT0=nU}}
       if(!own){if(!J.own||gj<J.ext*1000)return false;const dn=g0-gj;if(dn<1500&&fo>0){const h=1-dn/1500;g-=h*h*(J.r===undefined?R:J.r)*fo}
         if(J.mt&&dn<J.mt){const t=mix(tm,J.tm,sstep(J.mt,0,dn)*sstep(lim,lim-600,gj));tsm+=tm-t;tm=t}continue}   // (the mucosa thins alike on both sides of the line between them: see J.mt)   // (the same rounding on either side of the line between them)   // (J.own: a thin tube that runs through this one's thick wall (the ampulla through the papilla) has only its own wall: beyond it the point is this tube's)
       if(J.pyl){
@@ -1168,7 +1171,7 @@ function tube(x,y,px,d,o){
     if(!colonicAdenomas(x,y,px,g,0))gLab='Lumen';
     return}
   if(g<-vil-fA-40&&!polyps&&!adenomas&&(!polyposis||g< -3800)){gLab='Lumen';if(ln)gOrg=ln;if(o.lum)o.lum(x,y,px,g+vil+fA);return}   // (o.lum: what a lumen holds, told how far it is from the tips of the folds)
-  const sRaw=obOn?obUu:fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,sRaw):sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
+  const sRaw=obOn?obUu:nU>=0?nU:fx&&o.fxV?fxT:sarc(o.sh,x/1000,y/1000)*1000,s=o.sK?sKs(o.sK,sRaw):sRaw;let gm=g,sm=s;   // (o.sK: beyond this point of the outline, distance along it is counted as it was before a stretch was added to it)
   const gut=muc===mucSmall||muc===mucColon||muc===mucAnal,sways=gut||muc===mucStomach;
   if(sways){vilO=o;vilIll=crohn&&nm==='Ileum'?1:activeDisease&&nm==='Duodenum'&&!gPl&&pathOn('celiac')?2:0;if(o.hold===null)gutPrep(o)}
   if(o.galt){
@@ -1335,7 +1338,7 @@ function tube(x,y,px,d,o){
     if(wf&&wf!==esophagealWall){wf(x,y,px,gg,tmp,o,tm+tsm,s);return}
     // Between the two coats, here and there, a ganglion of the myenteric plexus: a lens of pale neuropil with a few large neurons and small glial nuclei.
     let ge=0,gE=0,gH=0,gl2='';
-    if(px<8&&abs(gg-mid)<15){const sw=obOn?obT0:s,kq=floor(sw/1100),fs=sw-(kq+0.5)*1100-(h2(kq,0,163)-0.5)*500,v=gg-mid;
+    if(px<8&&abs(gg-mid)<15&&seam>150){const sw=obOn?obT0:s,kq=floor(sw/1100),fs=sw-(kq+0.5)*1100-(h2(kq,0,163)-0.5)*500,v=gg-mid;
       if(h2(kq,1,164)<0.6){const a=42+30*h2(kq,2,164),b=8.5+4.5*h2(kq,3,164);ge=aa((1-hyp(fs/a,v/b))*b,px);
         if(ge>0){gl2='Myenteric (Auerbach) plexus';gE=0.3;gH=0.02;
           const ci=Math.round(fs/23),cc=kq*31+ci,dx=fs-ci*23-(h2(cc,4,164)-0.5)*7,dy=v-(h2(cc,5,164)-0.5)*(b-6.5),rs=mn(7.6,b-1.2);
@@ -1346,7 +1349,10 @@ function tube(x,y,px,d,o){
     if(ge<1){if(gastric||ring)gastricMuscle(x,y,px,gg,tmp,s,g,mid,ring,gastric);
       else if(o.alt&&muc===mucEso){esophagealWall(x,y,px,gg,tmp,o,tm+tsm,s);
         if(abs(gg-tmp*0.55)>=9)foregutTone(px,gg<tmp*0.55)}
-      else if(wf)wf(x,y,px,gg,tmp,o,tm+tsm,s);else if((gg<mid)!==o.axial)smusCoat(obOn?obT0:s,g,px,gg<mid?gg:gg-mid,(gg<mid?mid:tmp)-gg);else smusX(x,y,px)}
+      else if(wf)wf(x,y,px,gg,tmp,o,tm+tsm,s);else if((gg<mid)!==o.axial){
+        if(seam<200)smusOk=turnMay;
+        smusCoat(obOn?obT0:s,g,px,gg<mid?gg:gg-mid,(gg<mid?mid:tmp)-gg);smusOk=null}
+      else smusX(x,y,px)}
     if(ge>0){oE=mix(oE,gE,ge);oH=mix(oH,gH,ge);if(ge>0.5)gLab=gl2}
     if(crohn)ibdDeep(x,y,px,nm,s,g,tot,lift,o);
     return}
@@ -1378,6 +1384,7 @@ function tube(x,y,px,d,o){
     cgUp=g-tm-tsm-tmp;
     // Keep the parallel fibroblasts below the mesothelial row.
     if(se&&tot-g<15&&px<5){cgOn=1;cgA=0;cgB=-1;cgR=tot-g-5.8}
+    else if(seam<40)turnGate();
     const h=oH;fibroL(along,g,px,0.45);cgOn=0;cgUp=1e9;
     if(se&&px<1.5&&oH-h>0.96)gLab='Fibroblast nucleus'}
   if(crohn)ibdDeep(x,y,px,nm,s,g,tot,lift,o)

@@ -615,6 +615,14 @@ function buildCoronal(){
   const amB=[-46,702,-37,716];   // (where the ampulla passes through the wall of the duodenum: there, and only there, the two lumens join)
   gb.join=[cyd.sh];cyd.join=[gb.sh,cbd.sh];lhd.join=[cbd.sh];pdu.join=[cbd.sh];cbd.join=[lhd.sh,cyd.sh,pdu.sh];duo.join=[S.stomach,{sh:cbd.sh,bx:amB},{sh:jej.sh,bx:dB,tie:0.025}];jej.join=[{sh:duo.sh,tie:0.025}];
   gb.mrg=[cyd];cyd.mrg=[gb,cbd];lhd.mrg=[cbd];pdu.mrg=[Object.assign(Object.create(cbd),{yl:1})];cbd.mrg=[lhd,cyd,pdu,Object.assign(mb(duo,amB,false,120),{lip:1,fill:1.05})];duo.mrg=[Object.assign(mb(cbd,amB,true,120),{lip:1,ext:1.05,j0:700,j1:2200,mt:1200}),Object.assign(me(jej,dB,dE),{ew:-1,j0:800,j1:5000})];jej.mrg=[Object.assign(me(duo,dB,dE),{ew:1,j0:800,j1:5000})];jej.mrgW=1;jej.ext=mx(jej.ext,2.45);   // (by the flexure the jejunum takes on the thicker wall of the duodenum: drawn as far as that goes)
+  // Inside the turn the outer coats of the two lie back to back (see turnSide). Its middle is at x, y. The wall of the duodenum meets it 1.7 mm from there. That of the jejunum
+  // is measured at two places, P and Q, between which it is straight, and meets it square to the middle.
+  {const wall=k=>{const [X,Y]=dT[k],a=dA+(140+(k-27)*0.44)*PI/180;let r=4;while(sdf(jej.sh,X-r*sin(a),Y+r*cos(a))<0)r+=0.001;return [X-r*sin(a),Y+r*cos(a)]},
+     x=dX-6.2*sin(dA),y=dY+6.2*cos(dA),P=wall(27),Q=wall(30),l=hyp(Q[0]-P[0],Q[1]-P[1]),
+     limb=(X,Y,c,s,sh)=>({x:X,y:Y,c,s,n:1000*sarc(sh,X,Y),r:(y-Y)*c-(x-X)*s,t:atan2(-c,s)}),
+     a=limb(dX-4.5*sin(dA),dY+4.5*cos(dA),cos(dA),sin(dA),duo.sh),c=(Q[0]-P[0])/l,s=(Q[1]-P[1])/l,f=(x-P[0])*c+(y-P[1])*s,b=limb(P[0]+f*c,P[1]+f*s,c,s,jej.sh),
+     nx=b.s-a.s,ny=a.c-b.c,n=hyp(nx,ny),e=(b.r-a.r)/(n*n);
+   duo.mrg[1].turn=jej.mrg[0].turn={x,y,a,b,mx:x+nx*e,my:y+ny*e,nx:nx/n,ny:ny/n,t:atan2(-nx,ny)}}
   
   // Share both lips and all four coats at the gastroduodenal junction.
   // The projected duodenal bulb extends into the antrum, out of sight.

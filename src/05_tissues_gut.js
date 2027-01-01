@@ -80,6 +80,32 @@ function endDist(o,J,s){
   for(let i=0;i<2;i++){let d=s-J.at[i];if(d>W/2)d-=W;else if(d< -W/2)d+=W;if(abs(d)<abs(q))q=d}
   return q
 }
+// Inside a sharp turn the outer coats of the two limbs lie back to back. About the middle of the turn many places of the curved wall are equally near, closer together than the grid of the
+// outline can tell. Depth (ltG) and place (ltU) are told there from the straight wall of either limb, and between the limbs as an angle about the middle (times 130 um: so far from it a
+// nucleus keeps its length). ltW: how far they replace those of the outline. S: the middle (x, y); for either limb (a, b) where its straight wall meets the turn, the direction of that wall, the count there (n), its distance from the middle (r)
+// and its direction from there (t); and the line halfway between the limbs: a point on it (mx, my), the direction across it (nx, ny) and, within the turn, its angle (t).
+// Returns whether the point is on the side of the first limb, or of the second. ltQ: how far off that line it is, um.
+let ltG=0,ltU=0,ltW=0,ltQ=0,ltS=null,ltE=0;
+function turnR(S,t){return mix(S.a.r,S.b.r,c01((t-S.a.t)/(S.b.t-S.a.t)))}
+function turnSide(S,X,Y,first){
+  const A=S.a,B=S.b,u=(X-A.x)*A.c+(Y-A.y)*A.s,v=(X-B.x)*B.c+(Y-B.y)*B.s,L=first?A:B;
+  ltS=S;ltE=first?-1:1;
+  if(u>0&&v<0){
+    const p=X-S.x,q=Y-S.y,t=atan2(q,p);
+    ltQ=130*ltE*(t-S.t);ltW=1;ltU=L.n+130*(t-L.t);ltG=1000*(turnR(S,t)-hyp(p,q))
+  }else{
+    ltQ=1000*ltE*((X-S.mx)*S.nx+(Y-S.my)*S.ny);ltW=first?sstep(-2,-1.3,u):sstep(2.2,1.3,v);
+    ltU=L.n+1000*(first?u:v);ltG=1000*((Y-L.y)*L.c-(X-L.x)*L.s)}
+  return ltQ>=0
+}
+// The fibres of the two limbs meet along that line. No nucleus crosses it or lies within 48 um of the middle of the turn. In the muscle coat that is told of a nucleus by its place and depth,
+// in the outer coat with the gate.
+function turnMay(u,g){
+  const S=ltS,L=ltE<0?S.a:S.b,w=u-L.n;
+  if(w*ltE<0&&g<1000*L.r){const t=L.t+w/130;return 130*ltE*(t-S.t)>11&&1000*turnR(S,t)-g>48}
+  return ltE*((1000*(L.x-S.mx)+w*L.c-g*L.s)*S.nx+(1000*(L.y-S.my)+w*L.s+g*L.c)*S.ny)>7
+}
+function turnGate(){const S=ltS,L=ltE<0?S.a:S.b;cgOn=1;cgA=ltE*(L.c*S.nx+L.s*S.ny);cgB=ltE*(L.c*S.ny-L.s*S.nx);cgR=ltQ-6.5}
 // The crypts of the colon are counted from that line, so that it runs between two crypts on both sides. Kept for each wall: its place along the lining (t) and in the pattern (e: a
 // whole number of pairs, so that the crypts of colitis end there too), which way the lining runs from there (d), where it is on the slide (x, y), the direction into this tube
 // (a, b) and its slant (k). The lining may begin and end within reach of it. It is then counted as it is farther from the line.

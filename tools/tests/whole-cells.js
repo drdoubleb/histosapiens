@@ -126,6 +126,8 @@ const LININGS=[
   ['parathyroid-hyperplasia',0,0,'capillaries',-13212,262455],['cowden',0,0,'side of a polyp',-116962,756566],['tonguescc',1,0,'front of the tumor',-60222,162444],
   ['duodenal-adenoma',0,0,'lip of a tubule',-49043,707020],['psoriasis',0,0,'bone edge at an inflamed joint',328376,958441],['tb',0,0,'cuff of a granuloma',-94105,330200],
   ['seminoma',0,1,'septum',11420,957480],
+  ['',0,0,'muscle coats back to back inside the duodenojejunal flexure',31601,720641],['',0,0,'muscle coats back to back inside the duodenojejunal flexure',31574,720934],
+  ['',0,0,'outer coats back to back inside the duodenojejunal flexure',31531,721394],
   ['ati',0,0,'low lining and a cast',-105786,753953],['ati',0,0,'cells around a cast',-104519,757980],['ati',0,0,'vacuolated cells',-105840,757928],
   ['ain',0,0,'lymphocytes in the lining',-103077,753845],['ain',0,0,'tubules in the infiltrate',-103090,753940]];
 const F=300,f=0.15,fine=new Uint8ClampedArray(F*F*4);

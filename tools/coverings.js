@@ -28,17 +28,18 @@ function surface(organ,x,y,dx,dy,opposite=S){
   count++
 }
 // No other organ covers the wall of the bowel. From a place in its lumen every line outwards between two directions (degrees: 0 to the right, 90 down) crosses the muscle
-// coat and ends in the serosa, the adventitia or at the mesentery.
+// coat and ends in the serosa, the adventitia or at the mesentery. Nor is there any lumen for a millimeter beyond it.
 // (The right kidney, the pancreas, both iliac bones and the aorta each once lay over a stretch of it, so that the wall ended at the edge of that organ.)
 function whole(bowel,x,y,from=0,to=360){
   const coat=/^(Serosa|Adventitia|\w+ connective tissue)$/;
   for(let a=from;a<to;a+=7.5){
-    const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);let muscle=false,q;
-    for(let r=0;r<22000;r+=muscle?40:250){
+    const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);let muscle=false,q,r=0;
+    for(;r<22000;r+=muscle?40:250){
       q=E.identify(x*1000+r*c,y*1000+r*s,2);
       if(!bowel.test(q.organ)||muscle&&coat.test(q.part))break;
       if(q.part==='Muscularis propria')muscle=true}
-    assert(muscle&&bowel.test(q.organ)&&coat.test(q.part),'the wall beside '+x+', '+y+' is covered by '+q.organ+' towards '+a)}
+    assert(muscle&&bowel.test(q.organ)&&coat.test(q.part),'the wall beside '+x+', '+y+' is covered by '+q.organ+' towards '+a);
+    for(let e=40;e<=1000;e+=40)assert.notEqual(E.identify(x*1000+(r+e)*c,y*1000+(r+e)*s,2).part,'Lumen','beyond the wall beside '+x+', '+y+' towards '+a)}
   count++
 }
 const low=[-71,815.5],loop=(x,y)=>whole(/^Small intestine$/,x,y);
@@ -91,7 +92,8 @@ for(const sex of [0,1]){
   coat('Small intestine',-30,791.04,'Mesenteric connective tissue');
   coat('Sigmoid colon',72,855.22,'Mesocolic connective tissue');
   E.setPlane(1);
-  whole(/^Duodenum$/,-28.28,687.6);   // (between the superior mesenteric artery and the aorta)
+  whole(/^Duodenum$/,-28.28,687.6);   // (between the superior mesenteric artery and the aorta, behind the peritoneum)
+  for(const x of [-31.57,-24.98])coat('Duodenum',x,687.6,A);
   for(const [x,y] of [[-15.56,300],[-6.2,300],[-11.1,470],[-1.24,470]])coat('Esophagus',x,y,A);
   coat('Esophagus',-29.45,570,S);
   coat('Esophagus',-18.22,570,A);
