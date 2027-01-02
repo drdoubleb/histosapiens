@@ -223,6 +223,7 @@ function sampleS(x,y,px){
 }
 // render a square tile: world origin (um), pixel size (um), n pixels per side, RGBA out
 function renderTile(x0,y0,px,n,out){
+  if(bxNow)return renderBiopsy(x0,y0,px,n,out);
   sectionLevel(px>250?px*0.5:px);
   { // a tile that lies wholly off the tissue is plain glass: no need to visit its pixels
     const P=plane(),cx=(x0+n*px*0.5)/1000,cy=(y0+n*px*0.5)/1000,rad=n*px*0.7072/1000+P.body.h;let far=sdf(P.body,cx,cy)>rad;
@@ -240,8 +241,20 @@ function renderTile(x0,y0,px,n,out){
       out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
     out[k+3]=255;k+=4}
 }
-function identify(x,y,px){bsProjection=null;sectionLevel(px);cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,projected:bsProjection,rgb:[cR,cG,cB]}}
-const API={renderTile,identify,setPathology,setStain,pathologies,stains,
+function identify(x,y,px){
+  bsProjection=null;sectionLevel(px);
+  if(bxNow){
+    // On the slide of a biopsy, whatever lies at that point of the section
+    if(!bxFind(x/1000,y/1000))return {organ:'Glass',part:'',projected:null,rgb:[GL_R,GL_G,GL_B]};
+    x=bxX;y=bxY
+  }
+  cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);
+  if(bxNow&&gLab==='Lumen'&&bxEmpty()){gOrg='Glass';gLab=''}
+  return {organ:gOrg,part:gLab,projected:bsProjection,rgb:[cR,cG,cB]}}
+const API={renderTile,identify,setPathology,setStain,setBiopsy,pathologies,stains,
+  // The page draws and measures biopsies with these. Only surface() needs the anatomy.
+  biopsy:{tools:BX_TOOLS,glass:BX_GLASS,lay:bxLay,fits:bxFits,cut:bxCut,surface:bxSurface,into:function(p,X,Y){bxAt(p,X,Y);return bxD>0?[bxX/1000,bxY/1000]:null},
+    out:function(p,x,y){const a=x-p.x,b=y-p.y,u=a*p.c+b*p.s,v=b*p.c-a*p.s;return bxEdge(p,u,v)<0?bxOut(p,u,v):null}},
   setSex:function(v){v=v?1:0;if(v!==gSex){gSex=v;cellForget()}},
   setPlane:function(v){v=v===1?1:v===2?2:0;if(v!==gPl){gPl=v;cellForget()}},
   planes:['Coronal','Sagittal','Transverse']};

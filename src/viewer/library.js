@@ -6,7 +6,7 @@ const quickCase=$('quickCase'),quickChoices=$('quickChoices');
 const quickStain=$('quickStain'),quickStains=$('stains').cloneNode(true);
 let quickMenu=null,bestCase=null;
 const comparisonGroups=new Map(),comparisonButtons=[$('showCase'),$('showOther')];
-const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS]]);
+const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS],['biopsies',biopsyStops]]);
 // A syndrome and a lesion belong together when they share a finding, whether
 // the syndrome lists the lesion as a member or borrows a few of its fields.
 // List the lesions in the order in which the syndrome's findings visit them.
@@ -22,6 +22,7 @@ function initLibrary(){
   const add=(menu,key,title)=>menu.appendChild(new Option(title+' · '+routes.get(key).length,key));
   add(tourChoice,'basic','Basic tour');
   add(tourChoice,'extended','Extended tour');
+  add(tourChoice,'biopsies','Biopsies');
   const group=document.createElement('optgroup');group.label='By system';
   for(const name of systemNames(STOPS.map(st=>st.sys))){
     routes.set(name,STOPS.filter(st=>st.sys===name));add(group,name,name)}
@@ -216,7 +217,7 @@ function compare(show,c=caseView){
       go(Math.max(0,tour.findIndex(st=>(st.compareId||st.id)===match)));
       return setSlideCase(id,method)
     }
-    cur=tour.findIndex(st=>(st.compareId||st.id)===match&&st.pl===plane);
+    cur=plane===3?-1:tour.findIndex(st=>(st.compareId||st.id)===match&&st.pl===plane);
     if(cur>=0){
       markStop();
       const next=tour[cur];
@@ -336,7 +337,7 @@ function showStains(panel,c,id,value){
 // A matched normal specimen belongs to the same anatomy and section
 // as the case. Leaving the library restores the ordinary slide.
 function normalPath(c){
-  return c?.normalCase&&(c.sex===undefined||c.sex===sex)&&c.stops.some(st=>(st.pl|0)===plane)?c.normalCase:''
+  return c?.normalCase&&(c.sex===undefined||c.sex===sex)&&c.stops.some(st=>(st.pl|0)===section())?c.normalCase:''
 }
 function setSlideCase(id,value=stain){
   const c=caseView||caseLinks.get(tour[cur]?.path);

@@ -93,10 +93,11 @@ const viewerFile=name=>fs.readFileSync(path.join(here,'src','viewer',name),'utf8
 const landmarks=JSON.stringify(JSON.parse(viewerFile('landmarks.json'))).replace(/</g,'\\u003c');
 const atlas='const landmarks='+landmarks+';\n'+viewerFile('atlas.js');
 const quizData=JSON.stringify(JSON.parse(viewerFile('quiz.json'))).replace(/</g,'\\u003c');
+const taken=JSON.stringify(JSON.parse(viewerFile('biopsies.json'))).replace(/</g,'\\u003c');
 const quiz=viewerFile('questions.js')+'\nconst quizData='+quizData+';\n'+viewerFile('quiz.js')+'\n'+viewerFile('own.js');
 const html=fs.readFileSync(path.join(here,'viewer.html'),'utf8')
   .replace('/*__LINKS__*/',()=>['codes.js','lists.js','links.js','share.js'].map(viewerFile).join('\n'))
-  .replace('/*__LIBRARY__*/',()=>viewerFile('library.js'))
+  .replace('/*__LIBRARY__*/',()=>'const {tour:biopsyStops,quiz:biopsyQuiz}='+taken+';\n'+viewerFile('biopsy.js')+'\n'+viewerFile('library.js'))
   .replace('/*__QUIZ__*/',()=>quiz)
   .replace('/*__ENGINE__*/',()=>engine).replace('/*__ATLAS__*/',()=>atlas);
 if(!compare)fs.writeFileSync(path.join(here,'index.html'),html);

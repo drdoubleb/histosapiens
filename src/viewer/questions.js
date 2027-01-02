@@ -46,6 +46,15 @@
 //   clue    a hint. A normal structure can take it from its other question,
 //           under the same name or the one given in `name`.
 //
+// biopsies.json holds diagnoses to make on a biopsy. Each takes its answers from a case:
+//   case    its ID, with of: 2 for its second entry
+//   biopsy  the samples, as in a link, with pl and sex for the section
+//   missed  true if the needle went past the lesion. The answer is then that there is none
+//   answer  a diagnosis other than that of the case, with its own near and wrong answers
+//   stain   the stain it opens with, if not H&E
+//   history, site, clue and core, as above
+//   s       what to say after the answer
+//
 // Shared links name a question by its ID, which comes from the ID of the case, the
 // name of the structure or the words in `find`. When these words change, give the
 // ID it had before as `id`.
@@ -106,6 +115,19 @@ function questionBank(cases,stops,landmarks,data,fold){
         gives:entries(c).map(e=>e.answer||c.name),fields:[{...st,x,y,w:f.w||st.w,h:f.w?0:st.h,view:f.view}]})
     }
   });
+  const none=noLesion;
+  if(data.biopsies?.length)learn('pathology',none,'normal benign negative missed nondiagnostic not diagnostic inadequate insufficient unremarkable representative sampling error');
+  for(const e of data.biopsies||[]){
+    const c=byId.get(e.case),i=(e.of||1)-1,base=questions.find(q=>q.id===c.id+(i?'-'+(i+1):'')),{accept,near,wrong}=base;
+    const answers=e.missed?{name:none,accept:[none],near:[],wrong:[base.name,...wrong]}:
+      e.answer?{name:e.answer,accept:[e.answer],near:(e.near||[]).map(nameOf),wrong:[none,...e.wrong.map(nameOf)]}:{accept,near,wrong:[none,...wrong]};
+    for(const n of [...answers.accept,...answers.near,...answers.wrong])learn('pathology',n);
+    ask({
+      ...base,id:'biopsy-'+(e.id||c.id),format:'biopsy',...answers,
+      core:!!e.core,sex:e.sex??c.sex??historySex(e.history),history:e.history,site:e.site,clue:e.clue,more:[],missed:!!e.missed,
+      fields:[{id:'biopsy-'+(e.id||c.id),biopsy:e.biopsy,pl:e.pl|0,stain:e.stain||'',t:'',s:e.s||''}]
+    })
+  }
   const places=new Map(landmarks.flat().map(row=>[row[1]+'/'+row[0],row])),clues=new Map();
   const slug=name=>fold(name).replace(/ /g,'-');
   // A place on the slide: a field of its own, a tour stop or a landmark.
@@ -156,13 +178,19 @@ function shuffled(list,rnd=Math.random){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   return a
 }
-const answerChoices=(q,rnd)=>shuffled([q.name,...shuffled(q.wrong,rnd).slice(0,3)],rnd);
+// On a biopsy, one of them is always that it holds no lesion. Otherwise seeing that choice would give it away.
+const noLesion='No lesion in this sample';
+const answerChoices=(q,rnd)=>{
+  const wrong=shuffled(q.wrong,rnd),always=q.fields[0].biopsy&&q.names==='pathology'&&q.name!==noLesion?[noLesion]:[];
+  return shuffled([q.name,...always,...wrong.filter(n=>!always.includes(n))].slice(0,4),rnd)
+};
 
 // A medical student gets the core topics. No area chosen means all of them.
 const pickable=(questions,{level,kinds,formats,areas})=>questions.filter(q=>
   (level!=='student'||q.core)&&kinds.has(q.kind)&&formats.has(q.format)&&(!areas.size||areas.has(q.area)));
 // A round has as many questions of each kind as the pool allows and never the
-// same answer twice. About a third of them ask to find something. Questions that
+// same answer twice. About a third of them ask to find something, and about one in
+// six about a diagnosis does so on a biopsy. Questions that
 // have been asked least often come first.
 function drawRound(pool,asked,size,rnd){
   const rows=shuffled(pool,rnd).sort((a,b)=>(asked.get(a.id)||0)-(asked.get(b.id)||0));
@@ -175,7 +203,7 @@ function drawRound(pool,asked,size,rnd){
   }
   while(round.length<size){
     const kind=kinds[round.length%kinds.length],turn=Math.floor(round.length/kinds.length);
-    if(!(take(kind,turn%3===1?'find':'name')||take(kind)||take()))break
+    if(!(take(kind,turn%6===3?'biopsy':turn%3===1?'find':'name')||take(kind,'name')||take(kind)||take()))break
   }
   return shuffled(round,rnd)
 }

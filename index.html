@@ -508,7 +508,7 @@ body:not([data-quiz=done]) #quizDone,#side.searching #quiz,
 body:is([data-quiz=ask],[data-quiz=case],[data-quiz=place]) #side :is(header,#sections,#performance,#backCases,footer),body[data-quiz=place] #nav,
 body:is([data-quiz=setup],[data-quiz=ask],[data-quiz=place],[data-quiz=done]) #side:not(.searching) :is(#library,#tourhead,#caseList,#stops){display:none}
 /* While a question is open, nothing on the page may name the tissue or its place. */
-body[data-quiz=ask] :is(#crumb,#nav,#copyLink,#obj [data-m=fit],#mini,#lv,#title,#annotations,#inspect,#quickLabels,#quickCase,#quickStain,#quickStains){display:none!important}
+body[data-quiz=ask] :is(#crumb,#nav,#copyLink,#takeBiopsy,#obj [data-m=fit],#mini,#lv,#title,#annotations,#inspect,#quickLabels,#quickCase,#quickStain,#quickStains){display:none!important}
 body:is([data-quiz=ask],[data-quiz=place]) #side{bottom:auto;max-height:calc(100% - 32px)}
 body:is([data-quiz=ask],[data-quiz=case],[data-quiz=place]) #quiz{padding-top:12px;flex:none;max-height:100%;box-sizing:border-box}
 body[data-quiz=case] #quiz{border-bottom:1px solid var(--line);margin-bottom:9px}
@@ -526,7 +526,7 @@ body[data-quiz=setup] #performance{display:none}
   #quiz .tools:has(#quizStain:not([hidden])) button{flex-basis:30%}
   .names div{padding-block:10px}
 }
-@media(min-width:761px){body[data-quiz=case] #quizWhy{display:none}}
+@media(min-width:761px){body[data-quiz=case] #quizWhy:not(.told){display:none}}
 /* ---------- tours and quizzes of one's own ---------- */
 #tourPick{display:flex;gap:6px}
 #tourPick select{flex:1;min-width:0}
@@ -654,7 +654,7 @@ body:is([data-quiz=setup],[data-quiz=ask],[data-quiz=case],[data-quiz=place],[da
       <h2 id="quizKindTitle">Questions about</h2>
       <div id="quizKind" class="choices two" role="group" aria-labelledby="quizKindTitle"><button data-kind="histology"></button><button data-kind="pathology"></button></div>
       <h2 id="quizFormatTitle">Question type</h2>
-      <div id="quizFormat" class="choices two" role="group" aria-labelledby="quizFormatTitle"><button data-format="name"></button><button data-format="find"></button></div>
+      <div id="quizFormat" class="choices two" role="group" aria-labelledby="quizFormatTitle"><button data-format="name"></button><button data-format="find"></button><button data-format="biopsy"></button></div>
       <h2 id="quizSizeTitle">Number of questions</h2>
       <div id="quizSize" class="choices two" role="group" aria-labelledby="quizSizeTitle"><button data-size="10">10</button><button data-size="20">20</button><button data-size="30">30</button><button data-size="40">40</button><button data-size="50">50</button></div>
       <h2 id="quizAreaTitle">Areas</h2>
@@ -771,9 +771,10 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 #nav button{width:30px;height:28px;border-radius:7px;border:1px solid var(--line);color:var(--ink);font-size:15px;line-height:1}
 #nav button:hover{background:var(--hover)}
 #nav span{min-width:52px;text-align:center}
-#copyLink{display:flex;align-items:center;justify-content:center;gap:6px;min-width:32px;height:30px;border-radius:7px;padding:0 8px;background:var(--haem-wash);color:var(--link);font-size:13px;font-weight:500;white-space:nowrap}
-#copyLink svg{width:17px;height:17px}
-#copyLink:hover,#copyLink:focus-visible{background:var(--haem-lit);color:var(--ink)}
+:is(#copyLink,#takeBiopsy){display:flex;align-items:center;justify-content:center;gap:6px;min-width:32px;height:30px;border-radius:7px;padding:0 8px;background:var(--haem-wash);color:var(--link);font-size:13px;font-weight:500;white-space:nowrap}
+:is(#copyLink,#takeBiopsy) svg{width:17px;height:17px}
+:is(#copyLink,#takeBiopsy):is(:hover,:focus-visible){background:var(--haem-lit);color:var(--ink)}
+#takeBiopsy[aria-pressed=true]{background:var(--haem);color:var(--on-haem)}
 #linkMessage{position:absolute;bottom:calc(100% + 8px);right:0;max-width:100%;padding:7px 12px;background:var(--raised);color:var(--ink);border-radius:8px;font-size:13px;box-shadow:0 2px 9px #1c12253d;pointer-events:none}
 #linkMessage:empty{display:none}
 #linkDialog{width:min(410px,80vw);padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--raised);color:var(--ink)}
@@ -796,6 +797,21 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
 #shareCorner{right:16px;top:16px;overflow:hidden;background:#fff}
 #shareCorner img{display:block;width:clamp(150px,22vh,280px);image-rendering:pixelated}
 #shareCorner[hidden],body:has(#shareCorner:not([hidden])) #hud{display:none}
+/* The instruments, or what a biopsy is and where it came from, above the bar. */
+#biopsyBar{left:300px;right:150px;bottom:76px;margin:auto;width:max-content;max-width:calc(100% - 470px);box-sizing:border-box;padding:6px 7px;display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;font-size:13px}
+body.bare #biopsyBar{left:16px;max-width:calc(100% - 180px)}
+#biopsyBar[hidden],#biopsyBar [hidden]{display:none}
+#biopsyTools,#biopsyDo{display:flex;gap:4px}
+#biopsyBar button{display:flex;align-items:center;gap:6px;height:30px;padding:0 9px;border-radius:7px;color:var(--link);font-weight:500;white-space:nowrap}
+#biopsyBar button:hover{background:var(--hover);color:var(--ink)}
+#biopsyBar svg,#takeBiopsy svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#biopsyBar svg{width:18px;height:18px}
+#biopsyTools [aria-pressed=true]{background:var(--haem-lit);color:var(--ink)}
+#biopsyNote{flex:1 1 auto;margin:0;padding-left:5px;color:var(--soft);text-wrap:balance}
+#biopsyNote b{font-weight:600;color:var(--ink)}
+#biopsyDo button:not(#biopsyClose){background:var(--haem-wash)}
+#biopsyBar #biopsyClose{width:30px;justify-content:center;padding:0;color:var(--dim);font-size:18px}
+body.cutting #view{cursor:crosshair}
 @media(min-width:1350px){
   #where{flex-wrap:nowrap}
   #where>:not(#crumb){flex-shrink:0}
@@ -823,6 +839,15 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
   #crumb:has(small){white-space:normal}
   #bar{margin-right:auto}
   #nav button{width:44px;height:36px;font-size:18px}
+  #takeBiopsy{width:44px;height:36px}
+  #takeBiopsy span{display:none}
+  #biopsyBar,body.bare #biopsyBar{left:8px;right:8px;width:auto;max-width:none}
+  #biopsyTools{flex:1 1 100%}
+  #biopsyTools button{flex:1;flex-direction:column;justify-content:center;gap:1px;height:46px;padding:0;font-size:11px}
+  #biopsyNote{flex:1 1 0;min-width:0}
+  #biopsyDo{order:1;flex:1 1 100%}
+  #biopsyDo button{flex:1;justify-content:center;height:38px}
+  #biopsyBar #biopsyClose{width:38px;height:34px}
 }
 </style>
 <dl id="hud" class="panel">
@@ -843,11 +868,24 @@ body.bare #where{left:16px;max-width:calc(100% - 180px)}
     <button id="prev" title="Previous stop (←)" aria-label="Previous stop">‹</button><span class="num" id="count">–</span><button id="next" title="Next stop (→)" aria-label="Next stop">›</button>
   </div>
   <button id="addView" title="Add this view to your list (T)"></button>
+  <button id="takeBiopsy" title="Take a biopsy (B)" aria-label="Take a biopsy" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="needleIcon" d="M2.2 6.4l4.2-4.2M4.3 4.3l2.9 2.9M5.1 9.3l4.2-4.2M7.2 7.2l10.6 10.6"/></svg><span>Biopsy</span></button>
   <button id="copyLink" title="Copy link to this view" aria-label="Copy link to this view">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 7l2.5-2.5a5 5 0 0 1 7 7L17 14M14 17l-2.5 2.5a5 5 0 0 1-7-7L7 10M8.5 15.5l7-7"/></svg><span>Copy link</span>
   </button>
   </div>
   <div id="linkMessage" role="status"></div>
+</div>
+<div id="biopsyBar" class="panel" role="group" aria-label="Biopsy" hidden>
+  <div id="biopsyTools" role="group" aria-label="Instrument">
+    <button data-tool="needle"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#needleIcon"/></svg>Needle</button>
+    <button data-tool="punch"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 2.5h9v5h-9zM7 7.5v8.3c0 1 1.3 1.7 3 1.7s3-.7 3-1.7V7.5M7 15.8c0-1 1.3-1.7 3-1.7s3 .7 3 1.7"/></svg>Punch</button>
+    <button data-tool="shave"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 7.5h17M4 7.5c1 7.3 11 7.3 12 0"/></svg>Shave</button>
+    <button data-tool="forceps"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8v5.6M10 7.4C4.5 8 3.6 14 7.2 17.6c1.7-1 2.6-2.2 2.8-3.8.2 1.6 1.1 2.8 2.8 3.8C16.4 14 15.5 8 10 7.4"/></svg>Forceps</button>
+    <button data-tool="excision"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="4" stroke-dasharray="2.7 2.8"/></svg>Excision</button>
+  </div>
+  <p id="biopsyNote" role="status"></p>
+  <div id="biopsyDo"><button id="biopsySite"></button><button id="biopsyMore" title="Take another sample from this section">Add another</button></div>
+  <button id="biopsyClose" aria-label="Close" title="Close">×</button>
 </div>
 <dialog id="linkDialog" aria-labelledby="linkLabel"><form method="dialog">
   <label id="linkLabel" for="linkText">Copy this link to share the view</label>
@@ -6643,7 +6681,7 @@ return st.findings.map(id=>src.find(s=>s.id===id))
 return casesById
 }
 function HistoEngine(){'use strict';
-const $N=new Float64Array(1564);
+const $N=new Float64Array(1569);
 const PI=Math.PI,TAU=PI*2,abs=Math.abs,sqrt=Math.sqrt,floor=Math.floor,sin=Math.sin,cos=Math.cos,atan2=Math.atan2,exp=Math.exp;
 function mn(a,b){return a<b?a:b}
 function mx(a,b){return a>b?a:b}
@@ -12445,7 +12483,7 @@ oMarker=1+mx(0,mn(1,D+emGrain(x,y,px)))
 }
 function emColor(x,y,px){
 const D=oMarker>=1?oMarker-1:mn(0.95,0.035+0.40*$N[4]+0.50*$N[3]+0.62*oR+0.8*$N[5]+0.5*$N[6]+($N[4]+$N[3]>0.05?emGrain(x,y,px):0));
-cR=$N[1557]=$N[1558]=252-236*mx(0,mn(1,D))
+cR=$N[1562]=$N[1563]=252-236*mx(0,mn(1,D))
 }
 const RAF=22,RAQ=256,RA=new Float64Array(RAF*RAQ).fill(1e9);
 function renalSeat(o,i,j,gh){
@@ -15258,8 +15296,8 @@ const uc=activeDisease&&pathOn('uc')&&(gPl?o.name==='Rectum':nm==='Descending co
 if(lift){g+=lift;tsm+=lift}
 const tot=tm+tsm+tmp+tad;
 if(g>tot||o.taper&&tot<80)return false;
-if(o.open&&g>0&&$N[1559]>-4.5){
-const dS=-$N[1559]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
+if(o.open&&g>0&&$N[1564]>-4.5){
+const dS=-$N[1564]*1000,k=700,h=c01(0.5+0.5*(dS-g)/k),dep=mix(dS,g,h)-k*h*(1-h);
 if(dep<0){gOrg=o.reg&&o.reg(x/1000,y/1000).lumName||nm;gLab='Lumen';return}
 if(o.openBare)g=dep;
 else{
@@ -17962,7 +18000,7 @@ function earCanal(x,y,px,d,o){
 const X=o.s*x/1000,Y=y/1000;if(drumSide(o,X,Y)<0.04)return false;
 const g=d*1000;gOrg='External acoustic meatus';
 if(g<0){gLab='Lumen';$N[5]+=0.0035;$N[3]+=0.008;return}
-if(g>-$N[1559]*1000||g>mix(280,1700,sstep(60,66,X)))return false;
+if(g>-$N[1564]*1000||g>mix(280,1700,sstep(60,66,X)))return false;
 if(X>62&&g>300&&px<30){
 voro(x,y,820,0.8,681);const cx=x-$N[8],cy=y-$N[9],cr=190,gc=sdf(o.sh,cx/1000,cy/1000)*1000;
 if(h2(vI,vJ,682)<0.7&&$N[7]<cr&&o.s*cx/1000>62.5&&gc>330+cr&&gc<mix(280,1700,sstep(60,66,o.s*cx/1000))-cr-30){sweatSection(x,y,px,true,cx,cy,h2(vI,vJ,1143)*PI);return}}
@@ -18774,7 +18812,7 @@ if(dl<1.1){ligamentT(sl*1000+2e5,$N[577]*1000+5000,px,Y<1246?dF:Y>1278?sdf(K.hea
 underLCL=xl<$N[576]&&sl>0.5&&sl<KLCLL-0.5;
 if(xl>$N[576]&&Y<1285.5&&dl<1.1+3*sstep(1248,1253,Y)){
 wallAt(x,y,X,Y);
-if(-$N[1559]*1000<$N[124]+$N[125]+WFW+iliotibialWidth(Y))return false;
+if(-$N[1564]*1000<$N[124]+$N[125]+WFW+iliotibialWidth(Y))return false;
 gLab='Loose connective tissue';fibro(x,y,px,0.51,709);return}}
 const dc=plDist(med?KMCL:KCAP,xl,Y),sc=$N[575],Lc=med?KMCLL:KCAPL,hw=med?1.05:0.7*sstep(0,5,sc)*sstep(Lc,Lc-5,sc),inside=(med?xl>$N[576]:xl<$N[576])&&sc>0.3&&sc<Lc-0.3;
 if(dc<hw||med&&inside&&dc<hw+sstep(1296,1299,Y)){
@@ -19376,7 +19414,7 @@ $N[630]=0;
 let lpT=2100;$N[631]=0;
 const LPP=118;
 const LPE=[0.5,0.45],LPH=[0.34,0.31];
-function lipM(x,y){return sstep(1000,2400,-$N[1559]*1000+350*(vnoise(x/900,y/900,171)-0.5))}
+function lipM(x,y){return sstep(1000,2400,-$N[1564]*1000+350*(vnoise(x/900,y/900,171)-0.5))}
 function lipBed(x,y,px,dd,m,w){
 if(dd<110&&px<8){voro(x,y,75,0.9,221);
 if(h2(vI,vJ,222)<0.35*(1-0.7*m)&&$N[7]<6){gLab='Capillary';if($N[7]>4.2){$N[4]+=0.3;$N[3]+=0.5}else oR+=rbcM(x,y,px,223,0.8)*1.4;return}}
@@ -19386,7 +19424,7 @@ if(q>0){$N[4]=e0+mix($N[4]-e0,0.3,q);$N[3]=h0+mix($N[3]-h0,0.02,q);cellsN(x,y,px
 }
 function lipWave(a){return 28*sin(TAU*a/230+3*vnoise(a/600,1,1101))}
 function lipCover(a,d,px,x,y,k0,m){
-const k=k0>=0.85?1:k0/0.85,sb=k>0?sarc(PL[gPl].body,x/1000,y/1000)*1000:0,red=(1-m)*(1-k),eK=mix(mix(0.8,1,sstep(1500,4300,-$N[1559]*1000)),0.55,$N[630]);
+const k=k0>=0.85?1:k0/0.85,sb=k>0?sarc(PL[gPl].body,x/1000,y/1000)*1000:0,red=(1-m)*(1-k),eK=mix(mix(0.8,1,sstep(1500,4300,-$N[1564]*1000)),0.55,$N[630]);
 const sj=k>0?skinProfile(sb,y/1000,0,false,px):0,sc=k>0?$N[113]:0;
 const kr=mix(9*(1-sstep(0.1,0.55,m)),sc,k);
 const J=mix(mix(205+lipWave(a),(330+sqWave(a))*eK,m),sj-sc,k);
@@ -21783,7 +21821,7 @@ if(Y>ABW0+1&&Y<ABW1-1&&x>abwAt(abwA,Y)+400&&x<abwAt(abwP,Y)-500){abwMuscle(x,y,p
 if($N[769]<abwFront(Y)){
 const s=Y>ABWB[0][0]&&Y<ABWB[3][0]+8;
 gOrg=s?'Rectus sheath':'Deep fascia';gLab=s?'Anterior layer':'Dense connective tissue';
-fibAlong(1,0,1);fibroD(x,y,px,0.85,PL[1].body,-$N[1559]*1000);$N[128]=0;return}
+fibAlong(1,0,1);fibroD(x,y,px,0.85,PL[1].body,-$N[1564]*1000);$N[128]=0;return}
 if(X>-88&&Y>500&&abwBack(x,y,px,abwCav,1000*sdf(abwCav,X,Y),abwPre(Y),abwPost(Y)))return;
 abwMuscle(x,y,px)
 }
@@ -23838,8 +23876,8 @@ const ALT=new Float32Array(ALY1-ALY0+2);for(let i=0;i<ALT.length;i++)ALT[i]=armL
 function armAx(ax,Y){const q=Y-ALY0,i=q|0;return ax-ALT[i]-(ALT[i+1]-ALT[i])*(q-i)}
 function armWallAt(x,y,X,Y){$N[124]=2300;$N[125]=regionFat(armAx(abs(X),Y),Y)*(0.8+0.4*vnoise(x/30000,y/30000,201))}
 function armWall(x,y,px,d,o){
-if(gWs===RA_SKIN)return raNoduleWall(x,y,px,$N[1559]);
-const X=x/1000,Y=y/1000;armWallAt(x,y,X,Y);wallLayers(x,y,px,-$N[1559]*1000,X,Y,0,S.body,$N[124],$N[125])}
+if(gWs===RA_SKIN)return raNoduleWall(x,y,px,$N[1564]);
+const X=x/1000,Y=y/1000;armWallAt(x,y,X,Y);wallLayers(x,y,px,-$N[1564]*1000,X,Y,0,S.body,$N[124],$N[125])}
 let AWS=null;
 const AWX=205;
 function addArmWall(s){const sh=s>0?(AWS=mkShape([166,ALY0+0.5,AWX,ALY0+0.5,AWX,ALY1-0.5,166,ALY1-0.5],3,2)):mirS(AWS);NEW(add('Arm',sh,0,armWall,{open:true}))}
@@ -23921,7 +23959,7 @@ function annularT(x,y,px){gLab='Annular ligament';let E=0.84,H=0.05;
 if(px<30){const d=det(px,6,30);voroB(x,y,70,0.8,753);E*=1-0.28*line($N[10],1.4,px)*d;E*=1+0.12*(vnoise(x/4,y/4,754)-0.5)*det(px,1,5);
 if(px<8){voro(x,y,16,0.9,755);if(h2(vI,vJ,756)<0.35)H+=nucl($N[8],$N[9],1.5,1.3,1,0,px,2,0.3)*det(px,2.5,8)}}
 $N[4]+=E;$N[3]+=H}
-function eMuscle(x,y,px,d,o){const X=x/1000,Y=y/1000,dep=-$N[1559]*1000;armWallAt(x,y,X,Y);if(dep<$N[124]+$N[125]+WFW)return false;hMuscle(x,y,px,d,o)}
+function eMuscle(x,y,px,d,o){const X=x/1000,Y=y/1000,dep=-$N[1564]*1000;armWallAt(x,y,X,Y);if(dep<$N[124]+$N[125]+WFW)return false;hMuscle(x,y,px,d,o)}
 function addElbow(s,oHu,oR,oU){
 const E=s>0?(EG=buildElbow(s,oHu,oR,oU)):mirE(EG),nb=[E.H,E.U,E.R,E.A];
 const end=(o,sh,sg,vc,ct,red,hol)=>{const q={sh,fr:EF,s,sg,vc,nb:nb.filter(z=>z!==sh),hol:hol||null};o.E.push(q);o.sh2=o.sh;o.ct0=1;
@@ -23954,7 +23992,7 @@ pair('Radial collateral artery',EL(222.27,495.72,0.59,0.59,0,0.65,true),0.18,ves
 pair('Triceps brachii',SP([[211,424],[238,412],[249,445],[250,508],[244,556],[216,544],[211,489]],1.5,false,0.55),0,
 (x,y,px)=>{
 const X=x/1000,Y=y/1000;wallAt(x,y,X,Y);
-if(-$N[1559]*1000<$N[124]+$N[125]+WFW)return false;
+if(-$N[1564]*1000<$N[124]+$N[125]+WFW)return false;
 const u=abs(X)-220.7,v=Y-493,t=0.5*u+0.866*v,n=0.866*u-0.5*v;
 if(abs(n)<0.29+1.68*sstep(-6,-1.4,t)*sstep(8,2,t)){
 gOrg='Lateral intermuscular septum';gLab='Dense connective tissue';fibroL(t*1000,n*1000,px,0.8);return}
@@ -24143,7 +24181,7 @@ function ballMuscle(x,y,px,d,o){
 const X=x/1000,Y=y/1000,edge=o.end&&Y>o.end&&abs(X)>(o.J.hip?156:214);
 if(!edge&&d>=0)return false;
 wallAt(x,y,X,Y);
-if(-$N[1559]*1000<$N[124]+$N[125]+WFW)return false;
+if(-$N[1564]*1000<$N[124]+$N[125]+WFW)return false;
 if(edge&&abs(d)<7.9){
 voroB(y/5,-x,1500,0.8,21);
 const cx=X+$N[9]/1000,cy=Y-$N[8]/200;
@@ -24561,7 +24599,7 @@ pair('Fibularis longus',lateral,0,cruralMuscle,{inner:brevis,medial:false})
 }
 function cruralMuscle(x,y,px,d,o){
 const X=x/1000,Y=y/1000,U=abs(X);
-wallAt(x,y,X,Y);if(-$N[1559]*1000<$N[124]+$N[125]+WFW)return false;
+wallAt(x,y,X,Y);if(-$N[1564]*1000<$N[124]+$N[125]+WFW)return false;
 const medial=o.medial,sep=sdf(o.inner,U,Y),deep=sep<0;
 if(deep)gOrg=medial?'Flexor digitorum longus':'Fibularis brevis';
 if(medial&&Y>1512){
@@ -24649,7 +24687,7 @@ $N[4]-=0.071*(1-det(px,5,25));$N[3]-=0.036*(1-det(px,2.5,6))
 }
 function footWall(x,y,px){
 const X=x/1000,Y=y/1000;if(Y<1590)return false;
-const dep=-$N[1559]*1000;
+const dep=-$N[1564]*1000;
 if(Y>1718&&dep>3600){heelPad(x,y,px,dep);return}
 const acral=wallAt(x,y,X,Y);
 if(Y>1718&&dep>$N[124]-300){
@@ -26266,7 +26304,7 @@ const band=ST([[169,902],[170,962],[161,1070],[150,1166],[141,1228],[138,1270]],
 for(const s of [1,-1])NEW(add('Iliotibial tract',s>0?band:mirS(band),0,(x,y,px)=>{
 const Y=y/1000;
 wallAt(x,y,x/1000,Y);
-const b=-$N[1559]*1000-$N[124]-$N[125]-WFW;
+const b=-$N[1564]*1000-$N[124]-$N[125]-WFW;
 if(b<0||b>=iliotibialWidth(Y))return false;
 gLab='Fascia lata';fibroL(y,b,px,0.85)}));
 belly('Adductor magnus',[[71,942],[79,945],[95,963],[101,986],[95,1025],[86,1067],[78,1124],[70,1172],[65,1192],
@@ -26811,7 +26849,7 @@ sh.lpS=(v[1]-u[1])*(v[0]-u[0])>0?1:-1;sh.lpC=((u[1]-sh.lpS*u[0])+(v[1]-sh.lpS*v[
 const lipSh=[lipOut(-97.4,171.4,231.2,20,[[-94.6,170.6],[-97,168.3],[-99.4,166.2]]),lipOut(-97,175.9,113.7,338.5,[[-94.2,176.3],[-96.3,178.6],[-97.9,180.6]])];
 const lipA=(i,X,Y,t)=>X<-94.9?lipSh[i].lpS*sarc(lipSh[i],X,Y)*1000+lipSh[i].lpC:t;
 {const bd=[[-103.6,167.2,-0.0939,0.9956],[-103.4,179.9,-0.0286,-0.9996]],kAt=(b,X,Y)=>sstep(0.75,0.05,(X-b[0])*b[2]+(Y-b[1])*b[3]);
-const vm=(x,y,px,d,o)=>{const dep=-$N[1559]*1000;if(dep>2300)return false;
+const vm=(x,y,px,d,o)=>{const dep=-$N[1564]*1000;if(dep>2300)return false;
 const X=x/1000,Y=y/1000,b=bd[o.lw],k=mx(kAt(b,X,Y),sstep(-0.3,-0.03,d)*sstep(600,300,dep));gOrg=o.name;
 if(k>=1){skin(x,y,px,dep,X,Y,0,PL[1].body,600);gOrg=o.name;return}
 if(dep>1000&&px<30){voro(x,y,1700,0.9,217);if(h2(vI,vJ,218)<SWP&&$N[7]<125+px&&kAt(b,(x-$N[8])/1000,(y-$N[9])/1000)>0.5){skin(x,y,px,dep,X,Y,0,PL[1].body,600);gOrg=o.name;return}}
@@ -26822,7 +26860,7 @@ lipCover(a,dep,px,x,y,k,0);if(dep>650&&gLab==='Lamina propria')gLab='Dense conne
 NEW(add('Upper lip',SP([[-103.6,167.2],[-100.8,173.5],[-95.9,173.5],[-96.3,171.6],[-97.2,169.6],[-98.3,167.7]],2.5),0,vm,{open:true,lw:0}));
 NEW(add('Lower lip',SP([[-100.8,173.5],[-103.4,179.9],[-96.4,179.7],[-95.8,177.2],[-95.6,175],[-95.8,173.5]],2.5),0,vm,{open:true,lw:1}))}
 {const oo=(x,y,px,d,o)=>{if(d*1000+mix(270,400*vnoise(x/380,y/380,1093)+140*vnoise(x/110,y/110,1094),det(px,90,300))>-30){
-const dep=-$N[1559]*1000;if(dep<2300||sdf(vest.sh,x/1000,y/1000)*1000>dep)return false;
+const dep=-$N[1564]*1000;if(dep<2300||sdf(vest.sh,x/1000,y/1000)*1000>dep)return false;
 lipBed(x,y,px,1e3,0,0);gLab='Dense connective tissue';gOrg=o.name;return}
 muscleX(x,y,px);gLab='Orbicularis oris'};
 NEW(add('Upper lip',SP([[-96.1,158.6],[-97.7,161],[-98.9,164],[-98.75,167],[-97.6,169.6],[-96.6,171.5],[-95.3,172],[-94.2,170.6],[-93.9,168],[-93.9,160]],2.5),0,oo));
@@ -28369,10 +28407,10 @@ $N[1036]=RENAL.indexOf(id)+1;$N[1222]=HEPS.indexOf(id)+1;
 ductStain=id==='ck7'||id==='gata3';
 tubuleStain=ductStain||id==='amacr'||id==='cd117';
 nuclearStain=id==='oct4'||id==='er'||id==='pr'||id==='tfe3'||id==='cyclind1'||id==='mdm2'||id==='cdk4'||id==='eber'||id==='p16'||id==='hpv-hr'||id==='pax5'||id==='ki67'||id==='p53'||id==='ini1'||id==='p57'||id==='p63'||id==='s100'||id==='beta-catenin'||id==='gata3';
-if(id==='urate'){$N[1560]=193;$N[1561]=42;$N[1562]=115;return}
-if(id==='em'){$N[1560]=$N[1561]=$N[1562]=252;return}
+if(id==='urate'){$N[1565]=193;$N[1566]=42;$N[1567]=115;return}
+if(id==='em'){$N[1565]=$N[1566]=$N[1567]=252;return}
 const dark=id==='polarized'||id==='mdm2-fish'||id==='her2-fish'||$N[1036]>2;
-$N[1560]=dark?7:247;$N[1561]=dark?9:246;$N[1562]=dark?13:249
+$N[1565]=dark?7:247;$N[1566]=dark?9:246;$N[1567]=dark?13:249
 }
 function specialColor(x,y,px){
 if($N[1222]&&gOrg!=='Liver')hepAround();
@@ -28393,27 +28431,27 @@ const m=$N[859],h=mx(0,$N[3]-0.035*m),e=mx(0,$N[4]-0.445*m);
 if(stainMode==='congo'){
 const t=1/mx(0.05,1-m),a=0.82*h+$N[5];
 cR=250*exp(-t*(a+0.065*e+0.045*oR+0.12*$N[6]));
-$N[1557]=248*exp(-t*(0.65*h+0.245*e+0.38*oR+$N[5]+0.32*$N[6]));
-$N[1558]=248*exp(-t*(0.33*h+0.32*e+0.61*oR+$N[5]+0.76*$N[6]));
+$N[1562]=248*exp(-t*(0.65*h+0.245*e+0.38*oR+$N[5]+0.32*$N[6]));
+$N[1563]=248*exp(-t*(0.33*h+0.32*e+0.61*oR+$N[5]+0.76*$N[6]));
 if(m){
 const depth=detL(px,3,58)*(vnoise(x/23,y/21,4671)-0.5),
 grain=secDetail?secDetail*speck(x/1.8,y/1.6):0;
 cR=mix(cR,232-24*depth+11*grain,m);
-$N[1557]=mix($N[1557],80-70*depth+23*grain,m);
-$N[1558]=mix($N[1558],57-34*depth+19*grain,m)
+$N[1562]=mix($N[1562],80-70*depth+23*grain,m);
+$N[1563]=mix($N[1563],57-34*depth+19*grain,m)
 }
 return
 }
 const ground=mn(1,e+0.18*oR+0.12*$N[6])/(1+1.9*h);
-cR=7+33*ground;$N[1557]=9+30*ground;$N[1558]=13+24*ground;
+cR=7+33*ground;$N[1562]=9+30*ground;$N[1563]=13+24*ground;
 if(m){
 const w=detL(px,3,64),angle=$N[860]>-9?2*$N[860]+1.5*(vnoise(x/21,y/19,4672)-0.5):TAU*vnoise(x/39,y/34,4672),
 q=sin(angle),tint=0.5+w*(vnoise(x/24,y/31,4673)-0.5),
 grain=secDetail?secDetail*speck(x/1.7,y/1.3):0,
 light=m*(0.62+w*0.72*(q*q-0.5)+grain*0.19);
 cR+=light*(31+166*tint);
-$N[1557]=mn(255,$N[1557]+light*(235-19*tint));
-$N[1558]+=light*(124-112*tint)
+$N[1562]=mn(255,$N[1562]+light*(235-19*tint));
+$N[1563]+=light*(124-112*tint)
 }
 $N[860]=-10
 }
@@ -29292,7 +29330,7 @@ const outlines=shallow?[
 return outlines.map(p=>mkShape(crSpline(p,true,9),117,6,true))
 }
 function bccSkin(x,y,px,d,o){
-const dep=-1000*$N[1559],shallow=y>81000;
+const dep=-1000*$N[1564],shallow=y>81000;
 if(dep>(shallow?390:1450))return false;
 const s=1000*sarc(PL[1].body,x/1000,y/1000),origin=shallow?143770:136910,u=s-origin;
 if(abs(u)>(shallow?630:915))return false;
@@ -29618,7 +29656,7 @@ NEW(add('Breast',EL(-98.1,408.7,19,17.1,0,1.2),0,ilcBreast,{path:'ilc',sex:0,app
 }
 function ilcBreast(x,y,px){
 if(!ilT)ilcTables();
-ilcOn=true;breastWall(x,y,px,$N[1559],PL[1].apps[0]);ilcOn=false
+ilcOn=true;breastWall(x,y,px,$N[1564],PL[1].apps[0]);ilcOn=false
 }
 function ilcLoad(x,y){
 const q=hyp((x+98100)/12300,(y-408700)/11100);
@@ -35366,8 +35404,8 @@ cut<0.23?'Giardia · oblique profile':clear>0.5?'Giardia · nucleus':'Giardia ·
 function giemsaColor(){
 const h=$N[3],e=$N[4];
 cR=250*exp(-0.72*h-0.19*e-1.14*oMarker-0.23*oR-$N[5]-0.12*$N[6]);
-$N[1557]=248*exp(-0.95*h-0.46*e-0.40*oMarker-0.72*oR-$N[5]-0.32*$N[6]);
-$N[1558]=248*exp(-0.41*h-0.26*e-0.10*oMarker-0.67*oR-$N[5]-0.76*$N[6])
+$N[1562]=248*exp(-0.95*h-0.46*e-0.40*oMarker-0.72*oR-$N[5]-0.32*$N[6]);
+$N[1563]=248*exp(-0.41*h-0.26*e-0.10*oMarker-0.67*oR-$N[5]-0.76*$N[6])
 }
 function tuftSelect(){
 tfRule=null;
@@ -35607,14 +35645,14 @@ const m=mn(1.1,oMarker),h=$N[3],e=$N[4];
 if($N[1036]===1){
 const g=0.10*e;
 cR=250*exp(-(0.24*m+0.62*h+0.35*g+0.10*oR+$N[5]+0.1*$N[6]));
-$N[1557]=248*exp(-(1.45*m+0.55*h+1.9*g+0.42*oR+$N[5]+0.35*$N[6]));
-$N[1558]=250*exp(-(0.66*m+0.16*h+0.60*g+0.40*oR+$N[5]+0.7*$N[6]));return}
+$N[1562]=248*exp(-(1.45*m+0.55*h+1.9*g+0.42*oR+$N[5]+0.35*$N[6]));
+$N[1563]=250*exp(-(0.66*m+0.16*h+0.60*g+0.40*oR+$N[5]+0.7*$N[6]));return}
 if($N[1036]===2){
 cR=250*exp(-(2.6*m+0.52*h+0.05*e+0.06*oR+$N[5]+0.1*$N[6]));
-$N[1557]=247*exp(-(2.75*m+0.55*h+0.46*e+0.72*oR+$N[5]+0.35*$N[6]));
-$N[1558]=248*exp(-(2.5*m+0.22*h+0.22*e+0.55*oR+$N[5]+0.7*$N[6]));return}
+$N[1562]=247*exp(-(2.75*m+0.55*h+0.46*e+0.72*oR+$N[5]+0.35*$N[6]));
+$N[1563]=248*exp(-(2.5*m+0.22*h+0.22*e+0.55*oR+$N[5]+0.7*$N[6]));return}
 const own=0.055*mn(1.6,e+0.4*oR)/(1+1.5*h),grain=secDetail?1+0.16*secDetail*speck(x/1.1,y/1.1):1,l=m*grain;
-cR=mn(255,5+44*own*3+70*l*l);$N[1557]=mn(255,9+250*own+236*l);$N[1558]=mn(255,11+66*own*2+92*l*l)
+cR=mn(255,5+44*own*3+70*l*l);$N[1562]=mn(255,9+250*own+236*l);$N[1563]=mn(255,11+66*own*2+92*l*l)
 }
 function crescentDepth(c,a){
 let w=abs(a-c.a);if(w>PI)w=TAU-w;
@@ -35907,8 +35945,8 @@ if(load>0.5)gLab=goutLabel+'urate deposit'
 function crystalColor(){
 const m=oMarker,t=abs(m),d=exp(-0.24*$N[3]-0.12*$N[4]-0.16*oR-$N[5]-0.13*$N[6]);
 cR=mix(193*d,m>0?255:35,t);
-$N[1557]=mix(42*d,m>0?235:208,t);
-$N[1558]=mix(115*d,m>0?87:255,t)
+$N[1562]=mix(42*d,m>0?235:208,t);
+$N[1563]=mix(115*d,m>0?87:255,t)
 }
 function goutCorona(x,y,px,core,d){
 const w=det(px,1.15,5.9),patch=speck(x/88,y/95),cellular=sstep(-143,-32,core+39*patch),
@@ -39174,7 +39212,7 @@ if(kind&&hyp(u-(i+0.5+((h&65535)/65536-0.5)*LCJ)*LCS,v-(j+0.5+((h>>>16)/65536-0.
 return false
 }
 function hxSkin(x,y,px,d,o){
-const dep=-1000*$N[1559],X=x/1000,Y=y/1000;
+const dep=-1000*$N[1564],X=x/1000,Y=y/1000;
 if(dep>1800)return false;
 const near=dep<490+px*0.5,s=near?sarc(S.body,X,Y)*1000:0,j=near?skinProfile(s,Y,0,false,px,dep):110,lch=o.path==='lch',
 z=hxSkinDepth(x,y,dep,j,o);
@@ -41129,20 +41167,20 @@ if(g<1+px)spDraw(px,g,8996,'Embolus · new capillary')
 function gramColor(){
 const h=$N[3],e=$N[4],m=oMarker;
 cR=mix(250*exp(-0.14*h-0.045*e-0.042*oR-$N[5]-0.1*$N[6]),34,m);
-$N[1557]=mix(247*exp(-0.67*h-0.12*e-0.21*oR-$N[5]-0.3*$N[6]),20,m);
-$N[1558]=mix(241*exp(-0.35*h-0.355*e-0.36*oR-$N[5]-0.7*$N[6]),90,m)
+$N[1562]=mix(247*exp(-0.67*h-0.12*e-0.21*oR-$N[5]-0.3*$N[6]),20,m);
+$N[1563]=mix(241*exp(-0.35*h-0.355*e-0.36*oR-$N[5]-0.7*$N[6]),90,m)
 }
 function warthinColor(){
 const h=$N[3],e=$N[4]+0.45*oR,m=oMarker;
 cR=mix(249*exp(-0.30*h-0.105*e-$N[5]-0.1*$N[6]),38,m);
-$N[1557]=mix(243*exp(-0.50*h-0.27*e-$N[5]-0.3*$N[6]),27,m);
-$N[1558]=mix(226*exp(-0.86*h-0.74*e-$N[5]-0.7*$N[6]),21,m)
+$N[1562]=mix(243*exp(-0.50*h-0.27*e-$N[5]-0.3*$N[6]),27,m);
+$N[1563]=mix(226*exp(-0.86*h-0.74*e-$N[5]-0.7*$N[6]),21,m)
 }
 function gmsColor(){
 const h=$N[3],e=$N[4]+0.6*oR,m=oMarker;
 cR=mix(245*exp(-0.56*h-0.60*e-$N[5]-0.1*$N[6]),31,m);
-$N[1557]=mix(248*exp(-0.29*h-0.175*e-$N[5]-0.3*$N[6]),35,m);
-$N[1558]=mix(245*exp(-0.43*h-0.42*e-$N[5]-0.7*$N[6]),34,m)
+$N[1562]=mix(248*exp(-0.29*h-0.175*e-$N[5]-0.3*$N[6]),35,m);
+$N[1563]=mix(245*exp(-0.43*h-0.42*e-$N[5]-0.7*$N[6]),34,m)
 }
 const ieLabel='Infective endocarditis · ';
 function mitralVegetation(x,y,px,distance,o){
@@ -41586,7 +41624,7 @@ if(melSites[next+2])return true
 return false
 }
 function melStroma(x,y,px,o,load,kind){
-const d=-1000*$N[1559],detail=det(px,1,6.8);
+const d=-1000*$N[1564],detail=det(px,1,6.8);
 gLab=d<245?'Papillary dermis':'Reticular dermis';
 fibro(x,y,px,mix(0.46,0.74,sstep(158,360,d))-0.09*load,219);
 if(kind===4||kind===5){
@@ -41612,7 +41650,7 @@ if(stain>0.5||!detail)gLab='Melanoma · lymphocytic infiltrate'
 }else if(px<5&&$N[3]>FIBH&&melCovered(x-$N[8],y-$N[9],o,6.6))$N[3]=FIBH
 }
 function melSkin(x,y,px,d,o){
-const dep=-1000*$N[1559];
+const dep=-1000*$N[1564];
 if(dep>2150||y<487750||y>498020)return false;
 melSite(x,y);
 const k=melClass(o),p=melSites,kind=p[k+2];
@@ -43579,19 +43617,19 @@ const m=mn(1.15,oMarker),h=$N[3],e=$N[4],r=oR,Y=$N[6];
 if($N[1222]===1){
 const k=mn(1,m),c=k*mn(1.7,0.30+e),t=(1-k)*e;
 cR=250*exp(-(1.04*c+0.10*t+0.95*h+0.06*r+0.1*Y));
-$N[1557]=248*exp(-(0.58*c+1.12*t+0.98*h+1.02*r+0.4*Y));
-$N[1558]=250*exp(-(0.20*c+0.76*t+0.44*h+1.05*r+0.8*Y));return}
+$N[1562]=248*exp(-(0.58*c+1.12*t+0.98*h+1.02*r+0.4*Y));
+$N[1563]=250*exp(-(0.20*c+0.76*t+0.44*h+1.05*r+0.8*Y));return}
 if($N[1222]===3){
 cR=250*exp(-(2.35*m+0.025*e+0.16*h+0.05*r+0.15*Y));
-$N[1557]=248*exp(-(0.80*m+0.175*e+0.80*h+0.30*r+0.45*Y));
-$N[1558]=250*exp(-(0.24*m+0.105*e+0.44*h+0.26*r+0.9*Y));return}
+$N[1562]=248*exp(-(0.80*m+0.175*e+0.80*h+0.30*r+0.45*Y));
+$N[1563]=250*exp(-(0.24*m+0.105*e+0.44*h+0.26*r+0.9*Y));return}
 if($N[1222]===4){
 cR=250*exp(-(0.26*m+0.040*e+0.62*h+0.08*r+0.1*Y));
-$N[1557]=248*exp(-(1.50*m+0.120*e+0.52*h+0.34*r+0.35*Y));
-$N[1558]=250*exp(-(0.62*m+0.050*e+0.15*h+0.30*r+0.7*Y));return}
+$N[1562]=248*exp(-(1.50*m+0.120*e+0.52*h+0.34*r+0.35*Y));
+$N[1563]=250*exp(-(0.62*m+0.050*e+0.15*h+0.30*r+0.7*Y));return}
 cR=250*exp(-(0.13*m+0.030*e+0.50*h+0.05*r+0.1*Y));
-$N[1557]=248*exp(-(1.10*m+0.062*e+0.38*h+0.22*r+0.35*Y));
-$N[1558]=250*exp(-(1.75*m+0.085*e+0.12*h+0.30*r+0.8*Y))
+$N[1562]=248*exp(-(1.10*m+0.062*e+0.38*h+0.22*r+0.35*Y));
+$N[1563]=250*exp(-(1.75*m+0.085*e+0.12*h+0.30*r+0.8*Y))
 }
 const LPL='LPL · ';
 function lplFront(x,y,d,n=trabN(x,y)){
@@ -44511,7 +44549,7 @@ return n
 }
 function mfsTumor(x,y,px){
 wallAt(x,y,x/1000,y/1000);
-const u=$N[124]+$N[125]+$N[1559]*1000,v=y-1070000;
+const u=$N[124]+$N[125]+$N[1564]*1000,v=y-1070000;
 if(u<5||u>$N[125]-55)return false;
 const edge=px<9?mfsOutline(u,v):mfsMargin(u,v),dense0=$N[1308],seam=$N[1309];
 if(edge< -535||edge<570&&mfsFat(x,y))return false;
@@ -45003,16 +45041,16 @@ const h=$N[3]*(nuclearStain?0.86*(1-0.78*mn(1,m)):
 nodeStain&&lnDabProjection()?0.68*(1-0.53*mn(1,m)):0.86),
 e=$N[4]+0.68*oR;
 cR=250*exp(-0.82*h-0.075*e-$N[5]-0.1*$N[6]);
-$N[1557]=248*exp(-0.62*h-0.081*e-$N[5]-0.31*$N[6]);
-$N[1558]=248*exp(-0.34*h-0.105*e-$N[5]-0.77*$N[6]);
+$N[1562]=248*exp(-0.62*h-0.081*e-$N[5]-0.31*$N[6]);
+$N[1563]=248*exp(-0.34*h-0.105*e-$N[5]-0.77*$N[6]);
 if(m>0){
 const fine=secDetail?secDetail*(0.21*speck(x/1.5,y/1.5)+0.26*(vnoise(x/5,y/5,4831)-0.5)):0,
 surface=stainMode==='cd5'||stainMode==='cd23'||stainMode==='bcl2'||stainMode==='cd20'||stainMode==='cd3'||stainMode==='pd1'||stainMode==='cd25'||$N[915]>3,
 d=1+fine+(surface&&px<2.5?det(px,0.48,2.5)*(0.27+0.36*speck(x*1.63,y*1.61)):0);
 m=mn(1,m);
 cR*=1-m*(1-exp(-0.77*d));
-$N[1557]*=1-m*(1-exp(-1.39*d));
-$N[1558]*=1-m*(1-exp(-2.27*d))
+$N[1562]*=1-m*(1-exp(-1.39*d));
+$N[1563]*=1-m*(1-exp(-2.27*d))
 }
 }
 let moleComplete=null,molePartial=null;
@@ -45610,8 +45648,8 @@ return mix(mean,q*sstep(-6,0,d)*sstep(2,0.42,h),w)
 function mpnSilver(){
 const ink=1-0.97*c01(oMarker),h=0.46*$N[3],t=0.21*$N[4]+0.13*oR;
 cR=250*exp(-0.62*h-0.38*t-$N[5]-0.1*$N[6])*ink;
-$N[1557]=248*exp(-0.65*h-0.77*t-$N[5]-0.35*$N[6])*ink;
-$N[1558]=246*exp(-0.46*h-1.14*t-$N[5]-0.85*$N[6])*ink
+$N[1562]=248*exp(-0.65*h-0.77*t-$N[5]-0.35*$N[6])*ink;
+$N[1563]=246*exp(-0.46*h-1.14*t-$N[5]-0.85*$N[6])*ink
 }
 const mpnFolds=[
 [-34,23,21,0, -35,-19,19,0, -6,-36,20,1, 21,-14,16,2, 36,14,19,3, 10,35,14,4],
@@ -46662,13 +46700,13 @@ if($N[1372]===1){
 const c=mx(0,e-0.86*z);
 let R=0.80*z+0.62*c+0.46*h+0.30*r,G=0.255*z+0.20*c+0.92*h+0.26*r,B=0.225*z+0.29*c+0.50*h+0.34*r;
 const k=mn(1,m);R=mix(R,0.17+0.22*h,k);G=mix(G,1.66,k);B=mix(B,0.90,k);
-cR=250*exp(-R-$N[5]-0.1*$N[6]);$N[1557]=249*exp(-G-$N[5]-0.3*$N[6]);$N[1558]=248*exp(-B-$N[5]-0.7*$N[6]);return}
+cR=250*exp(-R-$N[5]-0.1*$N[6]);$N[1562]=249*exp(-G-$N[5]-0.3*$N[6]);$N[1563]=248*exp(-B-$N[5]-0.7*$N[6]);return}
 const f=0.05*e+0.05*h;
 if($N[1372]===2){
 const b=m+0.55*mn(1,r);
-cR=247*exp(-0.37*b-1.02*z-f);$N[1557]=245*exp(-0.90*b-0.98*z-f);$N[1558]=246*exp(-1.42*b-0.40*z-0.8*f);return}
-if($N[1372]===3){cR=247*exp(-1.42*m-f-0.10*r);$N[1557]=245*exp(-1.60*m-1.1*f-0.22*r);$N[1558]=241*exp(-1.62*m-1.2*f-0.30*r);return}
-cR=247*exp(-1.30*z-f-0.08*r);$N[1557]=245*exp(-1.36*z-1.1*f-0.16*r);$N[1558]=248*exp(-0.62*z-0.7*f-0.14*r)
+cR=247*exp(-0.37*b-1.02*z-f);$N[1562]=245*exp(-0.90*b-0.98*z-f);$N[1563]=246*exp(-1.42*b-0.40*z-0.8*f);return}
+if($N[1372]===3){cR=247*exp(-1.42*m-f-0.10*r);$N[1562]=245*exp(-1.60*m-1.1*f-0.22*r);$N[1563]=241*exp(-1.62*m-1.2*f-0.30*r);return}
+cR=247*exp(-1.30*z-f-0.08*r);$N[1562]=245*exp(-1.36*z-1.1*f-0.16*r);$N[1563]=248*exp(-0.62*z-0.7*f-0.14*r)
 }
 const MYCASE=['','polymyositis','dermatomyositis','ibm','mitochondrial-myopathy','dmd','neurogenic-atrophy'],
 MYPM=1,MYDM=2,MYIBM=3,MYMITO=4,MYDMD=5,MYNEU=6;
@@ -47831,11 +47869,11 @@ function addCafeAuLait(){
 NEW(add('Skin',mkShape([96,288,115,288,115,295,96,295],1,0.5),0,cafeAuLait,{path:'cafe-au-lait',open:true}))
 }
 function cafeAuLait(x,y,px){
-if($N[1559]< -0.4)return false;
+if($N[1564]< -0.4)return false;
 const w=sstep(9,8.55,abs(x/1000-105.5));
 if(!w)return false;
 $N[642]=1+w*(3.6+0.55*vnoise(x/135,y/135,8921));
-bodyWall(x,y,px,$N[1559]);$N[642]=1;
+bodyWall(x,y,px,$N[1564]);$N[642]=1;
 if(w>0.3&&(gLab==='Stratum basale'||gLab==='Epidermis'))gLab='Café-au-lait macule · basal hyperpigmentation'
 }
 function lischNodule(x,y,px,ly,ga){
@@ -55580,8 +55618,8 @@ tbRod($N[8],$N[9],TAU*h2(vI,vJ,7057),0.935+0.76*h2(vI,vJ,7058),px)
 function tbColor(){
 const h=$N[3]+0.31*$N[4]+0.16*oR,m=oMarker;
 cR=mix(241*exp(-0.93*h-$N[5]-0.19*$N[6]),196,m);
-$N[1557]=mix(247*exp(-0.55*h-$N[5]-0.33*$N[6]),11,m);
-$N[1558]=mix(252*exp(-0.29*h-$N[5]-0.76*$N[6]),71,m)
+$N[1562]=mix(247*exp(-0.55*h-$N[5]-0.33*$N[6]),11,m);
+$N[1563]=mix(252*exp(-0.29*h-$N[5]-0.76*$N[6]),71,m)
 }
 function testisTumors(junction){
 const mass=(path,pts,lvi)=>{
@@ -59991,8 +60029,8 @@ const grain=secDetail?secDetail*speck(x/2,y/2):0,
 h=(1-exp(-0.81*$N[3]))*(0.93+0.21*grain),
 blue=4+177*h+5*$N[4];
 cR=mn(255,3+16*h+245*(1-exp(-2.3*r))+24*c01(g));
-$N[1557]=mn(255,4+34*h+244*(1-exp(-2.4*g))+49*c01(r));
-$N[1558]=mn(255,blue+31*c01(r)+64*c01(g))
+$N[1562]=mn(255,4+34*h+244*(1-exp(-2.4*g))+49*c01(r));
+$N[1563]=mn(255,blue+31*c01(r)+64*c01(g))
 }
 function wdSpindle(u,v,dx,dy,i,j,px,w){
 const x=u-dx,y=v-dy,patch=vnoise(x/166,y/157,13105);
@@ -60447,6 +60485,194 @@ serousLining((0.5+atan2(b,a)/TAU)*n,dep,px,ep,i+j*31,TAU*r/n);return
 }
 gLab=SEROUS+'microcyst lumen';$N[4]=0.017+0.043*h2(i,j,4414)
 }
+const BX_TOOLS={
+core14:{kind:'core',w:1.6,len:20},core16:{kind:'core',w:1.2,len:20},core18:{kind:'core',w:0.9,len:18},
+stereotactic:{kind:'core',w:1.5,len:10},trephine:{kind:'core',w:2.4,len:20},
+punch:{kind:'punch',w:4,len:6.2},shave:{kind:'shave',w:1},
+forceps:{kind:'bite',w:2.6,len:1.3},cup:{kind:'bite',w:3.2,len:2},cervical:{kind:'bite',w:3.8,len:3},
+excision:{kind:'block',w:34,len:19}
+};
+const BX_GLASS=[75,25],BX_ROOM=[23.5,2.2,72.5,22.8];
+const BX_UP=4;
+function bxN(t,s){const i=floor(t);let f=t-i;f=f*f*(3-2*f);const a=h2(i,0,s);return a+(h2(i+1,0,s)-a)*f-0.5}
+function bxRag(t,s,k){return k*(0.085*bxN(t/1.9,s)+0.042*bxN(t/0.41,s+1)+0.02*bxN(t/0.11,s+2)+0.009*bxN(t/0.034,s+3))}
+function bxMax(a,b,k){const t=mx(0,k-abs(a-b));return mx(a,b)+t*t/(4*k)}
+function bxFace(p,i,v){
+const s=p.seed+50*i,t=v/p.w;
+return p.w*((0.9*h2(s,0,61)-0.45)*t+0.3*bxN(t*1.7,s+62)+0.13*bxN(t*5,s+63))+bxRag(v,s+64,1.5)
+}
+function bxEdge(p,u,v){
+const s=p.seed,k=p.kind;
+if(k==='core'){
+const a=abs(v),room=0.347*p.w-0.14;
+if(a<room&&u>p.u0+0.8*p.w&&u<p.u1-0.8*p.w)return a-room-0.05;
+const off=0.72*(bxN(u/4.3,s+5)+0.5),w=p.w*sqrt(1-off*off);
+const side=a-w/2-bxRag(u,s+(v<0?10:20),1)+0.3*mx(0,bxN(u/0.62,s+(v<0?14:24))-0.32)*p.w;
+return bxMax(side,mx(p.u0+bxFace(p,p.part,v)-u,u-p.u1-bxFace(p,p.part+1,v)),0.22*p.w)
+}
+if(k==='punch'){
+const side=abs(v)-p.w/2*(1-0.035*c01(u/p.len))-bxRag(u,s+(v<0?10:20),0.55);
+const base=u-p.len+0.55*bxN(v/1.1,s+30)+0.3*bxN(v/0.34,s+31)+bxRag(v,s+32,1);
+return mx(bxMax(side,base,0.25),-BX_UP-u)
+}
+if(k==='shave'){
+const t=abs(2*u/p.len-1),deep=t<1?p.w*Math.pow(1-Math.pow(t,2.4),0.75):-8*(t-1)*p.w;
+return mx(v-deep+0.1*p.w*bxN(u/0.9,s+30)+bxRag(u,s+31,0.7),mx(mx(-u,u-p.len)-0.03,-BX_UP-v))
+}
+if(k==='bite'){
+const a=p.w/2,b=p.len,q=atan2(v/a,u/b),r=u>0?hyp(v/a,u/b):abs(v)/a;
+return mx((r-1)*(u>0?mix(a,b,c01(u/b)):a)+0.065*p.w*bxN(q*2.1,s+30)+0.035*p.w*bxN(q*6.3,s+31)+bxRag(u+2*v,s+32,1.3),-1.15-u)
+}
+const a=p.w/2,b=p.len/2,f=Math.pow(Math.pow(abs(u)/a,3.2)+Math.pow(abs(v)/b,3.2),1/3.2);
+return (f-1)*mn(a,b)+0.3*bxN(atan2(v/b,u/a)*4.2,s+30)+bxRag(u-v,s+31,1)
+}
+function bxParts(q,n){
+const {kind,w,len}=BX_TOOLS[q.tool],dx=q.x1-q.x0,dy=q.y1-q.y0,l=mx(0.01,hyp(dx,dy));
+const seed=hi(Math.round(q.x0*100),Math.round(q.y0*100),Math.round(q.x1*100)*31+Math.round(q.y1*100))&0xffffff,R=k=>h2(seed,k,7);
+const p={kind,seed,n,w,len,x:q.x0,y:q.y0,c:dx/l,s:dy/l,turn:0,bow:0,gap:0,drop:0};
+if(kind==='core'){
+const size=mn(l,len),cuts=[0],breaks=size<7?0:size<13?(R(1)<0.35?1:0):R(1)<0.3?0:R(1)<0.8?1:2;
+for(let i=1;i<=breaks;i++)cuts.push(size*(i/(breaks+1)+0.34*(R(1+i)-0.5)));
+cuts.push(size);
+return cuts.slice(1).map((e,i)=>({...p,part:i,u0:l-size+cuts[i],u1:l-size+e,turn:0.07*(R(8+i)-0.5),bow:(R(12+i)-0.5)/26,gap:0.25+0.6*R(16+i),drop:0.5*(R(20+i)-0.5)}))
+}
+if(kind==='punch')return [{...p,len:mn(len,mx(1.5,l)),turn:PI/2+0.09*(R(1)-0.5)}];
+if(kind==='shave')return [{...p,len:l,turn:0.05*(R(1)-0.5),bow:(R(2)<0.5?-1:1)*(0.012+0.03*R(3))}];
+if(kind==='bite')return [{...p,turn:PI/2+0.5*(R(1)-0.5)}];
+return [{...p,x:q.x0+dx/2,y:q.y0+dy/2,c:1,s:0,w:mn(w,abs(dx)),len:mn(len,abs(dy)),turn:0.03*(R(1)-0.5)}]
+}
+$N[1554]=0;$N[1555]=0;
+function bxInto(p,X,Y){
+const a=X-p.X,b=Y-p.Y,t=a*p.tc+b*p.ts;
+$N[1554]=p.mu+t;$N[1555]=p.mv+b*p.tc-a*p.ts-p.bow*t*t/2
+}
+function bxOut(p,u,v){
+const t=u-p.mu,b=v-p.mv+p.bow*t*t/2;
+return [p.X+t*p.tc-b*p.ts,p.Y+t*p.ts+b*p.tc]
+}
+function bxSpan(p,seen){
+const k=p.kind,w=p.w/2;
+return k==='core'?[p.u0,p.u1,-w,w]:k==='punch'?[seen?-0.3:-BX_UP,p.len,-w,w]:k==='shave'?[0,p.len,seen?-0.3:-BX_UP,p.w]:
+k==='bite'?[seen?-0.6:-1.15,p.len,-w,w]:[-w,w,-p.len/2,p.len/2]
+}
+function bxBounds(p,[u0,u1,v0,v1],e){
+let a=1e9,b=1e9,c=-1e9,d=-1e9;
+for(let i=0;i<=8;i++)for(const v of [v0-e,v1+e]){const [X,Y]=bxOut(p,mix(u0-e,u1+e,i/8),v);a=mn(a,X);b=mn(b,Y);c=mx(c,X);d=mx(d,Y)}
+return [a,b,c,d]
+}
+function bxLay(samples){
+const pieces=[],rows=[];
+samples.forEach((q,n)=>{
+const parts=bxParts(q,n),core=parts[0].kind==='core';let w=0,top=0,low=0;
+for(const p of parts){
+const s=bxSpan(p,true);p.mu=(s[0]+s[1])/2;p.mv=(s[2]+s[3])/2;p.tc=cos(p.turn);p.ts=sin(p.turn);p.X=p.Y=0;
+const [a,b,c,d]=bxBounds(p,s,0);
+if(p.part)w+=p.gap;
+p.X=w-a;p.Y=p.drop;w+=c-a;top=mn(top,b+p.drop);low=mx(low,d+p.drop);pieces.push(p)
+}
+const r=rows[rows.length-1];
+if(r&&!core&&!r.core&&r.w+1.8+w<=BX_ROOM[2]-BX_ROOM[0]){for(const p of parts)p.X+=r.w+1.8;r.parts.push(...parts);r.w+=1.8+w;r.top=mn(r.top,top);r.low=mx(r.low,low)}
+else rows.push({core,parts,w,top,low})
+});
+const full=rows.reduce((h,r)=>h+r.low-r.top,0),gap=mn(2.4,(BX_ROOM[3]-BX_ROOM[1]-full)/mx(1,rows.length-1));
+let y=(BX_ROOM[1]+BX_ROOM[3]-full-gap*(rows.length-1))/2;
+for(const r of rows){
+const x=(BX_ROOM[0]+BX_ROOM[2]-r.w)/2+(r.core&&rows.length>1?1.8*(h2(r.parts[0].seed,3,5)-0.5):0);
+for(const p of r.parts){p.X+=x;p.Y+=y-r.top;p.box=bxBounds(p,bxSpan(p,false),0.3);p.seen=bxBounds(p,bxSpan(p,true),0)}
+y+=r.low-r.top+gap
+}
+return pieces
+}
+function bxFits(pieces){
+return pieces.every(p=>p.seen[0]>20.5&&p.seen[1]>0.3&&p.seen[2]<BX_GLASS[0]-0.3&&p.seen[3]<BX_GLASS[1]-0.3&&
+pieces.every(q=>q.n===p.n||p.seen[0]>=q.seen[2]||q.seen[0]>=p.seen[2]||p.seen[1]>=q.seen[3]||q.seen[1]>=p.seen[3]))
+}
+let bxNow=null,bxKey='';
+function setBiopsy(samples){
+const key=samples?JSON.stringify(samples):'';
+if(key===bxKey)return;
+bxKey=key;bxNow=samples?bxLay(samples):null
+}
+$N[1556]=0;$N[1557]=0;$N[1558]=0;
+function bxAt(p,X,Y){
+bxInto(p,X,Y);const u=$N[1554],v=$N[1555];
+$N[1556]=(p.x+u*p.c-v*p.s)*1000;$N[1557]=(p.y+u*p.s+v*p.c)*1000;
+$N[1558]=-1000*bxEdge(p,u,v);
+if($N[1558]<30&&$N[1558]>-30)$N[1558]+=5*(vnoise($N[1556]/15,$N[1557]/15,771)-0.5)+2.6*(vnoise($N[1556]/5.3,$N[1557]/5.3,772)-0.5)+1.1*(vnoise($N[1556]/1.9,$N[1557]/1.9,773)-0.5)
+}
+function bxFind(X,Y){
+for(const p of bxNow){const b=p.box;if(X<b[0]||X>b[2]||Y<b[1]||Y>b[3])continue;bxAt(p,X,Y);if($N[1558]>0)return p}
+return null
+}
+function bxEmpty(){return $N[1566]>200&&$N[1562]>247.4&&cR>249.4}
+function renderBiopsy(x0,y0,px,n,out){
+sectionLevel(px);
+for(let k=0,e=n*n*4;k<e;k+=4){out[k]=$N[1565];out[k+1]=$N[1566];out[k+2]=$N[1567];out[k+3]=255}
+const B=64,m=px*0.5+(px<CELL_PX?26:0),soft=mx(px,1.3),rim=$N[1566]>200?0.3*det(px,8,40):0;
+for(const p of bxNow){
+const b=p.box,i0=mx(0,floor((b[0]*1000-x0)/px)),i1=mn(n,Math.ceil((b[2]*1000-x0)/px)),j0=mx(0,floor((b[1]*1000-y0)/px)),j1=mn(n,Math.ceil((b[3]*1000-y0)/px));
+for(let bj=j0;bj<j1;bj+=B)for(let bi=i0;bi<i1;bi+=B){
+const ei=mn(i1,bi+B),ej=mn(j1,bj+B);let x=1e9,y=1e9,r=-1e9,l=-1e9,near=false;
+for(const j of [bj,(bj+ej)/2,ej])for(const i of [bi,(bi+ei)/2,ei]){
+bxAt(p,(x0+i*px)/1000,(y0+j*px)/1000);
+x=mn(x,$N[1556]);r=mx(r,$N[1556]);y=mn(y,$N[1557]);l=mx(l,$N[1557]);if($N[1558]>-B*px-60)near=true}
+if(!near)continue;
+cull((x-m)/1000,(y-m)/1000,(r+m)/1000,(l+m)/1000,px);
+const smp=plane().tsub?sampleS:sample;
+for(let j=bj;j<ej;j++)for(let i=bi;i<ei;i++){
+bxAt(p,(x0+(i+0.5)*px)/1000,(y0+(j+0.5)*px)/1000);
+const c=c01($N[1558]/soft+0.5),d=$N[1558];if(c===0)continue;
+smp($N[1556],$N[1557],px);if(bxEmpty())continue;
+if(rim&&d<42){const e=1+rim*sstep(42,4,d);cR=$N[1565]*Math.pow(cR/$N[1565],e);$N[1562]=$N[1566]*Math.pow($N[1562]/$N[1566],e);$N[1563]=$N[1567]*Math.pow($N[1563]/$N[1567],e)}
+const k=(j*n+i)*4;
+out[k]=$N[1565]+(cR-$N[1565])*c;out[k+1]=$N[1566]+($N[1562]-$N[1566])*c;out[k+2]=$N[1567]+($N[1563]-$N[1567])*c
+}
+}
+}
+}
+function bxCut(p){
+const [u0,u1,v0,v1]=bxSpan(p,false),h=p.kind==='block'?0.16:p.kind==='bite'?0.03:0.05,e=0.35,nx=Math.ceil((u1-u0+2*e)/h)+1,ny=Math.ceil((v1-v0+2*e)/h)+1;
+const f=k=>bxEdge(p,u0-e+k%nx*h,v0-e+floor(k/nx)*h),lines=contour(f,nx,ny,u0-e,v0-e,h,(val,st)=>{for(let k=0;k<nx*ny;k+=2)if(val(k)<0&&(val(k-1)>0||val(k+1)>0))st.push(k,k-1,k-nx,k-nx-1)});
+const P=thin(lines.sort((a,b)=>b.length-a.length)[0]||[0,0],0.005),out=[];
+for(let i=0;i<P.length;i+=2)out.push([p.x+P[i]*p.c-P[i+1]*p.s,p.y+P[i]*p.s+P[i+1]*p.c,p.kind==='punch'&&P[i]<-0.5||p.kind==='shave'&&P[i+1]<-0.5||p.kind==='bite'&&P[i]<-0.7]);
+return out
+}
+function bxSkin(X,Y){
+const P=plane();let d=sdf(P.body,X,Y);
+if(P.sub)d=subOut(P.sub,X,Y,d);
+for(const L of [P.more,P.apps])if(L)for(const a of L)if((a.sex===undefined||a.sex===gSex)&&X>a.x0-9&&X<a.x1+9&&Y>a.y0-9&&Y<a.y1+9)d=mn(d,sdf(a.sh,X,Y));
+return d
+}
+function bxSurface(skin,X,Y,reach){
+let inside=null;
+if(skin){
+if(gPl===2)return null;
+inside=(x,y)=>bxSkin(x,y)<0
+}else{
+sectionLevel(16);cull(X-reach-2,Y-reach-2,X+reach+2,Y+reach+2,16);
+const smp=plane().tsub?sampleS:sample;
+inside=(x,y)=>{smp(x*1000,y*1000,16);return gOrg==='Glass'?null:!($N[1562]>247.4&&cR>249.4)}
+}
+const wall=(x,y)=>{
+let u=0,v=0;const s=(skin?1.6:1)/7;
+for(let j=-7;j<=7;j++)for(let i=-7;i<=7;i++)if(i*i+j*j<=49){const q=inside(x+i*s,y+j*s);if(q===true){u+=i;v+=j}else if(q===false){u-=i;v-=j}}
+const l=hyp(u,v);
+return l<150?null:[x,y,x+u/l,y+v/l]
+};
+const n=64,step=skin?0.25:0.1,was=new Array(n).fill(inside(X,Y)),tried=[];
+for(let r=step;r<=reach;r+=step)for(let i=0;i<n;i++){
+const c=cos(TAU*i/n),s=sin(TAU*i/n),q=inside(X+r*c,Y+r*s),old=was[i];was[i]=q;
+if(q===null||old===null||q===old)continue;
+let a=r-step,b=r;
+for(let k=0;k<6;k++){const t=(a+b)/2;if(inside(X+t*c,Y+t*s)===old)a=t;else b=t}
+const x=X+b*c,y=Y+b*s;
+if(tried.some(p=>hyp(p[0]-x,p[1]-y)<0.35))continue;
+const w=wall(x,y);
+if(w)return w;
+tried.push([x,y]);if(tried.length>90)return null
+}
+return null
+}
 function fapFundus(t,v,px){
 const c=t>0?22207.5:t< -18000?-18832.5:-17257.5,
 a=t>0?270:t< -18000?360:540,u=t-c,edge=a-abs(u);
@@ -60544,7 +60770,7 @@ if(fapProfileFits(u,v,r))return mx(5.6-$N[14],$N[7]-62);
 const t=(u-17*sin(v/148))/0.8,g=v-12*cos(t/121);
 return mn(478-g,r.neck?fapWall(t,g,r):g-478+fapCore(t-r.start-r.width/2,r))*0.58
 }
-$N[1554]=0;$N[1555]=0;$N[1556]=0;
+$N[1559]=0;$N[1560]=0;$N[1561]=0;
 function fapWall(t,g,r){
 const w=r.width/2,u=r.flip*(t-r.start-w),b=w*0.25,R=w-b,
 v=-g-b-r.neck,side=u<0?-1:1;
@@ -60561,16 +60787,16 @@ const a=w-abs(u);
 d=hyp(a,b+g)-b;
 arc=side*((R-205)*PI/2+r.neck+(b+205)*atan2(g+b,a))
 }
-$N[1554]=d;$N[1555]=length;$N[1556]=arc;
+$N[1559]=d;$N[1560]=length;$N[1561]=arc;
 return d-length
 }
 function fapHead(x,y,px,t,g,r){
 const core=fapWall(t,g,r);
-if($N[1554]<0)return false;
+if($N[1559]<0)return false;
 if(core>0){fapProfiles(x,y,px,t,g,r);return true}
 const total=r.width*PI/4+r.neck,end=178*Math.round(total/178),
-arc=$N[1556]*end/total;
-adenomaGlands(x,y,px,$N[1554],arc,$N[1555],sstep(0,270,end-abs(arc)),arc<0?-end:end);
+arc=$N[1561]*end/total;
+adenomaGlands(x,y,px,$N[1559],arc,$N[1560],sstep(0,270,end-abs(arc)),arc<0?-end:end);
 return true
 }
 const casesById=pathologyLibrary(),pathologies=[...casesById.values()];
@@ -60632,10 +60858,10 @@ swellSelect()
 function pathOn(id){
 return activeDisease!==null&&(activeDisease.id===id||!!activeDisease.members&&activeDisease.members.includes(id))}
 const BUILD=[buildCoronal,buildSagittal,buildTransverse];
-let gPl=0,cR=0;$N[1557]=0;$N[1558]=0;
-$N[1559]=0;
+let gPl=0,cR=0;$N[1562]=0;$N[1563]=0;
+$N[1564]=0;
 let gWs=null;
-$N[1560]=247;$N[1561]=246;$N[1562]=249;
+$N[1565]=247;$N[1566]=246;$N[1567]=249;
 const tc=[];let tcN=0;
 function stripIndex(all){
 const strips=new Map();
@@ -60679,16 +60905,16 @@ if(v<e||n===0||m<sh.band)return true;
 hw/=2;hh/=2;n--;
 return near(sh,cx-hw,cy-hh,hw,hh,e,n)||near(sh,cx+hw,cy-hh,hw,hh,e,n)||near(sh,cx-hw,cy+hh,hw,hh,e,n)||near(sh,cx+hw,cy+hh,hw,hh,e,n)}
 const tOutline=[],tApp=[];
-$N[1563]=0;
+$N[1568]=0;
 function cullOutlines(L,apps,x0,y0,x1,y1){
 if(L)for(let i=0;i<L.length;i++){const a=L[i];
 if((a.sex===undefined||a.sex===gSex)&&x1>=a.x0-1&&x0<=a.x1+1&&y1>=a.y0-1&&y0<=a.y1+1){
-tOutline[$N[1563]]=a;tApp[$N[1563]++]=apps?i+1:0}}}
+tOutline[$N[1568]]=a;tApp[$N[1568]++]=apps?i+1:0}}}
 function cull(x0,y0,x1,y1,px){
 const P=plane(),index=activeDisease?caseIndex(P,activeDisease):P.normalIndex,
 L=y1-y0<=32?(index.strips.get(floor(y0/32))||emptyStrip):index.all,
 cx=(x0+x1)/2,cy=(y0+y1)/2,hw=(x1-x0)/2,hh=(y1-y0)/2,R=1.415*hyp(hw,hh);tcN=0;
-$N[1563]=0;cullOutlines(P.more,false,x0,y0,x1,y1);cullOutlines(P.apps,true,x0,y0,x1,y1);
+$N[1568]=0;cullOutlines(P.more,false,x0,y0,x1,y1);cullOutlines(P.apps,true,x0,y0,x1,y1);
 for(let i=0;i<L.length;i++){const o=L[i];if(o.sex!==undefined&&o.sex!==gSex)continue;if(o.x1>=x0&&o.x0<=x1&&o.y1>=y0&&o.y0<=y1){
 if(!near(o.sh,cx,cy,hw,hh,o.ext,3))continue;
 if(o.tcl)o.tcl(o,cx,cy,R,px);
@@ -60698,7 +60924,7 @@ P.tsub=null;const SB=P.sub;if(SB)for(let i=0;i<SB.length;i++){const a=SB[i];if(a
 function inAny(L,X,Y,d){const t=d<0?d:0;for(let k=0;k<L.length;k++){const j=L[k];if(j.sex!==undefined&&j.sex!==gSex||j.bx&&(X<j.bx[0]||Y<j.bx[1]||X>j.bx[2]||Y>j.bx[3]))continue;const f=sdf(j.sh||j,X,Y);if(f<t&&(!j.tie||f<t-j.tie))return true}return false}
 function claims(u,X,Y){if(u.sex!==undefined&&u.sex!==gSex)return false;const d=sdf(u.sh,X,Y);return d<(u.uR||u.ext)&&!(u.join&&d>-(u.jm||0)&&inAny(u.join,X,Y,d))}
 function tissueAt(x,y,px,dB,app,P){
-const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[1559]=dB;
+const X=x/1000,Y=y/1000,deep=dB<-1.2;$N[1564]=dB;
 for(let i=0;i<tcN;i++){const o=tc[i];if(((o.app|0)!==app&&!o.any)||(!deep&&!o.open))continue;
 const d=sdf(o.sh,X,Y);if(d<o.ext){
 if(o.join&&d>-(o.jm||0)&&inAny(o.join,X,Y,d))continue;
@@ -60713,9 +60939,9 @@ const ds=sdf(a.sh,X,Y);gWs=a;return w>=1?ds:dB+(ds-dB)*w}return dB}
 function sample(x,y,px){
 $N[1]=x;$N[2]=y;gP=px;$N[3]=0;$N[4]=0;oR=0;$N[5]=0;$N[6]=0;$N[859]=0;oMarker=0;gOrg='Glass';gLab='';cellEdge=cellTry;obEdge=false;$N[128]=0;
 const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
-for(let i=0;i<$N[1563];i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
+for(let i=0;i<$N[1568];i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
 const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
-if(dB>=e){cR=$N[1560];$N[1557]=$N[1561];$N[1558]=$N[1562];return}
+if(dB>=e){cR=$N[1565];$N[1562]=$N[1566];$N[1563]=$N[1567];return}
 tissueAt(x,y,px,dB<0?dB:0,app,P);
 if(cellWait){settleCell(sample,x,y,px);return}
 if($N[3]<0)$N[3]=0;if($N[4]<0)$N[4]=0;
@@ -60723,18 +60949,18 @@ if(secDetail)sectionStain(x,y);
 if(stainMode)specialColor(x,y,px);
 else{
 cR=250*exp(-(0.65*$N[3]+0.045*$N[4]+0.06*oR+$N[5]+0.10*$N[6]));
-$N[1557]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*oR+$N[5]+0.35*$N[6]));
-$N[1558]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*oR+$N[5]+0.85*$N[6]));
+$N[1562]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*oR+$N[5]+0.35*$N[6]));
+$N[1563]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*oR+$N[5]+0.85*$N[6]));
 }
-if(dB>-e){const c=0.5-dB/(2*e);cR=$N[1560]+(cR-$N[1560])*c;$N[1557]=$N[1561]+($N[1557]-$N[1561])*c;$N[1558]=$N[1562]+($N[1558]-$N[1562])*c}
+if(dB>-e){const c=0.5-dB/(2*e);cR=$N[1565]+(cR-$N[1565])*c;$N[1562]=$N[1566]+($N[1562]-$N[1566])*c;$N[1563]=$N[1567]+($N[1563]-$N[1567])*c}
 }
 function sampleS(x,y,px){
 $N[1]=x;$N[2]=y;gP=px;$N[3]=0;$N[4]=0;oR=0;$N[5]=0;$N[6]=0;$N[859]=0;oMarker=0;gOrg='Glass';gLab='';cellEdge=cellTry;obEdge=false;$N[128]=0;
 const P=PL[gPl],X=x/1000,Y=y/1000,e=px/2000;let dB=sdf(P.body,X,Y),app=0;gWs=null;
 dB=subOut(P.tsub,X,Y,dB);
-for(let i=0;i<$N[1563];i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
+for(let i=0;i<$N[1568];i++){const a=tOutline[i];if(X<a.x0-1||X>a.x1+1||Y<a.y0-1||Y>a.y1+1)continue;
 const ds=sdf(a.sh,X,Y);if(ds<dB){dB=ds;app=tApp[i]}}
-if(dB>=e){cR=$N[1560];$N[1557]=$N[1561];$N[1558]=$N[1562];return}
+if(dB>=e){cR=$N[1565];$N[1562]=$N[1566];$N[1563]=$N[1567];return}
 tissueAt(x,y,px,dB<0?dB:0,app,P);
 if(cellWait){settleCell(sampleS,x,y,px);return}
 if($N[3]<0)$N[3]=0;if($N[4]<0)$N[4]=0;
@@ -60742,12 +60968,13 @@ if(secDetail)sectionStain(x,y);
 if(stainMode)specialColor(x,y,px);
 else{
 cR=250*exp(-(0.65*$N[3]+0.045*$N[4]+0.06*oR+$N[5]+0.10*$N[6]));
-$N[1557]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*oR+$N[5]+0.35*$N[6]));
-$N[1558]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*oR+$N[5]+0.85*$N[6]));
+$N[1562]=248*exp(-(0.70*$N[3]+0.85*$N[4]+0.82*oR+$N[5]+0.35*$N[6]));
+$N[1563]=250*exp(-(0.29*$N[3]+0.47*$N[4]+0.70*oR+$N[5]+0.85*$N[6]));
 }
-if(dB>-e){const c=0.5-dB/(2*e);cR=$N[1560]+(cR-$N[1560])*c;$N[1557]=$N[1561]+($N[1557]-$N[1561])*c;$N[1558]=$N[1562]+($N[1558]-$N[1562])*c}
+if(dB>-e){const c=0.5-dB/(2*e);cR=$N[1565]+(cR-$N[1565])*c;$N[1562]=$N[1566]+($N[1562]-$N[1566])*c;$N[1563]=$N[1567]+($N[1563]-$N[1567])*c}
 }
 function renderTile(x0,y0,px,n,out){
+if(bxNow)return renderBiopsy(x0,y0,px,n,out);
 sectionLevel(px>250?px*0.5:px);
 {
 const P=plane(),cx=(x0+n*px*0.5)/1000,cy=(y0+n*px*0.5)/1000,rad=n*px*0.7072/1000+P.body.h;let far=sdf(P.body,cx,cy)>rad;
@@ -60755,18 +60982,28 @@ for(let i=0;far&&i<P.apps.length;i++){const a=P.apps[i];if(a.sex!==undefined&&a.
 if(P.more)for(let i=0;far&&i<P.more.length;i++){const a=P.more[i];if(a.sex!==undefined&&a.sex!==gSex)continue;if(sdf(a.sh,cx,cy)<=rad+a.sh.h)far=false}
 if(P.sub)for(let i=0;far&&i<P.sub.length;i++){const a=P.sub[i];
 if(a.sh?sdf(a.sh,cx,cy)<=rad+a.sh.h:cx+rad>=a.x0&&cx-rad<=a.x1&&cy+rad>=a.y0&&cy-rad<=a.y1)far=false}
-if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=$N[1560];out[k+1]=$N[1561];out[k+2]=$N[1562];out[k+3]=255}return}
+if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=$N[1565];out[k+1]=$N[1566];out[k+2]=$N[1567];out[k+3]=255}return}
 }
 const m=px*0.5+(px<CELL_PX?26:0);cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);
 const ss=px>250?2:1,smp=plane().tsub?sampleS:sample;let k=0;
 for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-if(ss===1){smp(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=$N[1557];out[k+2]=$N[1558]}
-else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){smp(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=$N[1557];b+=$N[1558]}
+if(ss===1){smp(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=$N[1562];out[k+2]=$N[1563]}
+else{let r=0,g=0,b=0;const q=px/ss;for(let b2=0;b2<ss;b2++)for(let a=0;a<ss;a++){smp(x0+i*px+(a+0.5)*q,y0+j*px+(b2+0.5)*q,q);r+=cR;g+=$N[1562];b+=$N[1563]}
 out[k]=r/(ss*ss);out[k+1]=g/(ss*ss);out[k+2]=b/(ss*ss)}
 out[k+3]=255;k+=4}
 }
-function identify(x,y,px){bsProjection=null;sectionLevel(px);cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);return {organ:gOrg,part:gLab,projected:bsProjection,rgb:[cR,$N[1557],$N[1558]]}}
-const API={renderTile,identify,setPathology,setStain,pathologies,stains,
+function identify(x,y,px){
+bsProjection=null;sectionLevel(px);
+if(bxNow){
+if(!bxFind(x/1000,y/1000))return {organ:'Glass',part:'',projected:null,rgb:[$N[1565],$N[1566],$N[1567]]};
+x=$N[1556];y=$N[1557]
+}
+cull(x/1000-1,y/1000-1,x/1000+1,y/1000+1,px);(plane().tsub?sampleS:sample)(x,y,px);
+if(bxNow&&gLab==='Lumen'&&bxEmpty()){gOrg='Glass';gLab=''}
+return {organ:gOrg,part:gLab,projected:bsProjection,rgb:[cR,$N[1562],$N[1563]]}}
+const API={renderTile,identify,setPathology,setStain,setBiopsy,pathologies,stains,
+biopsy:{tools:BX_TOOLS,glass:BX_GLASS,lay:bxLay,fits:bxFits,cut:bxCut,surface:bxSurface,into:function(p,X,Y){bxAt(p,X,Y);return $N[1558]>0?[$N[1556]/1000,$N[1557]/1000]:null},
+out:function(p,x,y){const a=x-p.x,b=y-p.y,u=a*p.c+b*p.s,v=b*p.c-a*p.s;return bxEdge(p,u,v)<0?bxOut(p,u,v):null}},
 setSex:function(v){v=v?1:0;if(v!==gSex){gSex=v;cellForget()}},
 setPlane:function(v){v=v===1?1:v===2?2:0;if(v!==gPl){gPl=v;cellForget()}},
 planes:['Coronal','Sagittal','Transverse']};
@@ -60778,13 +61015,16 @@ return API;}
 'use strict';
 const cv=document.getElementById('view'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-const SLS=[{x0:-370,y0:-300,x1:370,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:86}];   // glass slide per section plane, mm
-const PLN=['CORONAL','SAGITTAL','TRANSVERSE'],PLSUB=['HUMAN · WHOLE MOUNT','HUMAN · HEAD AND TRUNK','BRAINSTEM, CORD, MUSCLE'],PLT=['Coronal section','Sagittal section','Transverse · Brainstem, Cord and Muscle'];
+const SLS=[{x0:-370,y0:-300,x1:370,y1:1790},{x0:-245,y0:-200,x1:235,y1:1040},{x0:-7,y0:-34,x1:95,y1:86},{x0:0,y0:0,x1:75,y1:25}];   // glass slide per section plane, mm, and that of a biopsy
+const PLN=['CORONAL','SAGITTAL','TRANSVERSE'],PLSUB=['HUMAN · WHOLE MOUNT','HUMAN · HEAD AND TRUNK','BRAINSTEM, CORD, MUSCLE'],PLT=['Coronal section','Sagittal section','Transverse · Brainstem, Cord and Muscle','Biopsy'];
 const TILE=256,P0=4096;                              // level 0 is 4.096 mm per pixel
 // The finest view, um per CSS pixel, and the finest level of tiles. The electron microscope goes about a hundred times closer.
 const finest=(mode=stain)=>mode==='em'?0.0013:0.11,deepest=(mode=stain)=>mode==='em'?22:15;
 const small=()=>innerWidth<=760,bare=()=>document.body.classList.contains('bare');
-let SL=SLS[0],plane=0,sex=0;                         // sex: 0 female, 1 male
+let SL=SLS[0],plane=0,sex=0;                         // sex: 0 female, 1 male. Plane 3 is the slide of a biopsy
+let biopsy=null;                                     // see src/viewer/biopsy.js. It stays while the reader looks at the place it came from
+// The section that the tissue on view was cut from, and the slide on which a tour stop is shown.
+const section=()=>plane===3?biopsy.pl:plane,planeOf=st=>st.biopsy?3:st.pl|0;
 let dpr=1,W=0,H=0;
 const view={x:0,y:(SL.y0+SL.y1)*500,s:2400,fit:true}; // centre (um), um per CSS pixel
 // The engine exposes the case catalogue without setting up any anatomy.
@@ -60809,10 +61049,11 @@ let highPerformance=false;
 const cacheLimit=()=>highPerformance?Math.max(600,MAXT):MAXT;
 // Keep only the normal overviews permanently. Other cases share the bounded
 // LRU cache. Their current coarse tiles still belong to the active plan.
-const pinned=k=>k.endsWith('/')&&k.charCodeAt(1)===47&&k.charCodeAt(0)<51;   // levels 0 to 2
+const pinned=k=>k.endsWith('/')&&k.charCodeAt(1)===47&&k.charCodeAt(0)<51&&!k.includes('~');   // levels 0 to 2
 // Share a tile only when its entire footprint is in a common region. Allow for the different
 // hair zones as well as the breast, bowel and pelvis. This applies to every fallback level too.
 function sharedTile(L,tx,ty,pl){
+  if(pl===3)return true;   // its key holds the anatomy
   // The tile key also tells workers which anatomy to draw. A male-only
   // lesion can affect an otherwise shared region, such as a rib.
   if(renderPath&&(caseView||caseLinks.get(pathology))?.sex!==undefined)return false;
@@ -60820,7 +61061,7 @@ function sharedTile(L,tx,ty,pl){
   const w=TILE*P0/Math.pow(2,L),top=ty*w,bottom=top+w;
   return bottom<=90000||pl===0&&(top>=1280000||
     top>=260000&&bottom<=740000&&tx*w>=-150000&&(tx+1)*w<=150000)}
-function tkey(L,tx,ty,sx=sex,pl=plane,mode=stain){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+pl+'/'+renderPath+(mode?'/'+mode:'')}
+function tkey(L,tx,ty,sx=sex,pl=plane,mode=stain){return L+'/'+tx+'/'+ty+'/'+(sx&&!sharedTile(L,tx,ty,pl)?1:0)+'/'+(pl===3?'3~'+biopsy.pl+biopsy.sex+'~'+biopsy.text:pl)+'/'+renderPath+(mode?'/'+mode:'')}
 function trimCache(){
   const limit=cacheLimit();
   if(cache.size-nPin<=limit)return;
@@ -60840,7 +61081,8 @@ function touch(key){const v=cache.get(key);if(v){cache.delete(key);cache.set(key
 // Workers do all the computing: tiles, and the questions the page asks (what is under the pointer, where a tour stop's subject is, the overview
 // picture). The page's own thread never builds the anatomy, so it never stalls; it only falls back to doing so where workers cannot be started.
 const workers=[],pins=[];let wanted=[],askN=0;const asks=new Map();
-function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L);return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:+p[3],plane:+p[4],path:p[5],stain:p[6]||''}}
+function tileJob(key){const p=key.split('/'),L=+p[0],px=P0/Math.pow(2,L),[pl,from,text]=p[4].split('~');
+  return {key,x0:+p[1]*TILE*px,y0:+p[2]*TILE*px,px,n:TILE,sex:from?+from[1]:+p[3],plane:from?+from[0]:+pl,path:p[5],stain:p[6]||'',biopsy:from?readSamples(text):null}}
 function onTile(key,buf){   // the tile stays marked as in progress until its bitmap is in the cache, or a redraw in between would ask for it again
   const img=new ImageData(new Uint8ClampedArray(buf),TILE,TILE);
   if(window.createImageBitmap)createImageBitmap(img).then(b=>put(key,b),()=>fallbackPut(key,img));else fallbackPut(key,img);
@@ -60866,10 +61108,11 @@ function locateIn(E,st){
   return [st.x,st.y];
 }
 function answerQ(E,j){
-  E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);
+  E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);E.setBiopsy(j.biopsy||null);
   // Use H&E for the navigator and for labels unless the stain reveals
   // an otherwise invisible structure, such as an acid-fast bacillus.
   E.setStain(j.stain||'');
+  if(j.touch)return {id:j.id,at:j.touch.map(([x,y])=>E.biopsy.surface(j.skin,x,y,j.reach))};   // where an instrument meets the skin or a lining
   if(j.samples){
     const samples=[];
     for(let i=0;i<j.samples.length;i+=2){
@@ -60888,7 +61131,7 @@ function answerQ(E,j){
 function workerMain(E){
   self.onmessage=function(e){const j=e.data;
     if(j.warm!==undefined){E.setPlane(j.warm);E.identify(0,0,1e5);if(j.prepare)self.postMessage({ready:true})}
-    else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);E.setStain(j.stain);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
+    else if(j.key!==undefined){E.setPlane(j.plane);E.setSex(j.sex);E.setPathology(j.path);E.setStain(j.stain);E.setBiopsy(j.biopsy);const o=new Uint8ClampedArray(j.n*j.n*4);E.renderTile(j.x0,j.y0,j.px,j.n,o);self.postMessage({key:j.key,buf:o.buffer},[o.buffer])}
     else{const r=answerQ(E,j);self.postMessage(r,r.buf?[r.buf]:[])}};
 }
 const performanceTitle=$('performance').title;
@@ -60935,7 +61178,7 @@ function configureWorkers(){
         workers.splice(workers.indexOf(w),1);retireWorker(w);performanceHint()
       };
       workers.push(w);
-      if(w.preparing)w.postMessage({warm:plane,prepare:true})
+      if(w.preparing)w.postMessage({warm:section(),prepare:true})
     }
   }catch(err){ /* Keep any workers already started. Fall back only if none survived. */ }
   finally{if(url)URL.revokeObjectURL(url)}
@@ -60943,7 +61186,7 @@ function configureWorkers(){
 // a question goes to a worker that is free, or else waits behind the one tile a busy worker has in progress
 function sendAsk(a){a.w=workers.find(w=>!w.busy)||workers[0];
   if(a.w)a.w.postMessage(a.msg);else{asks.delete(a.msg.id);a.res(answerQ(eng,a.msg))}}
-function ask(msg){return new Promise(res=>{msg.id=++askN;msg.path??=renderPath;const a={msg,res,w:null};asks.set(msg.id,a);sendAsk(a)})}
+function ask(msg){return new Promise(res=>{msg=fromSection(msg);msg.id=++askN;msg.path??=renderPath;const a={msg,res,w:null};asks.set(msg.id,a);sendAsk(a)})}
 const warmed=new Set();
 function warmPlane(p){if(warmed.has(p))return;warmed.add(p);for(const w of workers)w.postMessage({warm:p});setTimeout(locateAll,1500,p)}
 let slowTimer=0;
@@ -60963,9 +61206,9 @@ function pump(){
       if(!key)break;inflight.add(key);w.busy=true;w.key=key;w.postMessage(tileJob(key))}
   }else if(!slowTimer){ // no workers: render on the main thread, one tile per tick
     slowTimer=setTimeout(()=>{slowTimer=0;let key;while(wanted.length){const k=wanted.shift();if(!cache.has(k)&&!inflight.has(k)){key=k;break}}
-      if(key){inflight.add(key);const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.setPathology(j.path);eng.setStain(j.stain);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
+      if(key){inflight.add(key);const j=tileJob(key),o=new Uint8ClampedArray(TILE*TILE*4);eng.setPlane(j.plane);eng.setSex(j.sex);eng.setPathology(j.path);eng.setStain(j.stain);eng.setBiopsy(j.biopsy);eng.renderTile(j.x0,j.y0,j.px,TILE,o);onTile(key,o.buffer)}pump()},0)}
 }
-function setPins(){pins.length=0;for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow(2,L);for(let ty=Math.floor(SL.y0*1000/tw);ty*tw<SL.y1*1000;ty++)for(let tx=Math.floor(SL.x0*1000/tw);tx*tw<SL.x1*1000;tx++)pins.push(tkey(L,tx,ty))}}
+function setPins(){pins.length=0;if(plane!==3)for(let L=0;L<=2;L++){const tw=TILE*P0/Math.pow(2,L);for(let ty=Math.floor(SL.y0*1000/tw);ty*tw<SL.y1*1000;ty++)for(let tx=Math.floor(SL.x0*1000/tw);tx*tw<SL.x1*1000;tx++)pins.push(tkey(L,tx,ty))}}
 
 // ---------- drawing ----------
 let dirty=true,countDirty=false,flight=null,dest=null;
@@ -60993,7 +61236,7 @@ function draw(){
   const sd=view.s/dpr,cw=cv.width,ch=cv.height,now=performance.now();
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cw,ch);   // the stage around the slide is the page behind the canvas
   const X=mm=>(mm*1000-view.x)/sd+cw/2,Y=mm=>(mm*1000-view.y)/sd+ch/2;
-  const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000,(SL.x1-SL.x0)*30)/sd;   // corners in proportion on a small slide
+  const sx0=X(SL.x0),sy0=Y(SL.y0),sx1=X(SL.x1),sy1=Y(SL.y1),rad=Math.min(14000,(SL.x1-SL.x0)*(plane===3?16:30))/sd;   // corners in proportion on a small slide
   // slide glass with a soft drop shadow; when the view lies wholly inside the slide there is no edge to draw and nothing to clip
   const glass=stain==='polarized'||stain.endsWith('-fish')||eng.stains.get(stain).dark?'#07090d':stain==='urate'?'#c12a73':'#f7f6f9';
   const edge=sx0>-60*dpr||sy0>-60*dpr||sx1<cw+60*dpr||sy1<ch+60*dpr;
@@ -61007,6 +61250,7 @@ function draw(){
   tilesFor(view,L,list,0,0);
   const used=new Set(),use=k=>{const v=touch(k);if(v)used.add(k);return v};   // stand-in tiles this picture is drawn from
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  biopsies.hold(X,Y);
   for(const t of list){
     const tx=t[2],ty=t[3],dx0=Math.round(tx*ts+ox),dy0=Math.round(ty*ts+oy),dx1=Math.round((tx+1)*ts+ox),dy1=Math.round((ty+1)*ts+oy);
     const bmp=touch(t[0]);
@@ -61023,7 +61267,7 @@ function draw(){
         if(gb){const fx=Math.round(gx*q+ox),fy=Math.round(gy*q+oy);ctx.drawImage(gb,fx,fy,Math.round((gx+1)*q+ox)-fx,Math.round((gy+1)*q+oy)-fy)}}}
   }
   ctx.restore();
-  drawLabel(X,Y,sd);drawLevels(X,Y);quiz.draw(X,Y);
+  drawLabel(X,Y,sd);biopsies.draw(X,Y,glass);drawLevels(X,Y);quiz.draw(X,Y);
   if(lvOn&&atStop&&tour[cur].nodes)drawNodeKeys(X,Y,tour[cur]);
   // A cold switch can leave just the slide glass until the first matching tile arrives.
   const note=$('switching');
@@ -61067,6 +61311,8 @@ function draw(){
 }
 let missing=0;
 function labelScale(){return Math.min(1,(SL.x1-SL.x0)/660)}
+// The label lies across the top of a section and at the left end of the slide of a biopsy. x and y in mm
+const onLabel=(x,y)=>plane===3?x<20.5:y<SL.y0+250*labelScale();
 // ---------- level markers ----------
 // On the sagittal section, and for the muscle on the coronal one, a line marks each level that the transverse slide shows; on the transverse slide each
 // section carries its name.
@@ -61121,6 +61367,7 @@ function drawNodeKeys(X,Y,st){
     ctx.fillStyle='#fffaf8';ctx.fillText(code,c,b+0.5)}
   ctx.restore()}
 function drawLabel(X,Y,sd){
+  if(plane===3)return drawBiopsyLabel(X,Y,1000/sd);
   const f=labelScale(),k=1000/sd*f;if(Y(SL.y0+250*f)<0||k<0.08)return;
   ctx.save();ctx.setTransform(k,0,0,k,X((SL.x0+SL.x1)/2),Y(SL.y0));
   ctx.fillStyle='#fffdf6';ctx.strokeStyle='rgba(60,50,80,.25)';ctx.lineWidth=1.2;
@@ -61131,6 +61378,21 @@ function drawLabel(X,Y,sd){
   ctx.fillText(PLSUB[plane],-272,134);ctx.fillText(PLN[plane]+' · '+eng.stains.get(stain).name+(stain==='em'?' · 70 nm':' · 4 µm'),-272,170,405);
   ctx.fillStyle='#8a8198';ctx.font='400 21px "IBM Plex Mono",Menlo,monospace';ctx.fillText('blocks 0 · knives 0 · scanner none',-272,208);
   ctx.fillStyle='#2b2438';ctx.translate(148.2,38.4);ctx.fill(QRP);   // four modules of clear card on every side
+  ctx.restore();
+}
+// The slide of a biopsy has its label at one end. Its number comes from the samples, so that the same biopsy always has the same one.
+function drawBiopsyLabel(X,Y,k){
+  if(X(20)<0||k<2.5)return;
+  const ink='#2b2438',text=(t,y,font,color=ink)=>{ctx.fillStyle=color;ctx.font=font+' "IBM Plex Mono",Menlo,monospace';ctx.fillText(t,1.9,y,16.8)};
+  const [{kind}]=biopsy.pieces,what={core:'NEEDLE CORE',punch:'PUNCH',shave:'SHAVE',bite:'FORCEPS',block:'EXCISION'}[kind];
+  ctx.save();ctx.setTransform(k,0,0,k,X(0),Y(0));
+  ctx.fillStyle='#fffdf6';ctx.strokeStyle='rgba(60,50,80,.25)';ctx.lineWidth=.08;
+  ctx.beginPath();ctx.roundRect(1,1.2,18.6,22.6,.7);ctx.fill();ctx.stroke();
+  text('FABLE-26-'+(1000+textHash(biopsy.text)%9000),4.3,'600 2.2px');
+  text(asking?'SITE WITHHELD':(biopsy.organ||'').trim().toUpperCase()||'BIOPSY',7.2,'500 1.6px');
+  text(biopsy.samples.some(q=>biopsy.samples[0].tool!==q.tool)?'BIOPSIES':what+(biopsy.samples.length>1?' × '+biopsy.samples.length:''),9.5,'500 1.35px');
+  text(eng.stains.get(stain).name+(stain==='em'?' · 70 nm':' · 4 µm'),11.5,'500 1.35px');
+  ctx.fillStyle=ink;ctx.translate(1.9,13);ctx.scale(.072,.072);ctx.fill(QRP);
   ctx.restore();
 }
 // The code on the label is a real one: a QR code (version 3, error correction M) that reads https://www.drdoubleb.com/histosapiens, this page's
@@ -61192,7 +61454,7 @@ function objective(m){
   const v=dest||view;stopFlight();
   if(m==='fit'||m==='-'&&v.fit){home();return}
   const s=Math.min(m==='+'?v.s/2:m==='-'?Math.min(v.s*2,fitS()):stain==='em'?ONSCREEN/PRINTS[m]:10/+m,quizBounds?.s||Infinity);
-  const [x,y]=v.fit?focusFromFit[plane]:[v.x,v.y];
+  const [x,y]=v.fit?plane===3?[biopsy.pieces[0].X*1000,biopsy.pieces[0].Y*1000]:focusFromFit[plane]:[v.x,v.y];
   flyTo(x,y,s)}
 function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   pauseInspection();
@@ -61201,17 +61463,19 @@ function resize(){nextUp=null;dpr=Math.min(small()?1.5:2,window.devicePixelRatio
   const vt=cv.width*cv.height/(TILE*TILE);
   MAXT=Math.round(Math.max(small()?200:240,Math.min(small()?260:900,vt*(small()?6:4.5)),vt*2.5));
   if(highPerformance){if(small())setPerformance(false);else performanceHint()}
-  if(view.fit)fitNow();else clampView();dirty=true;if(atStop)planNext()}
+  if(view.fit)fitNow();else clampView();dirty=true;biopsies.place();if(atStop)planNext()}
 // change the section plane and/or the anatomy; tiles are keyed by both, so those already computed stay available for switching back
-function setMode(nsex,npl){
-  nsex=nsex?1:0;npl=npl===2?2:npl?1:0;if(nsex===sex&&npl===plane)return;
+// Leaving a biopsy puts it away, unless this is a look at the place it came from (keep).
+function setMode(nsex,npl,keep=false){
+  nsex=nsex?1:0;npl=npl>1?npl:npl?1:0;if(nsex===sex&&npl===plane)return;
   clearInspection();
-  const planeChanged=npl!==plane;sex=nsex;plane=npl;SL=SLS[plane];if(!restoringLink)warmPlane(plane);
+  const planeChanged=npl!==plane;if(!keep&&npl!==3)biopsies.drop();
+  sex=nsex;plane=npl;SL=SLS[plane];if(!restoringLink)warmPlane(section());
   const note=$('switching');
   note.hidden=planeChanged;
   if(!planeChanged)note.textContent=asking?'Loading…':sex?'Loading male anatomy…':'Loading female anatomy…';
   const st=tour[cur];
-  if(st&&((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)){
+  if(st&&(planeOf(st)!==plane||st.sex!==undefined&&st.sex!==sex)){
     st.el.setAttribute('aria-current','false');$('count').textContent='–'}
   else if(!planeChanged&&caseView&&st?.sex!==undefined&&guidedFrame?.st===st&&framed(st,view))markStop();
   // A manual anatomy change may leave the section on which this case
@@ -61221,7 +61485,7 @@ function setMode(nsex,npl){
   setPins();
   document.querySelectorAll('#sexsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sex===sex?'true':'false'));
   document.querySelectorAll('#plsw button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pl===plane?'true':'false'));
-  document.getElementById('sexsw').style.display=plane===2?'none':'';   // the transverse sections are the same in both
+  document.getElementById('sexsw').style.display=plane>1?'none':'';   // the transverse sections are the same in both, and a biopsy keeps its own
   if(planeChanged){flight=null;dest=null;fitNow();total()}
   if(!restoringLink){where(true);buildMini()}
   dirty=true;
@@ -61231,7 +61495,7 @@ function total(){$('tot').textContent=fmtPx((SL.x1-SL.x0)*4000*(SL.y1-SL.y0)*400
 // pointer: drag to pan, wheel or pinch to zoom, double-tap or double-click to zoom in
 const pts=new Map();let pinch=0,pmid=null,tap=null,lastTap=0,lastXY=null;
 cv.addEventListener('pointerdown',e=>{
-  if(e.button!==0)return;
+  if(biopsies.down(e)||e.button!==0)return;
   pauseInspection();
   try{cv.setPointerCapture(e.pointerId)}catch(err){}pts.set(e.pointerId,[e.clientX,e.clientY]);stopFlight();cv.classList.add('drag');
   tap=pts.size===1?{t:performance.now(),x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}:null;
@@ -61239,6 +61503,7 @@ cv.addEventListener('pointerdown',e=>{
   if(pts.size===2){const p=[...pts.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);pmid=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]}});
 const nearTap=e=>Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=(tap.touch?7:3);
 cv.addEventListener('pointermove',e=>{
+  if(biopsies.move(e))return;
   const p=pts.get(e.pointerId);
   if(!p){
     if(!pts.size&&!spot&&e.pointerType!=='touch'&&!e.buttons)previewAt(e.clientX,e.clientY);
@@ -61256,7 +61521,7 @@ cv.addEventListener('pointermove',e=>{
     pinch=d;pmid=m}
   whereSoon()});
 const up=e=>{
-  if(!pts.delete(e.pointerId))return;
+  if(biopsies.end(e)||!pts.delete(e.pointerId))return;
   if(labelsOn)dirty=true;if(!pts.size)cv.classList.remove('drag');pinch=0;pmid=null;
   const now=performance.now(),x=e.clientX,y=e.clientY;
   if(tap&&nearTap(e)&&e.type==='pointerup'&&(!tap.touch||now-tap.t<320)){
@@ -61278,10 +61543,11 @@ cv.addEventListener('wheel',e=>{
   e.preventDefault();stopFlight();
   const dz=e.deltaMode===1?e.deltaY*30:e.deltaY;
   zoomAt(Math.exp(Math.max(-120,Math.min(120,dz))*0.0022),e.clientX,e.clientY);
+  if(biopsies.armed())return;
   if(spot){pauseInspection();whereSoon()}else previewAt(e.clientX,e.clientY)
 },{passive:false});
 function zoomIn(px,py){stopFlight();flyTo(view.x+(px-W/2)*view.s,view.y+(py-H/2)*view.s,view.s/3)}
-cv.addEventListener('dblclick',e=>{if(!e.sourceCapabilities?.firesTouchEvents)zoomIn(e.clientX,e.clientY)});
+cv.addEventListener('dblclick',e=>{if(!biopsies.armed()&&!biopsies.lifting()&&!e.sourceCapabilities?.firesTouchEvents)zoomIn(e.clientX,e.clientY)});
 
 // ---------- readouts ----------
 let hover=null,spot=null,whereT=0;
@@ -61304,11 +61570,11 @@ function where(arrived=false){
   const [x,y]=spot||(hover?slidePoint(...hover):[view.x,view.y]),px=P0/2**levelFor(view.s/dpr,0);
   // The bottom bar and the callout share one sample. Recheck the live position
   // on reply, even if a new pointer move is still waiting on the throttle.
-  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane||lastPoint.path!==renderPath||lastPoint.stain!==labelStain)
-    lastPoint={x,y,px,sex,plane,path:renderPath,stain:labelStain};
+  if(!lastPoint||lastPoint.x!==x||lastPoint.y!==y||lastPoint.px!==px||lastPoint.sex!==sex||lastPoint.plane!==plane||lastPoint.path!==renderPath||lastPoint.stain!==labelStain||plane===3&&lastPoint.of!==biopsy)
+    lastPoint={x,y,px,sex,plane,path:renderPath,stain:labelStain,of:biopsy};
   const point=lastPoint;
   if(x<SL.x0*1000||x>SL.x1*1000||y<SL.y0*1000||y>SL.y1*1000){spot=null;show('crumb','Stage');return}
-  if(y<(SL.y0+250*labelScale())*1000){spot=null;show('crumb','Slide label');return}
+  if(onLabel(x/1000,y/1000)){spot=null;show('crumb','Slide label');return}
   if(!point.reply){
     if(arrived)show('crumb','Locating…');
     if(whereBusy)return;
@@ -61694,8 +61960,8 @@ function renderStops(){
     const intro=document.createElement('li');intro.className='intro';intro.textContent=caseView.summary;ol.appendChild(intro)}
   if(caseView)listRelated();
   tour.forEach((st,i)=>{
-  const pl=st.pl|0,prev=i?tour[i-1].pl|0:-1;
-  if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl?PLT[pl]:i&&!caseView?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
+  const pl=planeOf(st),prev=i?planeOf(tour[i-1]):-1;
+  if(pl!==prev){const h=document.createElement('li');h.className='hd';h.textContent=pl===3?'On biopsy':pl?PLT[pl]:i&&!caseView?'Back to the coronal section':'Coronal section';ol.appendChild(h)}
   const li=document.createElement('li'),b=document.createElement('button');
   b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+st.t+(st.sex!==undefined&&!st.entry?.view?'<span class="sx">'+(st.sex?'male':'female')+'</span>':'')+'</span><span class="s">'+st.s+'</span>';
   b.addEventListener('click',()=>{setPlay(false);b.blur();if(small())document.body.classList.add('bare');go(i)});li.appendChild(b);ol.appendChild(li);st.el=b});
@@ -61712,7 +61978,7 @@ function hideTitle(){clearTimeout(titleT);clearTimeout(titleT2);titleEl.classLis
 // A finding has more to read than an ordinary stop. Its title card stays up for 4 s longer, and auto-play waits as long before moving on.
 const readingTime=()=>caseView?4000:0;
 function showTitle(i){const st=tour[i],k=titleEl.children;
-  k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[st.pl|0];k[1].innerHTML=st.t.replaceAll('&','<span class="amp">&amp;</span>');k[2].textContent=st.s;
+  k[0].textContent=String(i+1).padStart(2,'0')+' · '+PLT[planeOf(st)];k[1].innerHTML=st.t.replaceAll('&','<span class="amp">&amp;</span>');k[2].textContent=st.s;
   titleEl.classList.add('on');clearTimeout(titleT2);titleT2=setTimeout(()=>titleEl.classList.remove('on'),3400+readingTime())}
 // After a link, the first tiles take a while. The card waits for them and then has its usual time, unless the reader moves on.
 function holdTitle(visit=goN){
@@ -61730,7 +61996,7 @@ function stopScale(st){
 function planNext(){
   nextUp=null;if(cur<0)return;
   const k=cur,st=tour[(cur+1)%tour.length],pl=st.pl|0;
-  if((st.normal?'':st.path||'')!==pathology)return;
+  if((st.normal?'':st.path||'')!==pathology||st.biopsy||plane===3)return;
   if(st.find&&st.fx===undefined){locate(st).then(()=>{if(cur===k&&atStop&&tour[(cur+1)%tour.length]===st)planNext()});return}
   const sl=SLS[pl],from=pl!==plane?homeView(sl):[view.x,view.y,view.s];        // changing section starts from that section's overview
   const to=st.home?homeView(sl):[(st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,Math.max(finest(st.stain||''),stopScale(st))];
@@ -61756,11 +62022,12 @@ function go(i,done,auto,fromSearch=false){
   // Comparing tissue or moving around that field keeps the manual choice.
   setSlideCase(st.normal?'':st.path||'',st.stain||'');
   markStop();
-  setMode(st.sex!==undefined?st.sex:sex,st.pl|0);
+  if(st.biopsy)openStop(st);else{setMode(st.sex!==undefined?st.sex:sex,st.pl|0);biopsies.drop()}
   hideTitle();
   const arrived=()=>{atStop=true;rememberStop();where(true);own.arrived(st);if(!auto)showTitle(k);warmPlane(tour[(k+1)%tour.length].pl|0);planNext();if(done)done()};   // while this stop is on view, get the next one ready
   const fly=()=>{if(g!==goN)return;                                                             // something else has happened meanwhile
-    if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
+    if(st.biopsy){const v=stopFrame(st);flyTo(v.x,v.y,v.s,arrived)}
+    else if(st.home)home(arrived);else flyTo((st.fx!==undefined?st.fx:st.x)*1000,(st.fy!==undefined?st.fy:st.y)*1000,stopScale(st),arrived);
     if(fromSearch||caseView&&!auto)shortFlight();
     if(auto)titleT=setTimeout(()=>{if(playing&&cur===k)showTitle(k)},Math.max(0,(flight?flight.ms:0)-900))}  // during auto-play the title fades in as the flight settles
   if(st.find&&st.fx===undefined){flight=dest=null;scheduleLink();locate(st).then(fly)}else fly();
@@ -61771,7 +62038,7 @@ function togglePanel(){
   closeQuickChoices();pauseInspection();document.body.classList.toggle('bare');
   if(bare()&&!finder.hidden)clearSearch();
   if(!bare()&&caseView&&cur>0&&(caseView.normalCase?ol.scrollHeight>ol.clientHeight:$('stains').classList.contains('expanded')))markStop();
-  if(view.fit)fitNow();dirty=true
+  if(view.fit)fitNow();biopsies.place();dirty=true
 }
 function previous(){setPlay(false);go(cur<0?-1:cur-1)}
 $('play').addEventListener('click',()=>{$('play').blur();if(small())document.body.classList.add('bare');setPlay(!playing)});
@@ -61785,7 +62052,7 @@ addEventListener('keydown',e=>{
   if(quickMenu&&choiceKey(e))return;
   if((k==='PageUp'||k==='PageDown'||k==='Home')&&(caseList.contains(e.target)||$('resultPages').contains(e.target)))return;
   if(k===' '&&e.target instanceof HTMLButtonElement)return;
-  if(quiz.key(e))return;
+  if(quiz.key(e)||biopsies.key(k))return;
   if(k==='Escape'){if(!finder.hidden)closeSearch();else clearInspection()}
   else if(k==='/'){e.preventDefault();openSearch()}
   else if(k==='a'||k==='A'){if(!e.repeat)toggleLabels()}
@@ -61797,7 +62064,7 @@ addEventListener('keydown',e=>{
   else if(k==='p'||k==='P')setPlay(!playing)
   else if((k==='t'||k==='T')&&own.collecting()){if(!e.repeat)own.add()}
   else if(k==='s'||k==='S'){if(plane<2){stopFlight();setMode(1-sex,plane)}}
-  else if(k==='v'||k==='V'){stopFlight();setMode(sex,(plane+1)%3)}
+  else if(k==='v'||k==='V'){stopFlight();setMode(sex,plane===3?biopsy.pl:(plane+1)%3)}
   else if(k==='h'||k==='H')togglePanel()
   // D belongs to the light and dark modes, at the top of the page.
   else if(k==='l'||k==='L'){lvOn=!lvOn;dirty=true;scheduleLink()}
@@ -61808,16 +62075,17 @@ addEventListener('keydown',e=>{
 const mc=$('minic'),mctx=mc.getContext('2d');let mini=null,miniView=null;
 // Bound the number of thumbnails kept when browsing a large case library.
 const minis=new Map(),pendingMinis=new Set(),MSZ=[[92,258],[92,258],[110,130]];
-const miniKey=()=>sex*3+plane+'/'+renderPath;
-function buildMini(){const m=miniKey(),sl=SL;mini=minis.get(m)||null;miniView=null;
+// Beside a biopsy it shows the section, and where the field lies in it.
+const miniKey=()=>sex*3+section()+'/'+renderPath;
+function buildMini(){const m=miniKey(),pl=section(),sl=SLS[pl];mini=minis.get(m)||null;miniView=null;
   if(small())return;
-  if(mc.width!==MSZ[plane][0]||mc.height!==MSZ[plane][1]){mc.width=MSZ[plane][0];mc.height=MSZ[plane][1];mc.style.width=mc.width+'px';mc.style.height=mc.height+'px'}
+  if(mc.width!==MSZ[pl][0]||mc.height!==MSZ[pl][1]){mc.width=MSZ[pl][0];mc.height=MSZ[pl][1];mc.style.width=mc.width+'px';mc.style.height=mc.height+'px'}
   if(mini){minis.delete(m);minis.set(m,mini);drawMini();return}
   mctx.clearRect(0,0,mc.width,mc.height);
   $('mini').hidden=true;
   if(pendingMinis.has(m))return;pendingMinis.add(m);
-  const w=MSZ[plane][0],h=MSZ[plane][1],px=Math.max((sl.x1-sl.x0)*1000/w,(sl.y1-sl.y0)*1000/h),x0=(sl.x0+sl.x1)*500-w*px/2,y0=sl.y0*1000;
-  ask({w,h,x0,y0,px,sex,plane}).then(r=>{const img=new ImageData(new Uint8ClampedArray(r.buf),w,h),d=img.data;
+  const w=MSZ[pl][0],h=MSZ[pl][1],px=Math.max((sl.x1-sl.x0)*1000/w,(sl.y1-sl.y0)*1000/h),x0=(sl.x0+sl.x1)*500-w*px/2,y0=sl.y0*1000;
+  ask({w,h,x0,y0,px,sex,plane:pl}).then(r=>{const img=new ImageData(new Uint8ClampedArray(r.buf),w,h),d=img.data;
     for(let j=0;j<h;j++)if(y0+j*px>sl.y1*1000)d.fill(0,j*w*4,(j+1)*w*4);   // below the slide the stage shows through
     pendingMinis.delete(m);
     minis.set(m,{img,px,x0,y0});
@@ -61826,18 +62094,431 @@ function buildMini(){const m=miniKey(),sl=SL;mini=minis.get(m)||null;miniView=nu
 function drawMini(){if(!mini||small())return;
   if(miniView&&miniView.x===view.x&&miniView.y===view.y&&miniView.s===view.s)return;
   miniView={...view};$('mini').hidden=false;mctx.putImageData(mini.img,0,0);
-  const x=(view.x-W/2*view.s-mini.x0)/mini.px,y=(view.y-H/2*view.s-mini.y0)/mini.px,w=W*view.s/mini.px,h=H*view.s/mini.px;
+  const at=plane===3?toSection(biopsy,view.x/1000,view.y/1000).map(v=>v*1000):[view.x,view.y],k=plane===3?0:view.s;
+  const x=(at[0]-W/2*k-mini.x0)/mini.px,y=(at[1]-H/2*k-mini.y0)/mini.px,w=W*k/mini.px,h=H*k/mini.px;
   // Mark the sites in this section even when the lesion is subpixel here.
   if(pathology){
     mctx.lineWidth=1.5;mctx.strokeStyle='#3a2255';mctx.fillStyle='#f9bc5b';
-    for(const st of caseLinks.get(pathology).stops)if((st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)){
+    for(const st of caseLinks.get(pathology).stops)if((st.pl|0)===section()&&(st.sex===undefined||st.sex===sex)){
       mctx.beginPath();mctx.arc((st.x*1000-mini.x0)/mini.px,(st.y*1000-mini.y0)/mini.px,2.7,0,2*Math.PI);
       mctx.fill();mctx.stroke()}
   }
   mctx.strokeStyle='#e0356f';mctx.lineWidth=1.5;
   if(w<4){mctx.beginPath();mctx.arc(x+w/2,y+h/2,4,0,6.3);mctx.stroke()}else mctx.strokeRect(x,y,w,h)}
-mc.addEventListener('pointerdown',e=>{if(!mini)return;const r=mc.getBoundingClientRect();stopFlight();
+mc.addEventListener('pointerdown',e=>{if(!mini||biopsies.lifting())return;const r=mc.getBoundingClientRect();stopFlight();
+  if(plane===3)return biopsies.key('b');
   flyTo(mini.x0+(e.clientX-r.left)/r.width*mc.width*mini.px,mini.y0+(e.clientY-r.top)/r.height*mc.height*mini.px,view.s)});
+
+const {tour:biopsyStops,quiz:biopsyQuiz}={"tour":[{"id":"liver-core","t":"A core that is long enough","s":"A 16-gauge core of liver, 2 cm long. Count the blue portal tracts. An adequate core has more than 11, and this one has over 20. Select Show site to see where the needle went.","path":"hepatitis-c","biopsy":"core16_-120_640_-104_627"},{"id":"core-in-pieces","t":"A core in pieces","s":"A cirrhotic core often breaks along its scars. On trichrome, blue septa run between rounded nodules.","path":"cirrhosis","biopsy":"core16_-101_594_-87_583","stain":"masson"},{"id":"missed-scar","t":"The scar it missed","s":"This needle passed through focal nodular hyperplasia, 4 mm from the central scar. The plates look almost normal. Select Show site to find the star.","path":"fnh","biopsy":"core16_-84.7_585.5_-88.2_566.2"},{"id":"map-on-a-core","t":"A stain makes up for it","s":"The same core on glutamine synthetase. Broad areas like those on a map are typical of focal nodular hyperplasia, with or without the scar.","path":"fnh","biopsy":"core16_-84.7_585.5_-88.2_566.2","stain":"glutamine-synthetase"},{"id":"nine-glomeruli","t":"Nine normal glomeruli","s":"The patient has focal segmental glomerulosclerosis, but this short core missed every scar and looks like minimal change disease. If one glomerulus in ten is scarred, a core with ten of them misses it about one time in three.","path":"fsgs","biopsy":"core18_-106.49_759.94_-109.23_767.98"},{"id":"two-prostate-cores","t":"One core of two","s":"Core 1 comes from the patient’s left and holds small, crowded glands. Core 2, from the right, is benign. A systematic biopsy takes about twelve cores from both sides.","path":"pca","biopsy":"core18_19.5_905.2_6.5_913.2*core18_-19.5_905.2_-6_913.5","sex":1},{"id":"in-situ-on-a-core","t":"In situ, as far as it goes","s":"Ductal carcinoma in situ fills a few ducts at the tip of this core. The invasive carcinoma begins just over 1 mm away. After such a biopsy, surgery finds invasion in about one patient in four.","path":"idc","biopsy":"core14_-102.7_389.2_-97.6_400.9","pl":1,"sex":0},{"id":"lobular-on-a-core","t":"Easy to overlook","s":"Single files of small cells slip between collagen fibers and fat cells. No mass stands out at low power. E-cadherin is lost in the tumor cells and kept in normal ducts.","path":"ilc","biopsy":"core14_-106_418_-92_407","pl":1,"sex":0},{"id":"edge-and-center","t":"The grade depends on the target","s":"Two stereotactic biopsies of one glioblastoma. Core 1 shows cortex with a few tumor cells. Core 2 reaches the necrosis. By histology alone, core 1 would be undergraded.","path":"gbm","biopsy":"stereotactic_-41_44_-33_50*stereotactic_-31_43_-23_49"},{"id":"edge-of-a-polyp","t":"Only the edge of a polyp","s":"Normal crypts meet dysplastic glands, as in any adenoma. Just beyond this bite, carcinoma has entered the submucosa. A suspicious polyp should come out in one piece.","path":"earlycolon","biopsy":"forceps_-55.91_675.6_-54.97_675.95","pl":1},{"id":"skipped-segment","t":"Three bites from one colon","s":"Bites 1 and 3 are normal. In bite 2, crypts branch and shorten above a scarred submucosa. The gaps suggest Crohn’s disease. Forceps cannot show that the inflammation goes through the whole wall.","path":"crohn","biopsy":"forceps_119.75_728.86_119_729.52*forceps_119.88_748.67_118.99_748.22*forceps_118.19_769.54_117.35_770.08"},{"id":"no-muscle","t":"No muscle in the sample","s":"Both bites hold nothing but papillae of a high-grade urothelial carcinoma. Without the wall, a biopsy cannot tell whether the tumor invades the lamina propria or the detrusor.","path":"uc-bladder","biopsy":"cup_9.06_876.74_9.46_875.83*cup_5.15_875.06_5.81_874.31","sex":1},{"id":"cut-through-the-base","t":"Cut through the base","s":"This shave runs through a melanoma. Tumor reaches the deep edge, so the report can only give a minimum for the Breslow thickness. Select Show site to see how much is left.","path":"mel","biopsy":"shave_-252.44_496.94_-252.4_489.6"},{"id":"top-of-the-crater","t":"The top of a crater","s":"Keratin fills the crater of a keratoacanthoma, between walls of glassy keratinocytes. The shave leaves out the base, where an infiltrating edge would point to an ordinary squamous cell carcinoma.","path":"ka","biopsy":"shave_125.4_293.7_129.3_294.4"},{"id":"beside-the-bone","t":"Beside the bone","s":"A bone marrow trephine in follicular lymphoma. The dark patch hugs a trabecula. Lymphoma cells there are hard to aspirate, so the smear can be negative.","path":"fl","biopsy":"trephine_138_849.5_120.5_860.3"},{"id":"strip-or-node","t":"A strip or the whole node","s":"A needle core reduces this follicular lymphoma to a narrow strip. In the excised node, crowded follicles fill everything from capsule to hilum. A first diagnosis of lymphoma is safer on an excision.","path":"fl","biopsy":"core16_73_282.3_57_289*excision_54.2_279.4_75.3_294.2"},{"id":"too-small-for-a-pattern","t":"Too small for a pattern","s":"A transbronchial bite (1) shows a scar and a few alveoli. The surgical biopsy (2) shows the patchwork of usual interstitial pneumonia, with honeycombing next to normal lung.","path":"uip","biopsy":"forceps_-90.9_537.6_-90.3_538.4*excision_-141.5_500.5_-116_518.5"},{"id":"far-from-the-heart","t":"Far from the heart","s":"Abdominal fat on Congo red, from a patient with a stiff heart. Salmon-pink amyloid rims the fat cells. Finding it here can spare the patient a biopsy of the heart.","path":"amyloid","biopsy":"excision_149.3_724.2_157.5_730.4","stain":"congo"}],"quiz":[{"case":"cirrhosis","biopsy":"core16_-101_594_-87_583","core":true,"history":"A 54-year-old man with years of heavy drinking has spider angiomas and a low platelet count.","site":"Liver","clue":"Bands of scar cut the tissue into rounded islands.","s":"Scars separate rounded nodules, and the core broke along them."},{"case":"hepatitis-c","biopsy":"core16_-120_640_-104_627","core":true,"history":"A 47-year-old woman injected drugs as a teenager. Her transaminases have been slightly raised for years.","site":"Liver","clue":"Small dark cells fill almost every portal tract.","s":"Lymphocytes crowd the portal tracts and gather in follicles. Blood tests find the cause."},{"case":"hcc","biopsy":"core16_-102_588_-88_577","core":true,"history":"A 66-year-old man with a scarred liver has a new nodule that takes up contrast early on CT.","site":"Liver","clue":"Part of the core has no portal tracts. The plates there are thick.","s":"Thick plates and pseudoglands replace the lobules. At one end the needle passed through the cirrhotic liver around the tumor."},{"case":"mash","biopsy":"core16_-101_594_-87_583","core":true,"history":"A 49-year-old woman with type 2 diabetes has raised transaminases. She does not drink.","site":"Liver","clue":"Look at the hepatocytes around the central veins.","s":"Fat and ballooned cells lie around the central veins."},{"case":"pbc","biopsy":"core16_-101_594_-87_583","history":"A 48-year-old woman is tired and itches. Her alkaline phosphatase is high.","site":"Liver","clue":"Compare the bile ducts from one portal tract to the next. Some tracts have lost theirs.","s":"Inflammation centers on the small bile ducts. The damage is patchy, so a core may hold only one or two typical ducts."},{"case":"fnh","biopsy":"core16_-102_586_-87_573","history":"A 39-year-old woman has a mass in the liver, found during an ultrasound of her gallbladder.","site":"Liver","clue":"A scar with thick-walled arteries interrupts plates that look almost normal.","s":"The needle crossed the central scar. Without it, the plates could pass for normal liver."},{"case":"hca","biopsy":"core16_-102_588_-87_576","history":"A 29-year-old woman who takes a contraceptive pill has a fatty mass in the liver.","site":"Liver","clue":"Most of this core has no portal tracts.","s":"Bland, fatty hepatocytes without portal tracts. The normal liver at one end still has them."},{"case":"hca","biopsy":"core16_-112_602_-96_591","id":"liver-missed","missed":true,"history":"A 34-year-old woman has a mass in the right lobe of the liver.","site":"Liver","clue":"Follow the portal tracts from one end to the other. Are they evenly spaced?","s":"Normal liver. The needle passed 4 mm from the adenoma."},{"case":"icca","biopsy":"core16_-102_588_-87_576","history":"A 70-year-old man has lost weight. CT shows one mass in the liver, and his colon is normal.","site":"Liver","clue":"Small glands lie in dense collagen.","s":"Small, angular glands in a fibrous stroma, with a hyaline center. The liver at one end is normal."},{"case":"diabetic-nephropathy","biopsy":"core16_-104.5_727_-105.3_738","core":true,"history":"A 58-year-old man with damaged retinas has protein in his urine.","site":"Kidney","clue":"Zoom in on the glomeruli. Look for round, pink nodules.","s":"Round nodules of matrix stand in the tufts, and the basement membranes are thick."},{"case":"crescentic","biopsy":"core16_-104.5_727_-105.3_738","history":"A 33-year-old woman has dark urine. Her creatinine has doubled within a week.","site":"Kidney","clue":"Zoom in on the space around the tufts. Red cells fill some of the tubules.","s":"Cells and fibrin fill the urinary space of most glomeruli and squeeze the tufts."},{"case":"fsgs","biopsy":"core16_-104.5_727_-105.3_738","stain":"pas","history":"A 41-year-old man has swollen ankles and heavy protein in his urine.","site":"Kidney","clue":"Compare all the glomeruli. Some are normal. Others are solid in one part of the tuft.","s":"Most of these glomeruli have a scar in one part of the tuft, and others are normal. A smaller sample could have missed the scars."},{"case":"ain","biopsy":"core16_-106.5_748_-101_758.5","history":"A 55-year-old man took a painkiller for three weeks. He has a rash, and his creatinine has doubled.","site":"Kidney","clue":"Look between the tubules. The glomeruli are spared.","s":"Lymphocytes and eosinophils spread between the tubules and enter their lining."},{"case":"rcc","biopsy":"core16_86_712_67_714","core":true,"history":"A 63-year-old woman has a mass in the left kidney, found by chance on CT.","site":"Kidney","clue":"Nests of pale cells are wrapped in fine capillaries.","s":"Nests of clear cells in a net of capillaries."},{"case":"chromophobe","biopsy":"core16_86_712_67_714","history":"A 52-year-old man has a large, even mass in the left kidney.","site":"Kidney","clue":"Two kinds of cells mix. One is pale with sharp borders, the other pink.","s":"Pale cells with sharp borders and wrinkled nuclei lie beside smaller pink cells."},{"case":"rcc","biopsy":"core16_97_736_93_753","id":"kidney-missed","missed":true,"history":"A 62-year-old man has a mass in the upper pole of his left kidney.","site":"Kidney","clue":"Follow the tubules from one end to the other.","s":"Normal medulla and cortex. The tumor lies 2 cm higher."},{"case":"pca","biopsy":"core18_19.5_905.2_6.5_913.2","core":true,"history":"A 71-year-old man has a PSA of 9 ng/mL. MRI shows a dark area on the left side of the prostate.","site":"Prostate","clue":"Small, crowded glands lie between larger ones. Zoom in on their nuclei.","s":"Small glands with prominent nucleoli have grown between the benign ones."},{"case":"pca","biopsy":"core18_-19.5_905.2_-6_913.5","id":"prostate-missed","missed":true,"core":true,"history":"A 69-year-old man has a PSA of 10 ng/mL. This is one of his twelve cores.","site":"Prostate","clue":"Compare the size and spacing of the glands.","s":"Benign glands with folded linings. The carcinoma is on the other side of the prostate."},{"case":"idc","biopsy":"core14_-110_409_-93_410","pl":1,"core":true,"history":"A 55-year-old woman has a hard lump in her right breast. Mammography shows a star-shaped mass.","site":"Breast","clue":"Angular glands and nests lie in a dense stroma and reach into the fat.","s":"Angular glands and nests in a desmoplastic stroma grow into the fat."},{"case":"idc","biopsy":"core14_-102.7_389.2_-97.6_400.9","id":"dcis","pl":1,"answer":"Ductal carcinoma in situ","near":["idc"],"wrong":["Usual ductal hyperplasia","Fibroadenoma","Sclerosing adenosis","Intraductal papilloma"],"history":"A 57-year-old woman has a suspicious area on a mammogram of her right breast.","site":"Breast","clue":"Look at the ducts near the tip of the core. Their outlines are round and smooth.","s":"Carcinoma fills a few ducts and stays inside them. An invasive carcinoma begins just over 1 mm from this core. Select Show site to see it."},{"case":"ilc","biopsy":"core14_-106_418_-92_407","pl":1,"history":"A 66-year-old woman feels a vague thickening in her right breast.","site":"Breast","clue":"At high power, look between the collagen fibers and between the fat cells.","s":"Single files of small cells run through the stroma and the fat."},{"case":"idc","biopsy":"core14_-119_434_-101_431","id":"breast-missed","missed":true,"pl":1,"core":true,"history":"A 60-year-old woman has a hard lump in her right breast.","site":"Breast","clue":"Find the lobules and ducts. Do they keep their usual arrangement?","s":"Normal lobules, ducts, stroma and fat. The carcinoma is 1 cm away. If the lump feels malignant, this result does not settle the matter."},{"case":"lung","biopsy":"core18_-122_350.5_-107.5_351.8","core":true,"history":"A 59-year-old woman who has never smoked has a 2 cm nodule near the surface of the right lung.","site":"Lung","clue":"Glands and small papillae replace the air spaces.","s":"Glands and papillae in a fibrous stroma. At the edge, tumor cells line the alveoli."},{"case":"lung","biopsy":"core18_-129_361_-110_362.5","id":"lung-missed","missed":true,"history":"A 67-year-old man has a nodule in the right upper lobe.","site":"Lung","clue":"Is there anything here besides air spaces and an airway?","s":"Open alveoli and small airways. The needle passed 6 mm from the tumor."},{"case":"tb","biopsy":"core18_-101_331.5_-88_332.4","core":true,"history":"A 36-year-old woman has a cough, a fever at night and weight loss.","site":"Lung","clue":"Pink, crumbly material lies in the middle, with pale and dark cells around it.","s":"Caseous necrosis inside a wall of epithelioid histiocytes and lymphocytes. An acid-fast stain finds the bacilli."},{"case":"histoplasmosis","biopsy":"core18_113_335_95_336.5","of":2,"history":"A 47-year-old man from Kentucky has a round, calcified nodule in the left lung.","site":"Lung","clue":"Layers of pink material surround a calcified center. A silver stain shows small yeasts there.","s":"An old granuloma with a calcified center. The yeasts show only on a silver stain."},{"case":"pdac","biopsy":"core18_-31_691_-16_700","core":true,"history":"A 72-year-old man is jaundiced without pain. CT shows a mass in the head of the pancreas.","site":"Pancreas","clue":"Angular glands lie in a dense stroma. Normal acini remain at one end.","s":"Angular glands in a desmoplastic stroma replace the acini."},{"case":"celiac","biopsy":"forceps_-47.73_694.83_-48.73_694.86*forceps_-48.11_690.9_-48.95_690.36","core":true,"history":"A 38-year-old man has iron deficiency anemia and loose stools.","site":"Duodenum","clue":"The villi are short or missing, and the crypts are long.","s":"Long crypts lie under a flat surface, with many lymphocytes among the surface cells."},{"case":"hpylori","biopsy":"forceps_49.33_673.53_49.06_674.49","core":true,"history":"A 51-year-old woman has had indigestion for months. Endoscopy shows a red antrum.","site":"Stomach","clue":"A lymphoid follicle lies in the inflamed mucosa. Zoom in on the mucus at the surface.","s":"Active inflammation with a lymphoid follicle. Curved rods lie in the surface mucus."},{"case":"giardia","biopsy":"forceps_-47.43_695.15_-48.42_695.05","history":"A 27-year-old man has bloating and pale, greasy stools after a hiking trip.","site":"Duodenum","clue":"The villi are normal. Zoom in on the space between them.","s":"Pear-shaped organisms lie along a normal surface. In a small bite they are easy to miss."},{"case":"colon","biopsy":"forceps_-58.91_675.73_-58.55_676.66","pl":1,"core":true,"history":"A 71-year-old woman has blood in her stool. Colonoscopy shows a crater with raised edges.","site":"Colon","clue":"Irregular glands lie beneath a ragged surface.","s":"Malignant glands in a desmoplastic stroma lie beneath the floor of an ulcer."},{"case":"adenoma","biopsy":"excision_120.2_741.2_128.6_748.8","core":true,"history":"A 62-year-old man has a polyp on a stalk, removed with a snare.","site":"Colon","clue":"Crowded, dark glands cover the head. Normal mucosa lines the stalk.","s":"Dysplastic glands stay in the head, and the cut end of the stalk is free of them."},{"case":"uc","biopsy":"forceps_118.18_741_117.29_741.46*forceps_117.72_767.09_116.75_766.82","core":true,"history":"A 33-year-old man has bloody diarrhea. His rectum and colon are inflamed without a gap.","site":"Colon","clue":"Both bites are inflamed. Look at the shape of the crypts.","s":"Both bites show branched, shortened crypts in an inflamed mucosa. The submucosa is spared."},{"case":"crohn","biopsy":"forceps_119.75_728.86_119_729.52*forceps_119.88_748.67_118.99_748.22*forceps_118.19_769.54_117.35_770.08","history":"A 23-year-old woman has cramps and has lost weight. Her rectum looks normal.","site":"Colon","clue":"Compare the three bites. Is every one of them inflamed?","s":"Normal mucosa lies on both sides of an inflamed segment."},{"case":"crohn","biopsy":"forceps_119.75_728.86_119_729.52","id":"colon-missed","missed":true,"history":"A 26-year-old man has cramps, diarrhea and weight loss.","site":"Colon","clue":"Look at the crypts. Are they straight, and do they reach the muscularis mucosae?","s":"Normal mucosa, 1 cm from an inflamed segment. One normal bite does not rule out the disease."},{"case":"gbm","biopsy":"stereotactic_-31_43_-23_49","core":true,"history":"A 65-year-old woman has had headaches and a weak arm for a month. MRI shows a ring of contrast around a dark center.","site":"Brain","clue":"Pink areas without nuclei lie among crowded tumor cells.","s":"Crowded, pleomorphic cells with necrosis and proliferating vessels."},{"case":"bcc","biopsy":"shave_-94.47_80.31_-93.36_75.7","pl":1,"core":true,"history":"A 73-year-old woman has a shiny bump on her forehead.","site":"Skin","clue":"Dark nests with a palisade at their edge pull away from the stroma.","s":"Basaloid nests with clefts around them. They reach the deep edge, so some of the tumor is still there."},{"case":"skinscc","biopsy":"shave_267.45_671.3_268.11_676","core":true,"history":"A 78-year-old man has a scaly lump on his left forearm that has grown for months.","site":"Skin","clue":"Pink nests with keratin grow down from a thick, atypical epidermis.","s":"Nests with keratin invade the dermis and reach the deep edge."},{"case":"mel","biopsy":"punch_-252.45_493_-246.33_493.81","core":true,"history":"A 47-year-old man has a dark, uneven spot on his right upper arm.","site":"Skin","clue":"Pigmented cells fill the dermis. They do not get smaller with depth.","s":"Atypical melanocytes fill the dermis and do not mature with depth. The punch also shows how deep they go."},{"case":"psoriasis","biopsy":"punch_147.47_1260_141.27_1259.18","core":true,"history":"A 29-year-old woman has thick, scaly plaques on her knees and elbows.","site":"Skin","clue":"The rete ridges are long and of even depth, under scale that keeps its nuclei.","s":"Even, elongated rete ridges under parakeratosis."},{"case":"eczema","biopsy":"punch_147.41_1260_141.25_1259.32","history":"A 19-year-old man has an itchy patch on his left knee that oozes.","site":"Skin","clue":"Pale gaps separate the keratinocytes in places.","s":"Edema pushes the keratinocytes apart and forms small vesicles."},{"case":"lichen-sclerosus","biopsy":"punch_-50.97_929.9_-48.79_924.1","pl":1,"history":"A 67-year-old woman has itching of the vulva. The skin there is white and thin.","site":"Vulva","clue":"A pale, even band lies beneath a thin epidermis.","s":"A band of homogenized collagen separates a thin epidermis from a line of lymphocytes."},{"case":"alopecia","biopsy":"punch_-5.34_0_-5.34_3.5","history":"A 31-year-old woman lost the hair in a round patch within three weeks.","site":"Scalp","clue":"Zoom in on the bulbs of the hair follicles.","s":"Lymphocytes surround the hair bulbs like a swarm of bees."},{"case":"mastocytoma","biopsy":"punch_158.4_692_152.2_691.77","history":"A 6-month-old boy has a tan plaque on his left flank. It swells when it is rubbed.","site":"Skin","clue":"One kind of cell fills the upper dermis. Zoom in on its cytoplasm.","s":"Sheets of mast cells fill the dermis, with a few eosinophils among them."},{"case":"cin3","biopsy":"cervical_-11.06_883.62_-10.93_882.63","pl":1,"core":true,"history":"A 36-year-old woman has a white patch on her cervix at colposcopy.","site":"Cervix","clue":"Crowded, dark cells fill the epithelium from base to surface. The border below them is intact.","s":"Atypical cells fill the whole epithelium. The bite holds enough stroma to show that they stay above it."},{"case":"cervixscc","biopsy":"cervical_-11.06_883.62_-10.93_882.63","pl":1,"history":"A 51-year-old woman bleeds after menopause. Her cervix feels firm.","site":"Cervix","clue":"Look below the epithelium. In one place, nests leave it.","s":"Nests of tumor invade the stroma beneath a high-grade lesion."},{"case":"uc-bladder","biopsy":"cup_9.06_876.74_9.46_875.83*cup_5.15_875.06_5.81_874.31","core":true,"history":"A 74-year-old man has blood in his urine. Cystoscopy shows a growth with many fronds.","site":"Urinary bladder","clue":"Many layers of crowded nuclei cover thin vascular cores.","s":"Papillae on thin vascular cores. Without the wall of the bladder, invasion cannot be judged."},{"case":"larynxscc","biopsy":"cup_1.38_239.22_2.31_238.86","history":"A 61-year-old man who smokes has been hoarse for four months.","site":"Vocal fold","clue":"Nests leave the thick, atypical epithelium and enter the loose tissue below.","s":"Nests with keratin invade Reinke’s space."},{"case":"aml","biopsy":"trephine_147.5_807_139_827","core":true,"history":"A 42-year-old man has a fever, bruises and a high white cell count.","site":"Bone marrow","clue":"One kind of immature cell crowds out the others.","s":"Blasts fill the marrow between the trabeculae."},{"case":"pmf","biopsy":"trephine_147.5_807_139_827","history":"A 71-year-old woman is tired and full after a few bites. Her spleen is very large.","site":"Bone marrow","clue":"Large, odd megakaryocytes gather in groups between thick trabeculae.","s":"Clusters of atypical megakaryocytes in a fibrotic marrow. Reticulin shows the dense net of fibers."},{"case":"aplastic","biopsy":"trephine_147.5_807_139_827","core":true,"history":"A 19-year-old woman bruises easily and has had several infections. All of her blood counts are low.","site":"Bone marrow","clue":"Almost nothing but fat lies between the trabeculae.","s":"Fat has replaced the blood-forming cells."},{"case":"myeloma","biopsy":"trephine_-133.5_859_-114.5_868","core":true,"history":"A 72-year-old woman has back pain and anemia.","site":"Bone marrow","clue":"One kind of cell fills the far end of the core, where the trabeculae are gone.","s":"Sheets of plasma cells replace the marrow, and the bone in their way is gone."},{"case":"sm","biopsy":"trephine_138_849.5_120.5_860.3","history":"A 53-year-old man flushes and faints, and has brown spots on his skin.","site":"Bone marrow","clue":"Look beside the trabeculae for a cluster of spindle-shaped cells.","s":"Aggregates of spindled mast cells lie beside the trabeculae. Most of this core looks normal."},{"case":"fl","biopsy":"core16_73_282.3_57_289","history":"A 58-year-old man has had painless lumps in his neck for a year.","site":"Lymph node","clue":"Nodules of similar size crowd together and have no mantle.","s":"Follicles crowd back to back. In a narrow core, the pattern is harder to see than in a whole node."},{"case":"chl","biopsy":"core16_73_282.3_57_289","core":true,"history":"A 30-year-old man has a lump above his left collarbone and drenching night sweats.","site":"Lymph node","clue":"Bands of collagen divide the node. Large cells lie in the nodules between them.","s":"Collagen bands around nodules with lacunar cells. Reed–Sternberg cells are few and easy to miss in a core."},{"case":"osteo","biopsy":"core14_128_1206_109_1208","core":true,"history":"A 15-year-old girl has pain and swelling above her left knee.","site":"Femur","clue":"The tumor cells lay down pink matrix. Some of it is mineralized.","s":"Pleomorphic cells lay down osteoid, part of it mineralized."},{"case":"gct","biopsy":"core14_-103_1226_-84_1228","core":true,"history":"A 29-year-old man has pain in his right knee. An x-ray shows a lucent lesion at the end of the femur.","site":"Femur","clue":"Large cells with dozens of nuclei lie evenly among smaller ones.","s":"Osteoclast-like giant cells lie evenly among mononuclear cells."},{"case":"wdlps","biopsy":"core14_163_1078_144_1080","history":"A 67-year-old woman has a large mass deep in her left thigh.","site":"Thigh","clue":"The fat cells vary in size. Look for dark nuclei in the septa.","s":"Fat cells of uneven size, with a few atypical nuclei in the septa. MDM2 settles it where a core holds only a few."}]};
+// ---------- biopsies ----------
+// The reader chooses an instrument and takes a sample from the section on view. The
+// samples go onto a slide of their own, which the page treats as a fourth plane (3).
+// Everything else there works as on the other slides: stains, labels, comparisons and
+// links. `biopsy` is the one there is:
+//   samples, text   what was taken, and the same as it stands in a link and a tile key
+//   pl, sex         the section it came from
+//   pieces          where its tissue lies on the glass and in the section
+// src/08z_biopsy.js cuts and draws it, and knows the sizes of the instruments.
+
+function makeBiopsy(samples,pl,sx){
+  const pieces=eng.biopsy.lay(samples),box=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...pieces.map(p=>p.seen[i])));
+  return {samples,text:writeSamples(samples),pl,sex:sx?1:0,pieces,box,cuts:null}
+}
+// Where a point of the glass lies in the section, in mm, or the nearest piece if it is beside them all.
+function toSection(b,X,Y){
+  let best=null,d=Infinity;
+  for(const p of b.pieces){
+    const at=eng.biopsy.into(p,X,Y);if(at)return at;
+    const q=Math.hypot(Math.max(p.seen[0]-X,0,X-p.seen[2]),Math.max(p.seen[1]-Y,0,Y-p.seen[3]));if(q<d){d=q;best=p}
+  }
+  const [a,c,e,f]=best.seen,mid=eng.biopsy.into(best,Math.max(a,Math.min(e,X)),(c+f)/2);
+  return mid||[best.x,best.y]
+}
+function toSlide(b,x,y){for(const p of b.pieces){const at=eng.biopsy.out(p,x,y);if(at)return at}return null}
+// A question about the slide of a biopsy is one about the section beneath it.
+function fromSection(msg,b=biopsy){return msg.plane===3?{...msg,plane:b.pl,sex:b.sex,biopsy:b.samples}:msg}
+const biopsyNames={core14:'14-gauge core biopsy',core16:'16-gauge core biopsy',core18:'18-gauge core biopsy',stereotactic:'Stereotactic biopsy',trephine:'Bone marrow trephine',
+  punch:'4 mm punch biopsy',shave:'Shave biopsy',forceps:'Forceps biopsy',cup:'Forceps biopsy',cervical:'Cervical biopsy',excision:'Excision'};
+// A tour stop or a question can be a biopsy. It has the samples as in a link, and pl and sex for the section they come from. A view that the reader
+// saved also has x, y and w on the glass. Otherwise all of the tissue is shown.
+function biopsyOf(st,sx=sex){
+  const pl=st.pl|0,own=(st.sex??sx)?1:0;
+  return biopsy?.text===st.biopsy&&biopsy.pl===pl&&biopsy.sex===own?biopsy:makeBiopsy(readSamples(st.biopsy),pl,own)
+}
+function openStop(st){
+  const b=biopsyOf(st),same=plane===3&&b===biopsy;
+  biopsies.open(b,null);if(!same)fitNow()
+}
+const stopFrame=(st,part)=>st.w?{x:st.x*1000,y:st.y*1000,s:Math.max(finest(st.stain||''),stopScale(st)),fit:false}:biopsies.frame(biopsy,part);
+// The part of the window between the panel, the minimap and the bars: its middle, from the middle of the window, and half its width and height.
+function freePart(low){
+  const r=$('side').getBoundingClientRect(),left=bare()||small()?0:r.right,right=small()?W:W-130,top=small()?bare()?58:r.bottom:0;
+  return {x:(left+right-W)/2,y:(top+low-H)/2,w:(right-left)/2,h:(low-top)/2}
+}
+
+const biopsies=(()=>{
+  const bar=$('biopsyBar'),tools=$('biopsyTools'),note=$('biopsyNote'),button=$('takeBiopsy'),most=6;
+  const touch=matchMedia('(hover:none)').matches;
+  // `far` is the widest stroke in mm, for a first look from a fitting distance. `line` is drawn from one point to another. The others touch down at one.
+  const kinds={
+    needle:{line:true,far:26,hint:'Drag from where the needle goes in to its tip. It keeps the last 2 cm.'},
+    punch:{skin:true,far:16,hint:(touch?'Tap':'Click on')+' the skin.',none:'There is no skin here.'},
+    shave:{line:true,skin:true,far:18,hint:'Drag along the skin.',none:'Both ends have to be on the skin.'},
+    forceps:{far:9,hint:(touch?'Tap':'Click on')+' the lining of a hollow organ, such as the colon or the bladder.',none:'There is no lining here.'},
+    excision:{line:true,far:40,hint:'Drag across the tissue to take out, up to 3.4 by 1.9 cm.'}
+  };
+  let kind='needle',armed=false;
+  let stroke=null,ghost=null,looking=false,again=null;   // the stroke of the pointer, what it would take, and a question to a worker about it
+  let lift=null,slideView=null;
+
+  // ---- instruments ----
+  // What lies along a needle decides which one it is.
+  const brain=/^(?:Cerebr|Cerebell|Thalamus|Hypothal|Putamen|Caudate|Globus|Hippocamp|Internal capsule|Corpus callosum|Midbrain|Pons|Medulla|Substantia|Septum pell|Fornix|Inferior olive)/;
+  const bone=/\b(?:bone|marrow|trabecul|osteon|osteo(?:cyte|blast|clast)|cortex of)/i,firm=/\b(?:bone|osteon|periost|pericran|galea|cartilage|tendon|aponeuro|nail plate)/i;
+  function needle(found){
+    const tissue=found.filter(([organ])=>organ&&organ!=='Glass'),part=test=>tissue.filter(test).length/(tissue.length||1);
+    return part(([,p])=>bone.test(p))>.35?'trephine':part(([o])=>brain.test(o))>.5?'stereotactic':part(([o])=>/^(?:Breast|Nipple)/.test(o))>.4?'core14':
+      part(([o])=>/Prostat|lung|Thyroid|Parathyroid/.test(o))>.4?'core18':'core16'
+  }
+  const bite=organ=>/Cervix|Vagina|Vulva/.test(organ)?'cervical':/bladder|Larynx|Vocal|pharynx|Oral|Tongue|palate|Gingiva|lip\b|Nasal|turbinate/i.test(organ)?'cup':'forceps';
+  const round=v=>+v.toFixed(2);
+  const sampleOf=(tool,x0,y0,x1,y1)=>({tool,x0:round(x0),y0:round(y0),x1:round(x1),y1:round(y1)});
+  const here=()=>({sex,plane,path:renderPath,stain:''});
+  // What the instrument would take with this stroke [x0,y0,x1,y1] in mm, or null.
+  async function aim([a,b,c,d]){
+    const k=kinds[kind],size=Math.hypot(c-a,d-b);
+    if(kind==='needle'){
+      if(size<3)return null;
+      const len=Math.min(size,20),at=[];
+      for(let i=0;i<=14;i++){const t=1-len/size*(i+.5)/15;at.push((a+(c-a)*t)*1000,(b+(d-b)*t)*1000)}
+      const {samples}=await ask({samples:at,px:16,...here()});
+      if(samples.every(([organ])=>organ==='Glass'))return null;
+      return sampleOf(needle(samples),a,b,c,d)
+    }
+    if(kind==='excision'){
+      // It grows from the first corner up to its greatest size.
+      const {w,len}=eng.biopsy.tools.excision,x=Math.max(-w,Math.min(w,c-a)),y=Math.max(-len,Math.min(len,d-b)),at=[];
+      if(Math.abs(x)<1.5||Math.abs(y)<1.5)return null;
+      for(let i=0;i<36;i++)at.push((a+x*(i%6+.5)/6)*1000,(b+y*(Math.floor(i/6)+.5)/6)*1000);
+      const {samples}=await ask({samples:at,px:16,...here()});
+      return samples.every(([organ])=>organ==='Glass')?null:sampleOf('excision',a,b,a+x,b+y)
+    }
+    const reach=Math.min(12,Math.max(2,18*view.s/1000)),{at}=await ask({touch:k.line?[[a,b],[c,d]]:[[a,b]],skin:!!k.skin,reach,...here()});
+    if(!at.every(Boolean))return null;
+    const [[x,y,u,v]]=at;
+    if(k.line){
+      // The tissue lies to the right of the stroke. Turn it round if need be.
+      const [,[e,f]]=at;
+      if(Math.hypot(e-x,f-y)<2)return null;
+      return (e-x)*(v-y)-(f-y)*(u-x)>0?sampleOf('shave',x,y,e,f):sampleOf('shave',e,f,x,y)
+    }
+    if(k.skin){
+      // A punch goes down into the fat, and stops above bone, cartilage or a tendon.
+      const at=[],deepest=eng.biopsy.tools.punch.len;
+      for(let d=1;d<=deepest+.01;d+=.2)at.push((x+(u-x)*d)*1000,(y+(v-y)*d)*1000);
+      const {samples}=await ask({samples:at,px:8,...here()}),hard=samples.findIndex(([,part])=>firm.test(part)),depth=hard<0?deepest:Math.max(1.5,.8+hard*.2-.3);
+      return sampleOf('punch',x,y,x+(u-x)*depth,y+(v-y)*depth)
+    }
+    const {organ}=await ask({x:(x+(u-x)*.3)*1000,y:(y+(v-y)*.3)*1000,px:4,...here()});
+    return sampleOf(bite(organ),x,y,u,v)
+  }
+  // While the pointer moves, look at where it is now and skip what it has left.
+  function look(at){
+    again=at;if(looking)return;
+    looking=true;again=null;const k=kind;
+    aim(at).then(q=>{
+      looking=false;
+      if(!armed||k!==kind)return;
+      ghost=q;dirty=true;if(again)look(again)
+    })
+  }
+
+  // ---- the strip of controls ----
+  function describe(b){
+    const [q]=b.samples,n=b.samples.length,cores=b.pieces.every(p=>p.kind==='core');
+    const mm=Math.round(b.pieces.reduce((sum,p)=>sum+p.u1-p.u0,0));
+    return {name:b.samples.some(o=>o.tool!==q.tool)?n+' samples':(n>1?n+' × ':'')+biopsyNames[q.tool],size:cores?mm+' mm':''}
+  }
+  function refresh(){
+    const on=plane===3,quiet=asking||!armed&&!biopsy;
+    bar.hidden=quiet||!!lift;
+    document.body.classList.toggle('cutting',armed&&!asking);
+    button.setAttribute('aria-pressed',String(armed));
+    tools.hidden=!armed;$('biopsyDo').hidden=armed&&!biopsy;
+    for(const b of tools.children)b.setAttribute('aria-pressed',String(b.dataset.tool===kind));
+    if(armed)note.textContent=kinds[kind].hint;
+    else if(biopsy){
+      const {name,size}=describe(biopsy);
+      note.replaceChildren(Object.assign(document.createElement('b'),{textContent:name}),[biopsy.organ?.trim(),size].filter(Boolean).map(t=>' · '+t).join(''));
+      if(!biopsy.organ)nameOrgan(biopsy)
+    }
+    $('biopsySite').textContent=on?'Show site':'Back to biopsy';
+    $('biopsySite').title=on?'Show where it was taken (B)':'Show the slide of the biopsy (B)';
+    $('biopsyMore').hidden=armed||biopsy?.samples.length>=most;
+    place()
+  }
+  // Above the bar at the bottom, whose height depends on the width of the window.
+  function place(){if(!bar.hidden)bar.style.bottom=Math.round(H-$('where').getBoundingClientRect().top+8)+'px'}
+  if(window.ResizeObserver)new ResizeObserver(place).observe($('where'));
+  // The organ that most of the tissue belongs to.
+  function nameOrgan(b){
+    const at=[];
+    for(const p of b.pieces)for(let i=0;i<9;i++){const t=(i+.5)/9,[a,c,e,f]=p.seen,w=eng.biopsy.into(p,a+(e-a)*t,c+(f-c)*(p.kind==='core'?.5:.35+.3*t));if(w)at.push(w[0]*1000,w[1]*1000)}
+    b.organ=' ';
+    if(at.length)ask({samples:at,px:8,sex:b.sex,plane:b.pl,path:renderPath,stain:''}).then(({samples})=>{
+      const count=new Map();
+      for(const [organ] of samples){const name=organ&&organ!=='Glass'&&siteName(organ);if(name)count.set(name,(count.get(name)||0)+1)}
+      // Fat and muscle on the way count only if there is nothing else.
+      const weight=([name,n])=>/^(?:Subcutis|.*fat|Skeletal muscle|Mesentery|Deep fascia)$/i.test(name)?n/20:n;
+      b.organ=[...count].sort((p,q)=>weight(q)-weight(p))[0]?.[0]||' ';if(biopsy===b)refresh()
+    })
+  }
+
+  // ---- taking a sample ----
+  function arm(on,next=kind){
+    if(on&&(asking||biopsy?.samples.length>=most))return;
+    kind=next;armed=on;stroke=ghost=again=null;
+    if(on){
+      setPlay(false);clearInspection();hideTitle();
+      if(small()&&!bare())togglePanel();
+      if(plane===3)site();
+      // Too close for the instrument: step back around the same point.
+      const s=kinds[kind].far*1000/Math.min(W,H*1.25);
+      if((dest||view).s<s*.45){const v=dest||view;stopFlight();flyTo(v.x,v.y,s);shortFlight()}
+    }
+    refresh();dirty=true
+  }
+  function take(q){
+    const b=makeBiopsy([...(biopsy?.samples||[]),q],plane,sex);
+    armed=false;stroke=ghost=null;biopsy=b;refresh();
+    const fresh=b.pieces.filter(p=>p.n===b.samples.length-1);
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return open(b);
+    lift={b,fresh,cuts:fresh.map(p=>eng.biopsy.cut(p)),step:'near',t0:performance.now()};
+    bar.hidden=true;
+    // From afar, go to the place first.
+    const v=siteFrame(b,fresh);
+    if(view.s>v.s*1.7||Math.abs(v.x-view.x)>W*view.s*.35||Math.abs(v.y-view.y)>H*view.s*.35){flyTo(v.x,v.y,v.s);shortFlight()}
+    dirty=true
+  }
+  // ---- the two views ----
+  const lowest=()=>$('where').getBoundingClientRect().top-(small()?98:56);
+  const fitting=(x0,y0,x1,y1,wide,tall,part=freePart(lowest()))=>{
+    const s=Math.max((x1-x0)*1000/(2*part.w*wide),(y1-y0)*1000/(2*part.h*tall),finest(''));
+    return {x:(x0+x1)*500-part.x*s,y:(y0+y1)*500-part.y*s,s,fit:false}
+  };
+  // Several samples leave room for their numbers on the left.
+  const frame=(b,part)=>fitting(...b.box,(small()?.9:.93)-(b.samples.length<2?0:small()?.08:.02),.74,part);
+  function siteFrame(b,pieces=b.pieces){
+    const P=pieces.flatMap(p=>eng.biopsy.cut(p).filter(q=>!q[2])),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+    // A sample takes up half of the field. A bite gets more of its surroundings, and samples far apart less.
+    let wide=Math.max(b.pieces[0].kind==='bite'?.27:.5,Math.min(.72,Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))/40));
+    // If all the findings of the case lie outside, go back far enough to take in the nearest one.
+    if(pathology&&pieces===b.pieces){
+      const away=([x,y])=>Math.hypot(Math.max(Math.min(...xs)-x,0,x-Math.max(...xs)),Math.max(Math.min(...ys)-y,0,y-Math.max(...ys)));
+      const [near]=caseLinks.get(pathology).stops.filter(st=>(st.pl|0)===b.pl&&(st.sex===undefined||st.sex===b.sex)).map(st=>[st.x,st.y]).sort((p,q)=>away(p)-away(q));
+      if(near&&away(near)>1&&away(near)<45){xs.push(near[0]-3,near[0]+3);ys.push(near[1]-3,near[1]+3);wide=.72}
+    }
+    return fitting(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),wide,wide)
+  }
+  function open(b,v=frame(b)){
+    biopsy=b;armed=false;stroke=ghost=null;
+    if(lift?.b!==b)lift=null;   // another one was opened while this was on its way
+    if(plane!==3||sex!==b.sex)setMode(b.sex,3,true);else{setPins();lastPoint=null;if(!restoringLink){buildMini();where(true)}}
+    wanted=[];
+    if(v)Object.assign(view,v,{fit:!!v.fit});
+    refresh();dirty=true;if(!restoringLink)scheduleLink()
+  }
+  // Back to the section, with the cut drawn in it. The slide keeps its place for the return.
+  function site(move=true){
+    if(!biopsy||plane!==3)return;
+    slideView={b:biopsy,v:{...view}};
+    const b=biopsy,v=siteFrame(b);
+    stopFlight();setMode(b.sex,b.pl,true);
+    Object.assign(view,v);
+    if(move&&!matchMedia('(prefers-reduced-motion:reduce)').matches){view.s*=2.2;flyTo(v.x,v.y,v.s);shortFlight()}
+    refresh();dirty=true;scheduleLink()
+  }
+  function back(){stopFlight();open(biopsy,slideView?.b===biopsy?slideView.v:undefined)}
+  function drop(){if(biopsy||armed||lift){biopsy=null;lift=null;armed=false;stroke=ghost=null;slideView=null;refresh();dirty=true}}
+  function close(){
+    if(plane===3)site(false);
+    biopsy=null;armed=false;stroke=ghost=null;refresh();dirty=true;scheduleLink();button.focus({preventScroll:true})
+  }
+
+  // ---- drawing ----
+  const ink='#41206b';
+  function line(points,X,Y,width,color,dash=[]){
+    ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));
+    ctx.setLineDash(dash.map(v=>v*dpr));ctx.lineWidth=width*dpr;ctx.strokeStyle=color;ctx.stroke()
+  }
+  const twice=(points,X,Y,width,dash)=>{line(points,X,Y,width+2.6,'#fffd');line(points,X,Y,width,ink,dash)};
+  // A plain outline for the sample under the pointer. Its real edge appears once it is taken.
+  function outline(q){
+    const t=eng.biopsy.tools[q.tool],l=Math.hypot(q.x1-q.x0,q.y1-q.y0)||1,c=(q.x1-q.x0)/l,s=(q.y1-q.y0)/l,at=(u,v)=>[q.x0+u*c-v*s,q.y0+u*s+v*c],w=t.w/2,out=[];
+    if(t.kind==='core'){const a=Math.max(0,l-t.len);return {track:a?[at(0,0),at(a,0)]:null,cut:[at(a,-w),at(l,-w),at(l,w),at(a,w),at(a,-w)]}}
+    if(t.kind==='punch')return {cut:[at(-.6,-w),at(l,-w),at(l,w),at(-.6,w)]};
+    if(t.kind==='block')return {cut:[[q.x0,q.y0],[q.x1,q.y0],[q.x1,q.y1],[q.x0,q.y1],[q.x0,q.y0]]};
+    for(let i=0;i<=24;i++){
+      if(t.kind==='shave'){const u=i/24;out.push(at(u*l,t.w*(1-Math.abs(2*u-1)**2.4)**.75))}
+      else{const a=Math.PI*i/24;out.push(at(t.len*Math.sin(a),w*Math.cos(a)))}
+    }
+    return {cut:out}
+  }
+  function polygon(path,points,X,Y){points.forEach((p,i)=>i?path.lineTo(X(p[0]),Y(p[1])):path.moveTo(X(p[0]),Y(p[1])));path.closePath()}
+  const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+  const turnOf=p=>{const a=p.turn-Math.atan2(p.s,p.c);return a-2*Math.PI*Math.round(a/2/Math.PI)};
+  // The tissue leaves the section: what surrounds it fades to clear glass, then each piece turns and settles on the new slide.
+  function drawLift(X,Y,glass){
+    const now=performance.now(),t=now-lift.t0;
+    dirty=true;
+    if(lift.step==='near'){
+      for(const c of lift.cuts)drawCut(c,X,Y);
+      if(!flight&&(!missing||t>2600)){lift.step='fade';lift.t0=now}
+    }else if(lift.step==='fade'){
+      const k=smooth(t/520),path=new Path2D();path.rect(0,0,cv.width,cv.height);
+      for(const c of lift.cuts)polygon(path,c,X,Y);
+      // Take the picture of each piece before anything is drawn over it.
+      if(t>=520)lift.shots=lift.fresh.map((p,i)=>shot(p,lift.cuts[i],X,Y));
+      ctx.save();ctx.globalAlpha=k;ctx.fillStyle=glass;ctx.fill(path,'evenodd');ctx.restore();
+      if(lift.shots){lift.s=view.s;lift.step='move';lift.t0=now;open(lift.b)}
+    }else{
+      const k=smooth(t/950),done=t>=950;
+      if(done&&lift.step==='move'&&(!missing||t>5000)){lift.step='settle';lift.t0=now}
+      const fade=lift.step==='settle'?1-smooth((now-lift.t0)/260):1;
+      for(const {p,image,x,y,ox,oy} of lift.shots){
+        const m=[p.X,p.Y],cx=x+(X(m[0])-x)*k,cy=y+(Y(m[1])-y)*k,z=(lift.s/view.s)**k;
+        ctx.save();ctx.globalAlpha=fade;ctx.translate(cx,cy);ctx.rotate(turnOf(p)*k);ctx.scale(z,z);ctx.drawImage(image,-ox,-oy);ctx.restore()
+      }
+      if(lift.step==='settle'&&fade<=0){lift=null;refresh();updateLink()}
+    }
+  }
+  function shot(p,cut,X,Y){
+    const xs=cut.map(q=>X(q[0])),ys=cut.map(q=>Y(q[1])),x0=Math.floor(Math.min(...xs))-2,y0=Math.floor(Math.min(...ys))-2;
+    const image=document.createElement('canvas'),g=image.getContext('2d');
+    image.width=Math.max(1,Math.min(4096,Math.ceil(Math.max(...xs))+2-x0));image.height=Math.max(1,Math.min(4096,Math.ceil(Math.max(...ys))+2-y0));
+    const path=new Path2D();polygon(path,cut,v=>X(v)-x0,v=>Y(v)-y0);g.clip(path);g.drawImage(cv,-x0,-y0);
+    // Its middle on the glass is this point of the section.
+    const mx=p.x+p.mu*p.c-p.mv*p.s,my=p.y+p.mu*p.s+p.mv*p.c;
+    return {p,image,x:X(mx),y:Y(my),ox:X(mx)-x0,oy:Y(my)-y0}
+  }
+  function drawCut(cut,X,Y){
+    // The line stays open where the instrument came in from outside.
+    let run=[];const runs=[run];
+    for(const q of [...cut,cut[0]]){if(q[2]){if(run.length)runs.push(run=[])}else run.push(q)}
+    for(const r of runs)if(r.length>1)twice(r,X,Y,1.7)
+  }
+  function drawSite(X,Y){
+    const b=biopsy;
+    b.cuts??=b.pieces.map(p=>eng.biopsy.cut(p));
+    b.pieces.forEach((p,i)=>{
+      const q=b.samples[p.n],l=Math.hypot(q.x1-q.x0,q.y1-q.y0);
+      if(p.kind==='core'&&!p.part&&p.u0>.5)twice([[q.x0,q.y0],[q.x0+(q.x1-q.x0)*p.u0/l,q.y0+(q.y1-q.y0)*p.u0/l]],X,Y,1.5,[5,5]);
+      drawCut(b.cuts[i],X,Y);
+      if(b.samples.length>1&&!p.part)number(p.n+1,X(b.cuts[i][0][0]),Y(b.cuts[i][0][1]))
+    })
+  }
+  // On the slide, the numbers stand to the left of the samples. In pixels of the page
+  function badges(){
+    return biopsy.samples.length<2?[]:biopsy.pieces.filter(p=>!p.part).map(({n,seen:[a,b,,d]})=>({n:n+1,x:W/2+(a*1000-view.x)/view.s-15,y:H/2+((b+d)*500-view.y)/view.s}))
+  }
+  // The cut in the section, as points in pixels of the page, for captions to keep clear of
+  const cutPoints=()=>plane===3?[]:(biopsy?.cuts||[]).flat().filter(q=>!q[2]).map(([x,y])=>[W/2+(x*1000-view.x)/view.s,H/2+(y*1000-view.y)/view.s]);
+  function number(n,x,y){
+    ctx.save();ctx.translate(x,y);ctx.scale(dpr,dpr);ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fillStyle=ink;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#fffd';ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='600 11px "IBM Plex Mono",Menlo,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,0,.5);ctx.restore()
+  }
+  function draw(X,Y,glass){
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineCap=ctx.lineJoin='round';
+    if(lift)drawLift(X,Y,glass);
+    else if(plane===3)for(const {n,x,y} of badges())number(n,x*dpr,y*dpr);
+    else if(!asking){
+      if(biopsy)drawSite(X,Y);
+      if(armed){
+        if(ghost){const {track,cut}=outline(ghost);if(track)twice(track,X,Y,1.5,[5,5]);twice(cut,X,Y,1.7)}
+        else if(stroke&&kinds[kind].line){const [a,b,c,d]=stroke.at;twice(kind==='excision'?[[a,b],[c,b],[c,d],[a,d],[a,b]]:[[a,b],[c,d]],X,Y,1.5,[4,5])}
+      }
+    }
+    ctx.restore()
+  }
+  // While the tissue is on its way, its place on the new slide stays empty.
+  function hold(X,Y){
+    if(!lift?.shots||lift.step==='settle')return;
+    const path=new Path2D();path.rect(0,0,cv.width,cv.height);
+    for(const {box:[a,b,c,d]} of lift.fresh)path.rect(X(a),Y(b),X(c)-X(a),Y(d)-Y(b));
+    ctx.clip(path,'evenodd')
+  }
+
+  // ---- pointer and keys ----
+  const mm=e=>slidePoint(e.clientX,e.clientY).map(v=>v/1000);
+  // Returns true where the pointer belongs to the instrument. Shift moves the slide as usual, and so do two fingers.
+  function down(e){
+    if(lift)return true;
+    if(!armed||e.button!==0||e.shiftKey||pts.size)return false;
+    if(stroke){
+      // A second finger. Hand the first one over, and let the two move and zoom.
+      if(stroke.touch){pts.set(stroke.id,[stroke.px,stroke.py]);stroke=ghost=null;dirty=true;return false}
+      return true
+    }
+    stopFlight();
+    const [x,y]=mm(e);
+    stroke={id:e.pointerId,touch:e.pointerType==='touch',at:[x,y,x,y],px:e.clientX,py:e.clientY};
+    try{cv.setPointerCapture(e.pointerId)}catch{}
+    if(!kinds[kind].line)look(stroke.at);
+    dirty=true;return true
+  }
+  function move(e){
+    if(lift)return true;
+    if(!armed||pts.size)return false;
+    const [x,y]=mm(e);
+    if(stroke){
+      if(e.pointerId!==stroke.id)return true;
+      stroke.px=e.clientX;stroke.py=e.clientY;
+      stroke.at=kinds[kind].line?[stroke.at[0],stroke.at[1],x,y]:[x,y,x,y];look(stroke.at);dirty=true;return true
+    }
+    if(e.pointerType==='touch'||e.buttons)return false;
+    hover=[e.clientX,e.clientY];whereSoon();
+    if(!kinds[kind].line)look([x,y,x,y]);
+    return true
+  }
+  async function up(e){
+    const {at}=stroke,k=kind;stroke.id=null;
+    const q=await aim(at);
+    stroke=again=null;dirty=true;
+    if(!armed||k!==kind)return;
+    if(q&&eng.biopsy.fits(eng.biopsy.lay([...(biopsy?.samples||[]),q])))return take(q);
+    ghost=null;
+    note.textContent=q?'There is no room for it on this slide.':kinds[k].none||(k==='needle'?'Drag farther, and end in the tissue.':'Drag farther across the tissue.')
+  }
+  const end=e=>{
+    if(!stroke||e.pointerId!==stroke.id)return false;
+    if(e.type==='pointerup')up(e);else if(e.type==='pointercancel'){stroke=ghost=null;dirty=true}
+    return true
+  };
+  // B goes from the section to the instruments, and between a biopsy and its site.
+  function key(k){
+    if(k==='b'||k==='B'){if(lift)return true;if(plane===3)site();else if(armed)arm(false);else if(biopsy)back();else arm(true);return true}
+    if(k==='Escape'&&armed){arm(false);if(biopsy)back();return true}
+    return false
+  }
+  // The button starts a new slide. "Add another" keeps the one there is.
+  button.onclick=()=>{
+    if(lift)return;
+    button.blur();
+    if(armed)return arm(false);
+    if(plane===3)site();
+    biopsy=slideView=null;arm(true);scheduleLink()
+  };
+  tools.onclick=e=>{const b=e.target.closest('[data-tool]');if(b)arm(true,b.dataset.tool)};
+  $('biopsySite').onclick=()=>{if(plane===3)site();else{armed=false;back()}};
+  $('biopsyMore').onclick=()=>arm(true);
+  $('biopsyClose').onclick=()=>{if(armed&&biopsy){arm(false);back()}else if(armed)arm(false);else close()};
+
+  return {
+    draw,hold,down,move,end,key,open,drop,refresh,place,frame,siteFrame,badges,cutPoints,
+    armed:()=>armed,lifting:()=>!!lift,
+    now:()=>({armed,kind:armed?kind:null,text:biopsy?.text||'',organ:biopsy?.organ?.trim()||'',site:!!biopsy&&plane!==3,lifting:!!lift,ghost,pieces:biopsy?.pieces.map(p=>p.seen)||[]})
+  }
+})();
 
 // The original tour remains the canonical numbering for # searches.
 // Per-system routes reuse those stops. Each case supplies a route of its own.
@@ -61847,7 +62528,7 @@ const quickCase=$('quickCase'),quickChoices=$('quickChoices');
 const quickStain=$('quickStain'),quickStains=$('stains').cloneNode(true);
 let quickMenu=null,bestCase=null;
 const comparisonGroups=new Map(),comparisonButtons=[$('showCase'),$('showOther')];
-const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS]]);
+const routes=new Map([['basic',STOPS.filter(s=>s.basic)],['extended',STOPS],['biopsies',biopsyStops]]);
 // A syndrome and a lesion belong together when they share a finding, whether
 // the syndrome lists the lesion as a member or borrows a few of its fields.
 // List the lesions in the order in which the syndrome's findings visit them.
@@ -61863,6 +62544,7 @@ function initLibrary(){
   const add=(menu,key,title)=>menu.appendChild(new Option(title+' · '+routes.get(key).length,key));
   add(tourChoice,'basic','Basic tour');
   add(tourChoice,'extended','Extended tour');
+  add(tourChoice,'biopsies','Biopsies');
   const group=document.createElement('optgroup');group.label='By system';
   for(const name of systemNames(STOPS.map(st=>st.sys))){
     routes.set(name,STOPS.filter(st=>st.sys===name));add(group,name,name)}
@@ -62057,7 +62739,7 @@ function compare(show,c=caseView){
       go(Math.max(0,tour.findIndex(st=>(st.compareId||st.id)===match)));
       return setSlideCase(id,method)
     }
-    cur=tour.findIndex(st=>(st.compareId||st.id)===match&&st.pl===plane);
+    cur=plane===3?-1:tour.findIndex(st=>(st.compareId||st.id)===match&&st.pl===plane);
     if(cur>=0){
       markStop();
       const next=tour[cur];
@@ -62177,7 +62859,7 @@ function showStains(panel,c,id,value){
 // A matched normal specimen belongs to the same anatomy and section
 // as the case. Leaving the library restores the ordinary slide.
 function normalPath(c){
-  return c?.normalCase&&(c.sex===undefined||c.sex===sex)&&c.stops.some(st=>(st.pl|0)===plane)?c.normalCase:''
+  return c?.normalCase&&(c.sex===undefined||c.sex===sex)&&c.stops.some(st=>(st.pl|0)===section())?c.normalCase:''
 }
 function setSlideCase(id,value=stain){
   const c=caseView||caseLinks.get(tour[cur]?.path);
@@ -62352,6 +63034,7 @@ function catalogue(){
     const [t,s,x,y,w,pl,sx,part,aliases]=row;
     add(t,s,pl,sx,part+' '+aliases,null,set===organs?'Anatomy':'Histology',row)
   }
+  biopsyStops.forEach((st,i)=>{add(st.t,st.s,st.pl|0,st.sex??-1,'biopsy specimen '+biopsyNames[st.biopsy.split('_')[0]]+' '+(caseLinks.get(st.path)?.name||''),null,'Biopsy',null);entries.at(-1).taken=i});
   for(const c of cases){
     const first=c.stops[0];
     add(c.name,c.summary||c.detail||c.system,first.pl|0,first.sex??-1,c.aliases,null,'Pathology',null,c,0);
@@ -62470,6 +63153,7 @@ function visit(i){
   stopFlight();search.blur();clearSearch();
   if(small())document.body.classList.add('bare');
   if(hit.disease){openCase(hit.disease,hit.site);return}
+  if(hit.taken!==undefined){tourChoice.value='biopsies';selectRoute(false);go(hit.taken,null,false,true);return}
   let target=hit.row;
   if(hit.stop!==null){
     const st=STOPS[hit.stop];
@@ -62556,7 +63240,7 @@ function maskAnnotations(){
     g.style.visibility=hide?'hidden':''
   }
 }
-const labelObstacles='#side,#hide,#quickLabels,#quickCase,#quickStain,#quickStains,#hud,#shareCorner,#mini,#where,#title.on,#lv button:not([hidden])';
+const labelObstacles='#side,#hide,#quickLabels,#quickCase,#quickStain,#quickStains,#hud,#shareCorner,#mini,#where,#biopsyBar,#title.on,#lv button:not([hidden])';
 function captionPosition(x,y,w,h){
   const controls=[...document.querySelectorAll(labelObstacles)]
     .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
@@ -62614,9 +63298,9 @@ function updateAnnotations(){
   if(!labelsOn&&!labelView)return;
   // Wait for a stationary field and its tiles. A new field invalidates both queued work
   // and a worker reply already in transit, even on a round trip to the same position.
-  const ready=labelsOn&&!asking&&!flight&&!pts.size&&!missing&&(!small()||bare())&&
+  const ready=labelsOn&&!asking&&!flight&&!pts.size&&!missing&&(!small()||bare())&&!biopsies.armed()&&!biopsies.lifting()&&
     !(lvOn&&atStop&&tour[cur].nodes);
-  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane,sex,renderPath,labelStain,bare(),lvOn].join('/'):'';
+  const key=ready?[view.x,view.y,view.s,dpr,W,H,plane===3?biopsy.text:plane,sex,renderPath,labelStain,bare(),lvOn].join('/'):'';
   if(key===labelView)return;
   labelView=key;
   const generation=++labelGeneration;
@@ -62634,8 +63318,8 @@ for(const event of ['transitionend','transitioncancel'])titleEl.addEventListener
 // also carry a regional name, checked against the tissue before placement.
 async function sampleField(generation){
   const s=view.s,px=P0/2**levelFor(s/dpr,0),points=[],samples=[];
-  const left=Math.max(8,W/2+(SL.x0*1000-view.x)/s),right=Math.min(W-8,W/2+(SL.x1*1000-view.x)/s);
-  const top=Math.max(8,H/2+((SL.y0+250*labelScale())*1000-view.y)/s),bottom=Math.min(H-8,H/2+(SL.y1*1000-view.y)/s);
+  const left=Math.max(8,W/2+((plane===3?20.5:SL.x0)*1000-view.x)/s),right=Math.min(W-8,W/2+(SL.x1*1000-view.x)/s);
+  const top=Math.max(8,H/2+((plane===3?SL.y0:SL.y0+250*labelScale())*1000-view.y)/s),bottom=Math.min(H-8,H/2+(SL.y1*1000-view.y)/s);
   if(left>=right||top>=bottom)return;
   function add(x,y,priority=0,foldName,finding){
     const u=W/2+(x-view.x)/s,v=H/2+(y-view.y)/s;
@@ -62665,8 +63349,10 @@ async function sampleField(generation){
       add((st.fx??st.x)*1000,(st.fy??st.y)*1000,1)
   }
   const specimen=pathology?caseLinks.get(pathology):renderPath?caseView:null;
-  if(specimen)for(const st of specimen.stops){
-    if((st.pl|0)!==plane||st.sex!==undefined&&st.sex!==sex)continue;
+  if(specimen)for(let st of specimen.stops){
+    if((st.pl|0)!==section()||st.sex!==undefined&&st.sex!==sex)continue;
+    // On a biopsy, only the findings that it holds
+    if(plane===3){const at=toSlide(biopsy,...st.at||[st.x,st.y]);if(!at)continue;st={...st,x:at[0],y:at[1],at:null}}
     // At low power use the coordinates of the finding, even when the
     // affected cells are too small for the organ rendering to show them.
     // The label can point at a structure to one side of the view.
@@ -62765,7 +63451,10 @@ function drawAnnotations(points,tissues,s){
   const boxes=[],pins=[],names=[];
   const mid=W/2+((SL.x0+SL.x1)*500-view.x)/s,slideTop=H/2+(SL.y0*1000-view.y)/s;
   const k=labelScale()*1000/s;
-  boxes.push({left:mid-300*k,right:mid+300*k,top:slideTop+20*k,bottom:slideTop+245*k});
+  if(plane===3)boxes.push({left:W/2-view.x/s,right:W/2+(20000-view.x)/s,top:slideTop,bottom:slideTop+25000/s},
+    ...biopsies.badges().map(({x,y})=>({left:x-10,right:x+10,top:y-10,bottom:y+10})));
+  else boxes.push({left:mid-300*k,right:mid+300*k,top:slideTop+20*k,bottom:slideTop+245*k});
+  for(const [x,y] of biopsies.cutPoints())boxes.push({left:x-2,right:x+2,top:y-2,bottom:y+2});
   for(const el of document.querySelectorAll(labelObstacles)){
     if(el===titleEl)continue;
     const r=el.getBoundingClientRect();
@@ -62778,6 +63467,8 @@ function drawAnnotations(points,tissues,s){
     !boxes.some(o=>o.left<r+6&&o.right>l-6&&o.top<b+6&&o.bottom>t-6);
   const limit=small()?3:s<=3?4:6;
   let balance=0;
+  // Beside a biopsy there is bare glass. Captions go there if they can, and the tissue stays clear.
+  const pieces=plane===3?biopsy.pieces.map(({seen:[l,t,r,b]})=>({left:W/2+(l*1000-view.x)/s,right:W/2+(r*1000-view.x)/s,top:H/2+(t*1000-view.y)/s,bottom:H/2+(b*1000-view.y)/s})):[];
   const svg=(tag,attrs,parent=annotations)=>{
     const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
     for(const k in attrs)el.setAttribute(k,attrs[k]);
@@ -62788,16 +63479,19 @@ function drawAnnotations(points,tissues,s){
     // Project outwards. Reserve the entire leader as well as its caption,
     // so another callout cannot cross it or hide its point of origin.
     const axis=view.fit?mid:W/2+(bare()?0:145);
-    const dir=view.fit&&balance&&Math.abs(x-axis)<15?-Math.sign(balance):x<axis?-1:1,up=y<H/2?-1:1;
-    for(const side of [dir,-dir])for(const slope of [up,-up,0]){
+    const piece=pieces.find(o=>x>o.left&&x<o.right&&y>o.top&&y<o.bottom);
+    const dir=view.fit&&balance&&Math.abs(x-axis)<15?-Math.sign(balance):x<axis?-1:1,up=(piece?y-piece.top<piece.bottom-y:y<H/2)?-1:1;
+    for(const beside of piece?[true,false]:[false])for(const side of [dir,-dir])for(const slope of [up,-up,0]){
       // On the whole mount, align captions just outside the glass when there is room.
       let end=x+side*(small()?(projected?22:38):58);
-      if(view.fit&&!small()&&plane!==2){
+      if(view.fit&&!small()&&plane<2){
         const edge=mid+side*((SL.x1-SL.x0)*500/s+12);
         if((edge-end)*side>0&&Math.abs(edge-x)<180&&edge>width+10&&edge<W-width-10)end=edge
       }
-      const cy=Math.round(y+slope*(small()?31:42));
-      const height=projected?40:26,left=Math.round(end-(side<0?width:0)),top=cy-height/2;
+      const height=projected?40:26,clear=beside&&(slope<0?piece.top:piece.bottom)+slope*(height/2+9);
+      if(beside&&(!slope||Math.abs(clear-y)>150))continue;
+      const cy=Math.round(beside?clear:y+slope*(small()?31:42)),left=Math.round(end-(side<0?width:0)),top=cy-height/2;
+      if(beside&&pieces.some(o=>o.left<left+width&&o.right>left&&o.top<top+height&&o.bottom>top))continue;
       const box={left:Math.min(x-5,left),right:Math.max(x+5,left+width),top:Math.min(y-5,top),bottom:Math.max(y+5,top+height)};
       if(!free(box.left,box.top,box.right,box.bottom))continue;
       if(left<W/2+28&&left+width>W/2-28&&Math.abs(cy-H/2)<39)continue;
@@ -63010,7 +63704,8 @@ const qrCode=(()=>{
 //   at     "lupus/wire-loops" is a finding, "t/glomerulus" a tour stop and "vhl" a
 //          whole syndrome
 //   view   in place of `at`, any field the reader saved: x and y in mm, width w in um,
-//          pl, sex, path (the case on view), stain, and normal for the case's Normal
+//          pl, sex, path (the case on view), stain, and normal for the case's Normal.
+//          For a biopsy, its samples as in a link. x, y and w are then on its own slide
 //   title  the name of such a view, and middle, what the slide calls the tissue there
 //   ask    "here" is the usual question about what this field shows, and "name:Gout"
 //          the same with an answer that the reader chose. "q:tb" is a question of the
@@ -63020,6 +63715,19 @@ const qrCode=(()=>{
 // that these codes never use comes before anything longer:
 //   0  the usual question at a place            O  ... with a chosen answer after it
 //   1  a view, in a quiz the usual question     I  ... with a chosen answer after it
+// A link names the instrument of a biopsy by its place in this list, so a new one goes to the end.
+const biopsyTools=['core14','core16','core18','stereotactic','trephine','punch','shave','forceps','cup','cervical','excision'];
+// The samples of a biopsy as text, each with its instrument and the two ends of the stroke in mm, as in core16_-120_640_-104_627. An asterisk stands
+// between two samples. Reading gives null for anything that cannot be a biopsy.
+function writeSamples(samples){return samples.map(q=>[q.tool,q.x0,q.y0,q.x1,q.y1].join('_')).join('*')}
+function readSamples(text){
+  const list=String(text||'').split('*').map(part=>{
+    const [tool,...at]=part.split('_'),[x0,y0,x1,y1]=at.map(Number);
+    return biopsyTools.includes(tool)&&at.length===4&&at.every(v=>/^-?\d+(?:\.\d+)?$/.test(v))&&x0>-400&&x1>-400&&x0<900&&x1<900&&y0>-60&&y1>-60&&y0<2500&&y1<2500&&Math.hypot(x1-x0,y1-y0)>=.1?
+      {tool,x0,y0,x1,y1}:null
+  });
+  return list.length<=6&&list.every(Boolean)?list:null
+}
 function listTools(cases,stops,bank,stains,fold){
   const {questions,names}=bank,naming=questions.filter(q=>q.format==='name');
   const caseOf=new Map(cases.map(c=>[c.id,c])),stopOf=new Map(stops.map(st=>[st.id,st])),questionOf=new Map(questions.map(q=>[q.id,q]));
@@ -63030,8 +63738,8 @@ function listTools(cases,stops,bank,stains,fold){
   // Where an entry is: the case on view, the finding or stop, and the field to show.
   function placeOf(e){
     if(e.view){
-      const {x,y,w,path,stain,normal}=e.view,c=caseOf.get(path);
-      if(path&&!c||stain&&!c?.stains?.includes(stain)||![x,y,w].every(Number.isFinite))return null;
+      const {x,y,w,path,stain,normal,biopsy}=e.view,c=caseOf.get(path);
+      if(path&&!c||biopsy&&!readSamples(biopsy)||stain&&!c?.stains?.includes(stain)||![x,y,w].every(Number.isFinite))return null;
       // Beside a case, its normal tissue counts as normal. A field for the electron microscope stays one.
       return {c:!normal&&c||null,field:{...e.view,id:'view',t:'',s:'',stain:normal&&stain!=='em'?'':stain||''}}
     }
@@ -63052,13 +63760,15 @@ function listTools(cases,stops,bank,stains,fold){
   function describe(e){
     const p=placeOf(e);if(!p)return null;
     if(p.whole)return {title:p.c.name,source:questionOf.get(p.c.id).fields.length+' lesions'};
-    if(e.view)return {title:e.title||p.c?.name||'Normal tissue',source:(p.c?p.c.name:'Normal')+' · your own view'};
+    if(e.view)return {title:e.title||p.c?.name||'Normal tissue',source:(p.c?p.c.name:'Normal')+' · your own '+(e.view.biopsy?'biopsy':'view')};
     return {title:p.st.t,source:p.c?p.c.name:'Normal'}
   }
 
   // What an entry can ask. The first is the one that was checked for this very field.
   // "Name it" and "Find it" are the words of the quiz settings.
-  const away=(q,p)=>Math.min(...q.fields.map(f=>(f.pl|0)===(p.field.pl|0)?Math.hypot(f.x-p.field.x,f.y-p.field.y)*1000:Infinity));
+  // For a biopsy, the end of its first sample is the place to measure from.
+  const spotOf=f=>f.biopsy?f.biopsy.split('*')[0].split('_').slice(3).map(Number):[f.x,f.y];
+  const away=(q,p)=>{const [x,y]=spotOf(p.field);return Math.min(...q.fields.map(f=>(f.pl|0)===(p.field.pl|0)?Math.hypot(f.x-x,f.y-y)*1000:Infinity))};
   const nameIt=(ask,name)=>({ask,text:'Name it: '+name}),findIt=q=>({ask:'q:'+q.id,text:'Find it: '+q.find});
   function options(e){
     const p=placeOf(e);if(!p)return [];
@@ -63069,9 +63779,10 @@ function listTools(cases,stops,bank,stains,fold){
       const named=naming.filter(q=>q.c&&(q.c===lesion||e.view&&q.c===p.c)&&!q.every).sort((a,b)=>opens(b)-opens(a)||away(a,p)-away(b,p));
       // Another lesion of the same case counts if it is in reach of this field.
       const asked=named.filter((q,i)=>!i||q.name!==named[0].name&&away(q,p)<Math.max(p.field.w*3,2000)).map((q,i)=>nameIt(i?'name:'+q.name:'here',q.name));
-      const found=questions.filter(q=>q.format==='find'&&q.c===lesion&&(p.st?q.fields[0].finding===p.st.id:away(q,p)<p.field.w*.35)).map(findIt);
+      const found=p.field.biopsy?[]:questions.filter(q=>q.format==='find'&&q.c===lesion&&(p.st?q.fields[0].finding===p.st.id:away(q,p)<p.field.w*.35)).map(findIt);
       return named.length&&(e.view||opens(named[0]))?[...asked,...found]:[...found,...asked]
     }
+    if(p.field.biopsy)return [];
     // In normal tissue a question belongs to a stop, or to a place in the middle of the field.
     const own=naming.filter(q=>p.st&&q.fields.some(f=>f.stop?.id===p.st.id));
     // The page finds the exact spot of some stops itself, within a radius r in mm.
@@ -63093,8 +63804,9 @@ function listTools(cases,stops,bank,stains,fold){
   // Every name comes with the wrong answers of its question, or else with those it
   // stands beside in the questions that mention it.
   function wrongFor(name){
-    const out=new Set();
-    for(const q of naming)if([...q.accept,...q.near,...q.wrong].includes(name))for(const n of [...q.accept,...q.wrong])if(n!==name)out.add(n);
+    const out=new Set(),about=list=>list.filter(q=>[...q.accept,...q.near,...q.wrong].includes(name)),found=about(naming);
+    // That there is no lesion is an answer that only the questions on biopsies know.
+    for(const q of found.length?found:about(questions.filter(q=>q.format==='biopsy')))if([...q.accept,...q.near,...q.wrong].includes(name))for(const n of [...q.accept,...q.wrong])if(n!==name)out.add(n);
     return [...out]
   }
   const listOf=name=>Object.keys(names).find(k=>names[k].has(name));
@@ -63127,12 +63839,28 @@ function listTools(cases,stops,bank,stains,fold){
   const bits=(value,n)=>Array.from({length:n},(_,i)=>Math.floor(value/2**(n-1-i))%2);
   const toLetters=b=>{let out='';for(let i=0;i<b.length;i+=5)out+=codeLetters[parseInt(b.slice(i,i+5).join(''),2)];return out};
   const clamp=(v,top)=>Math.max(0,Math.min(top-1,Math.round(v)));
-  function writeView({x,y,w,pl=0,sex=0,path='',stain='',normal=false}){
+  function writeView({x,y,w,pl=0,sex=0,path='',stain='',normal=false,biopsy=''}){
     const fine=stain==='em',k=fine?2**9:1,X=clamp((x+400)/800*2**21*k,2**21*k),Y=clamp((y+60)/2000*2**22*k,2**22*k);
     const wide=fine?clamp(Math.log2(w/.3)*100,2**13):clamp(Math.log2(w/5)*100,2**11);
-    return toLetters([...bits(pl|0,2),sex?1:0,path?1:0,stain?1:0,
+    return toLetters([...bits(biopsy?3:pl|0,2),sex?1:0,path?1:0,stain?1:0,
       ...bits(Math.floor(X/k),21),...bits(Math.floor(Y/k),22),...bits(wide%2**11,11),normal?1:0])+
-      (path?shortCode('case/'+path):'')+(stain?stainCode(stain):'')+(fine?toLetters([...bits(X%k,9),...bits(Y%k,9),...bits(Math.floor(wide/2**11),2)]):'')
+      (path?shortCode('case/'+path):'')+(stain?stainCode(stain):'')+(fine?toLetters([...bits(X%k,9),...bits(Y%k,9),...bits(Math.floor(wide/2**11),2)]):'')+(biopsy?writeTaken(pl,biopsy):'')
+  }
+  // A biopsy adds one letter for its section and number of samples, and fifteen for each: the instrument and the two ends
+  // of the stroke to a hundredth of a millimeter, as they stand in `biopsy`.
+  function writeTaken(pl,text){
+    const samples=text.split('*').map(q=>q.split('_'));
+    return toLetters([...bits(pl|0,2),...bits(samples.length-1,3)])+samples.map(([tool,...at])=>toLetters([...bits(biopsyTools.indexOf(tool),5),
+      ...at.flatMap((v,i)=>i%2?bits(clamp((v*1+60)*100,2**18),18):bits(clamp((v*1+400)*100,2**17),17))])).join('')
+  }
+  function readTaken(text,from){
+    const read=(i,n)=>[...text.slice(i,i+n)].flatMap(c=>bits(codeLetters.indexOf(c),5)),value=b=>b.reduce((v,d)=>v*2+d,0);
+    const head=read(from,1),n=value(head.slice(2))+1,list=[];
+    for(let i=0;i<n;i++){
+      const d=read(from+1+i*15,15),tool=biopsyTools[value(d.slice(0,5))],v=(a,k,c)=>+(value(d.slice(a,a+k))/100-c).toFixed(2);
+      list.push(tool&&d.length===75?[tool,v(5,17,400),v(22,18,60),v(40,17,400),v(57,18,60)].join('_'):'')
+    }
+    return {pl:value(head.slice(0,2)),text:list.join('*'),end:from+1+n*15}   // placeOf() refuses a text with a gap
   }
   const stainCode=id=>shortCode('stain/'+id).slice(0,3);
   // Read a view at `from`. The first letter says how long it is.
@@ -63148,6 +63876,7 @@ function listTools(cases,stops,bank,stains,fold){
       view.x=+((n(5,21)+m(0,9)/2**9)/2**21*800-400).toFixed(7);view.y=+((n(26,22)+m(9,9)/2**9)/2**22*2000-60).toFixed(7);
       view.w=+(.3*2**((n(48,11)+m(18,2)*2**11)/100)).toPrecision(4)
     }
+    if(view.pl===3){const taken=readTaken(text,end);view.pl=taken.pl;view.biopsy=taken.text||'-';end=taken.end}
     const ok=end<=text.length&&view.pl<3&&(!digits[3]||view.path)&&(!digits[4]||view.stain)&&(!view.normal||view.path)&&placeOf({view});
     return {view:ok?view:null,end}
   }
@@ -63213,7 +63942,7 @@ function framed(st,v){
 function viewFragment(){
   if(quiz.fragment())return quiz.fragment();
   const p=new URLSearchParams(),v=dest||view,st=tour[cur];
-  const current=st&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex);
+  const current=st&&planeOf(st)===plane&&(st.sex===undefined||st.sex===sex)&&(plane!==3||st.biopsy===biopsy.text);
   const guided=current&&framed(st,v);
   if(caseView){
     p.set('case',caseView.id);
@@ -63233,7 +63962,8 @@ function viewFragment(){
   if(!labelsOn)p.set('labels','0');
   if(!lvOn)p.set('levels','0');
   if(!guided){
-    if(plane||!v.fit||caseView||current)p.set('plane',PLN[plane].toLowerCase());
+    if(plane||!v.fit||caseView||current)p.set('plane',PLN[section()].toLowerCase());
+    if(biopsy){p.set('biopsy',biopsy.text);if(plane!==3)p.set('site','1')}
     if(v.fit){
       if(caseView||current)p.set('fit','1')
     }else{
@@ -63302,7 +64032,7 @@ function restoreLink(){
   const coords=['x','y','zoom'],hasField=coords.every(key=>p.get(key)?.trim());
   const x=Number(p.get('x')),y=Number(p.get('y')),z=Number(p.get('zoom'));
   const field=hasField&&[x,y,z].every(Number.isFinite)&&z>0;
-  const fit=p.get('fit')==='1',id=p.get(c?'finding':'stop');
+  const fit=p.get('fit')==='1',id=p.get(c?'finding':'stop'),taken=readSamples(p.get('biopsy'));
   restoringLink=true;
   clearInspection();clearSearch();own.shut();
   if(small())document.body.classList.add('bare');
@@ -63313,14 +64043,20 @@ function restoreLink(){
   const i=listed?Math.min(tour.length,Math.max(1,parseInt(id)||1))-1:id?tour.findIndex(st=>st.id===id):-1;
   // A case by itself opens at the first finding. Exact coordinates can
   // stand alone, or keep a selected finding as context for navigation.
-  const k=i<0&&c&&!field&&!fit?0:i,st=tour[k],guided=st&&!field&&!fit;
+  const k=i<0&&c&&!field&&!fit&&!taken?0:i,st=tour[k],guided=st&&!field&&!fit&&!taken;
   const path=c?.id||st?.path||'',normal=p.has('normal')||!guided||!st.normal?p.get('normal')==='1':true;
   const pl=PLN.indexOf((p.get('plane')||'').toUpperCase());
   const sx=p.get('sex')==='male'?1:0,required=st?.sex??c?.sex;
-  const section=guided||pl<0?(st?.pl??c?.stops[0].pl??0):pl;
+  const from=guided||pl<0?(st?.pl??c?.stops[0].pl??0):pl;
   // A named comparison uses the anatomy of its finding. An exact
   // normal view can also have been shared after a manual anatomy change.
-  setMode(normal&&(!guided||p.has('sex'))?sx:(required??sx),section);
+  // A biopsy lies on a slide of its own. With site=1 the section shows where it was taken.
+  const samples=guided?readSamples(st.biopsy):taken,anatomy=normal&&(!guided||p.has('sex'))?sx:(required??sx);
+  biopsies.drop();setMode(anatomy,from);
+  if(samples){
+    biopsy=makeBiopsy(samples,from,anatomy);
+    if(p.get('site')!=='1')biopsies.open(biopsy,null);else biopsies.refresh()
+  }
   // A named finding supplies its stain only when the link leaves it
   // unspecified. Exact fields, including those kept for Next, stand alone.
   const mode=p.get('stain')??(guided?st.stain:'');
@@ -63333,6 +64069,9 @@ function restoreLink(){
   if(guided)guidedVisit=generation;
   if(field){
     Object.assign(view,{x:x*1000,y:y*1000,s:10/z,fit:false});clampView()
+  }else if(samples&&!fit){
+    Object.assign(view,plane!==3?biopsies.siteFrame(biopsy):guided?stopFrame(st):biopsies.frame(biopsy));
+    if(guided)rememberStop()
   }else if(guided&&!st.home){
     const center=()=>{
       if(generation!==goN)return;
@@ -63344,8 +64083,8 @@ function restoreLink(){
   }else fitNow();
   atStop=!!guided;
   restoringLink=false;
-  if(!warmed.has(plane)){warmed.add(plane);setTimeout(locateAll,2500,plane)}
-  setPins();wanted=[];buildMini();where(true);dirty=true;own.follow();
+  if(!warmed.has(section())){warmed.add(section());setTimeout(locateAll,2500,section())}
+  setPins();wanted=[];buildMini();where(true);dirty=true;own.follow();biopsies.refresh();
   // Whoever scans the code of a tour should see what the first stop is about.
   if(listed&&guided){own.arrived(st);showTitle(k);holdTitle()}
   if(p.has('case')&&!c)notice('Unknown case. Showing normal tissue.');
@@ -63449,6 +64188,15 @@ const sharing=(()=>{
 //   clue    a hint. A normal structure can take it from its other question,
 //           under the same name or the one given in `name`.
 //
+// biopsies.json holds diagnoses to make on a biopsy. Each takes its answers from a case:
+//   case    its ID, with of: 2 for its second entry
+//   biopsy  the samples, as in a link, with pl and sex for the section
+//   missed  true if the needle went past the lesion. The answer is then that there is none
+//   answer  a diagnosis other than that of the case, with its own near and wrong answers
+//   stain   the stain it opens with, if not H&E
+//   history, site, clue and core, as above
+//   s       what to say after the answer
+//
 // Shared links name a question by its ID, which comes from the ID of the case, the
 // name of the structure or the words in `find`. When these words change, give the
 // ID it had before as `id`.
@@ -63509,6 +64257,19 @@ function questionBank(cases,stops,landmarks,data,fold){
         gives:entries(c).map(e=>e.answer||c.name),fields:[{...st,x,y,w:f.w||st.w,h:f.w?0:st.h,view:f.view}]})
     }
   });
+  const none=noLesion;
+  if(data.biopsies?.length)learn('pathology',none,'normal benign negative missed nondiagnostic not diagnostic inadequate insufficient unremarkable representative sampling error');
+  for(const e of data.biopsies||[]){
+    const c=byId.get(e.case),i=(e.of||1)-1,base=questions.find(q=>q.id===c.id+(i?'-'+(i+1):'')),{accept,near,wrong}=base;
+    const answers=e.missed?{name:none,accept:[none],near:[],wrong:[base.name,...wrong]}:
+      e.answer?{name:e.answer,accept:[e.answer],near:(e.near||[]).map(nameOf),wrong:[none,...e.wrong.map(nameOf)]}:{accept,near,wrong:[none,...wrong]};
+    for(const n of [...answers.accept,...answers.near,...answers.wrong])learn('pathology',n);
+    ask({
+      ...base,id:'biopsy-'+(e.id||c.id),format:'biopsy',...answers,
+      core:!!e.core,sex:e.sex??c.sex??historySex(e.history),history:e.history,site:e.site,clue:e.clue,more:[],missed:!!e.missed,
+      fields:[{id:'biopsy-'+(e.id||c.id),biopsy:e.biopsy,pl:e.pl|0,stain:e.stain||'',t:'',s:e.s||''}]
+    })
+  }
   const places=new Map(landmarks.flat().map(row=>[row[1]+'/'+row[0],row])),clues=new Map();
   const slug=name=>fold(name).replace(/ /g,'-');
   // A place on the slide: a field of its own, a tour stop or a landmark.
@@ -63559,13 +64320,19 @@ function shuffled(list,rnd=Math.random){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   return a
 }
-const answerChoices=(q,rnd)=>shuffled([q.name,...shuffled(q.wrong,rnd).slice(0,3)],rnd);
+// On a biopsy, one of them is always that it holds no lesion. Otherwise seeing that choice would give it away.
+const noLesion='No lesion in this sample';
+const answerChoices=(q,rnd)=>{
+  const wrong=shuffled(q.wrong,rnd),always=q.fields[0].biopsy&&q.names==='pathology'&&q.name!==noLesion?[noLesion]:[];
+  return shuffled([q.name,...always,...wrong.filter(n=>!always.includes(n))].slice(0,4),rnd)
+};
 
 // A medical student gets the core topics. No area chosen means all of them.
 const pickable=(questions,{level,kinds,formats,areas})=>questions.filter(q=>
   (level!=='student'||q.core)&&kinds.has(q.kind)&&formats.has(q.format)&&(!areas.size||areas.has(q.area)));
 // A round has as many questions of each kind as the pool allows and never the
-// same answer twice. About a third of them ask to find something. Questions that
+// same answer twice. About a third of them ask to find something, and about one in
+// six about a diagnosis does so on a biopsy. Questions that
 // have been asked least often come first.
 function drawRound(pool,asked,size,rnd){
   const rows=shuffled(pool,rnd).sort((a,b)=>(asked.get(a.id)||0)-(asked.get(b.id)||0));
@@ -63578,7 +64345,7 @@ function drawRound(pool,asked,size,rnd){
   }
   while(round.length<size){
     const kind=kinds[round.length%kinds.length],turn=Math.floor(round.length/kinds.length);
-    if(!(take(kind,turn%3===1?'find':'name')||take(kind)||take()))break
+    if(!(take(kind,turn%6===3?'biopsy':turn%3===1?'find':'name')||take(kind,'name')||take(kind)||take()))break
   }
   return shuffled(round,rnd)
 }
@@ -63746,7 +64513,7 @@ function nameBox(input,list,{search,choose,say}){
 const quiz=(()=>{
   const box=$('quiz'),ring=$('quizRing'),mark=$('quizMark'),input=$('quizInput'),names=$('quizNames');
   const menuTitle=$('hide').title,kinds={histology:'Histology',pathology:'Pathology'};
-  const formats={name:'Name it',find:'Find it'},touch=matchMedia('(hover:none)').matches,clicked=touch?'tapped':'clicked on';
+  const formats={name:'Name it',find:'Find it',biopsy:'Biopsy'},touch=matchMedia('(hover:none)').matches,clicked=touch?'tapped':'clicked on';
   let state='',level='student',size=10,chosen=new Set(Object.keys(kinds)),types=new Set(Object.keys(formats)),areas=new Set();
   let bank=null,round=[],at=0,item=null,field=null,placed=null,reviewing=false;
   let ready=[];             // the round that Start plays
@@ -63755,7 +64522,7 @@ const quiz=(()=>{
   // Questions already asked during this visit wait until the others have had a turn.
   const asked=new Map();
   let came=[0,0];           // the anatomy and section on view before the round
-  const questions=()=>(bank??=questionBank(cases,STOPS,landmarks,quizData,fold)).questions;
+  const questions=()=>(bank??=questionBank(cases,STOPS,landmarks,{...quizData,biopsies:biopsyQuiz},fold)).questions;
   const text=(id,value)=>{$(id).textContent=value};
   function make(tag,parent,content='',fields={}){
     const el=Object.assign(document.createElement(tag),fields);
@@ -63772,7 +64539,7 @@ const quiz=(()=>{
     if(!asking)quizBounds=null;
     if(next!=='ask'&&next!=='place')ring.hidden=true;
     mark.hidden=true;clearTimeout(clicking);clicking=0;
-    dirty=true
+    biopsies.refresh();dirty=true
   }
 
   // ---- sharing ----
@@ -63816,7 +64583,7 @@ const quiz=(()=>{
     key=keyOf(ready);many=ready.length;sharing.clear();
     const n=ready.length;
     $('quizStart').disabled=$('quizGo').lastElementChild.disabled=!n;
-    text('quizStart',n?'Start '+n+(n===1?' question':' questions'):'Choose another area');
+    text('quizStart',n?'Start '+n+(n===1?' question':' questions'):'Choose another '+(count({areas:new Set()})?'area':'type'));
     scheduleLink()
   }
   $('quizTab').onclick=()=>{if(state!=='setup')showSetup()};
@@ -63837,7 +64604,7 @@ const quiz=(()=>{
 
   // ---- questions ----
   function start(list){
-    came=[sex,plane];
+    came=[sex,section()];
     key=keyOf(list);many=list.length;sharing.match(roundLink());
     round=list.map((q,i)=>{
       // Draw lots in the same way on every device that opens this round.
@@ -63880,7 +64647,8 @@ const quiz=(()=>{
     text('quizNote','');
     $('quizHints').replaceChildren();
     typing.clear();
-    $('quizNormal').hidden=!q.c||find;
+    // On a biopsy, Normal would settle whether there is a lesion at all.
+    $('quizNormal').hidden=!q.c||find||!!q.fields[0].biopsy;
     $('quizStains').hidden=true;$('quizLesions').hidden=!q.every;$('quizLesions').replaceChildren();
     showAnswers();showTools();
     box.scrollTop=0;
@@ -63894,6 +64662,13 @@ const quiz=(()=>{
     const {q,sites}=it;
     if(sites.has(f.id))return;
     sites.set(f.id,q.site||'');
+    // For a biopsy, also how it was taken
+    if(f.biopsy){
+      const b=biopsyOf(f,f.sex??q.sex??sex),name=' · '+biopsyNames[b.samples[0].tool],[x,y]=toSection(b,(b.box[0]+b.box[2])/2,(b.box[1]+b.box[3])/2);
+      if(q.site)sites.set(f.id,q.site+name);
+      else ask({x:x*1000,y:y*1000,px:4,sex:b.sex,plane:b.pl,path:q.c?.id||'',stain:''}).then(r=>{sites.set(f.id,siteName(r.organ)+name);if(item===it&&asking)showSite()});
+      return
+    }
     if(!q.site)ask({x:f.x*1000,y:f.y*1000,px:f.w/900,sex:f.sex??q.sex??sex,plane:f.pl|0,path:q.c.id,stain:''}).then(r=>{
       sites.set(f.id,siteName(r.organ));if(item===it&&asking)showSite()
     })
@@ -63937,7 +64712,9 @@ const quiz=(()=>{
   }
   // Fit the field into that part. A section shown whole keeps its own middle.
   function frame(f){
-    const part=free(),s=Math.max(finest(),stopScale(f),(f.h||0)/2/part.h),{x,y}=f.view?{x:f.view[0]*1000,y:f.view[1]*1000}:point(f);
+    const part=free();
+    if(f.biopsy&&!f.w)return stopFrame(f,part);
+    const s=Math.max(finest(),stopScale(f),(f.h||0)/2/part.h),{x,y}=f.view?{x:f.view[0]*1000,y:f.view[1]*1000}:point(f);
     const [dx,dy]=!f.view&&item.shift||[0,0];
     return {x:x-(part.x+dx*part.w)*s,y:y-(part.y+dy*part.h)*s,s,fit:false}
   }
@@ -63952,11 +64729,11 @@ const quiz=(()=>{
       const waiting=item;
       locate(st).then(()=>{if(item===waiting&&field===f&&asking)place(f)});return
     }
-    const sx=f.sex??q.sex??sex,pl=f.pl|0,near=fly&&sx===sex&&pl===plane;
+    const sx=f.sex??q.sex??sex,near=fly&&sx===sex&&planeOf(f)===plane&&(!f.biopsy||f.biopsy===biopsy.text);
     stopFlight();quizBounds=null;
     if(!near){
-      restoringLink=true;setMode(sx,pl);restoringLink=false;
-      if(!warmed.has(plane)){warmed.add(plane);setTimeout(locateAll,2500,plane)}
+      restoringLink=true;if(f.biopsy)openStop({...f,sex:sx});else{setMode(sx,f.pl|0);biopsies.drop()}restoringLink=false;
+      if(!warmed.has(section())){warmed.add(section());setTimeout(locateAll,2500,section())}
     }
     // Leaving the electron microscope starts a flight back to the scale of light.
     showTissue();stopFlight();
@@ -63980,7 +64757,7 @@ const quiz=(()=>{
   function circle(el,x,y){el.x=x/1000;el.y=y/1000}
   // Whether the reader has left the field where it was put.
   const unmoved=()=>placed&&Math.hypot(view.x-placed.x,view.y-placed.y)<view.s&&Math.abs(view.s/placed.s-1)<.001;
-  const point=f=>({x:(f.stop?.fx??f.x)*1000,y:(f.stop?.fy??f.y)*1000});
+  const point=f=>f.biopsy&&!f.w?{x:(biopsy.box[0]+biopsy.box[2])*500,y:(biopsy.box[1]+biopsy.box[3])*500}:{x:(f.stop?.fx??f.x)*1000,y:(f.stop?.fy??f.y)*1000};
   function showTissue(){
     const {q,normal}=item,c=q.c;
     if(!c)return setTissue('','',item.stain);
@@ -64045,6 +64822,8 @@ const quiz=(()=>{
     text('quizGiven',[given&&!right&&(find?'You '+clicked+' “'+given+'.”':'You answered '+given+'.'),
       looked.size&&'Stains you looked at: '+[...looked].join(', ')+'.'].filter(Boolean).join(' '));
     text('quizWhy',!q.c?q.clue:q.every?q.c.summary:field.s);
+    // The panel of the case says nothing about the biopsy.
+    $('quizWhy').classList.toggle('told',q.format==='biopsy');
     // A wrong answer can be seen in the same field if that case has a finding there.
     const other=given&&!right&&!find&&!bySite(q.c)&&comparisonGroups.get(q.c)?.find(c=>c!==q.c&&bank.nameOf(c.id)===given&&
       c.stops.some(st=>st.x===field.x&&st.y===field.y&&(st.pl|0)===(field.pl|0)));
@@ -64196,15 +64975,15 @@ const quiz=(()=>{
       const p=new URLSearchParams({quiz:level});
       if(size!==10)p.set('count',size);
       if(chosen.size===1)p.set('include',[...chosen][0]);
-      if(types.size===1)p.set('type',[...types][0]);
+      if(types.size<Object.keys(formats).length)for(const type of types)p.append('type',type);
       for(const area of areas)p.append('area',routeKey(area));
       return '#'+p
     },
     restore(p){
       level=p.get('quiz')==='resident'?'resident':'student';
-      const kind=p.get('include'),type=p.get('type'),wanted=p.getAll('area');
+      const kind=p.get('include'),type=p.getAll('type').filter(t=>formats[t]),wanted=p.getAll('area');
       chosen=new Set(kinds[kind]?[kind]:Object.keys(kinds));
-      types=new Set(formats[type]?[type]:Object.keys(formats));
+      types=new Set(type.length?type:Object.keys(formats));
       areas=new Set(questions().map(q=>q.area).filter(a=>wanted.includes(routeKey(a))));
       size=[...$('quizSize').children].map(b=>Number(b.dataset.size)).find(n=>n===Number(p.get('count')))||10;
       showSetup();
@@ -64245,7 +65024,7 @@ const quiz=(()=>{
 const own=(()=>{
   const panel=$('own'),rows=$('ownItems'),store='histosapiens-list',most=100;
   let known=null;
-  const tools=()=>known??=listTools(cases,STOPS,quiz.bank(),eng.stains,fold);
+  const tools=()=>known??=listTools(cases,[...STOPS,...biopsyStops],quiz.bank(),eng.stains,fold);
   // The reader's list, and the tour that came with a link.
   const lists={mine:{title:'',entries:[],stops:0},shared:null};
   let collecting=false,coded='';   // coded: what the code shown last is for: mine, shared or quiz
@@ -64302,15 +65081,19 @@ const own=(()=>{
     const st=tour[cur],v=dest||view,all=v.fit&&!pathology&&STOPS.find(s=>s.home&&(s.pl|0)===plane);
     if(all)return {at:'t/'+all.id};
     const as=normal=>pathology===(normal?'':st.path||'')&&stain===(st.stain||'');
-    if(st&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex)&&framed(st,v)&&as(st.normal))return entryOf(st);
+    if(st&&planeOf(st)===plane&&(st.sex===undefined||st.sex===sex)&&(plane!==3||st.biopsy===biopsy.text)&&framed(st,v)&&as(st.normal))return entryOf(st);
     const c=caseView||caseLinks.get(st?.path),beside=!pathology&&c&&(stain||normalPath(c))?c.id:'';
     const fine=stain==='em'?6:4;
-    return {view:{x:+(v.x/1000).toFixed(fine),y:+(v.y/1000).toFixed(fine),w:+(v.s*Math.min(W,H*1.25)).toPrecision(5),pl:plane,sex,
+    return {view:{x:+(v.x/1000).toFixed(fine),y:+(v.y/1000).toFixed(fine),w:+(v.s*Math.min(W,H*1.25)).toPrecision(5),pl:section(),sex,...plane===3?{biopsy:biopsy.text}:{},
       path:pathology||beside,stain,...beside?{normal:true}:{}}}
   }
   // A view takes the name of the tissue in its middle until the reader finds a better one.
-  const nameOf=({x,y,w,pl,sex:sx})=>ask({x:x*1000,y:y*1000,px:w/900,sex:sx,plane:pl,stain:labelStain}).then(r=>
-    !r.organ||r.organ==='Glass'?'':r.part&&r.part!==r.organ?r.part:r.organ.split(' · ')[0]);
+  // A biopsy takes that of its instrument and organ.
+  const nameOf=({x,y,w,pl,sex:sx,biopsy:text})=>{
+    const b=text&&biopsyOf({biopsy:text,pl,sex:sx}),at=b?toSection(b,x,y):[x,y];
+    return ask({x:at[0]*1000,y:at[1]*1000,px:b?4:w/900,sex:sx,plane:pl,stain:labelStain}).then(r=>b?biopsyNames[b.samples[0].tool]+(r.organ&&r.organ!=='Glass'?' · '+siteName(r.organ):''):
+    !r.organ||r.organ==='Glass'?'':r.part&&r.part!==r.organ?r.part:r.organ.split(' · ')[0])
+  };
   function addView(){
     const e=onScreen(),had=place(e)>=0;
     toggle(e);
@@ -64612,7 +65395,7 @@ document.querySelectorAll('#plsw button').forEach(b=>{
     timer=setTimeout(()=>{const w=workers.find(w=>!w.busy);
       if(w&&!warmed.has(p)){w.postMessage({warm:p});previewed=true}},250)});
   b.addEventListener('pointerleave',()=>clearTimeout(timer))});
-window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight,quiz:()=>quiz.now(),list:()=>own.now()};
+window.histo={workers:()=>workers.length,tiles:()=>cache.size,kept:()=>keep.size,room:()=>[cacheLimit(),nPin],view:()=>[view.x,view.y,view.s],drawn:()=>draws,mode:()=>[sex,plane],pathology:()=>pathology,stain:()=>stain,pending:()=>missing,queued:()=>wanted.length+inflight.size,flying:()=>!!flight,quiz:()=>quiz.now(),list:()=>own.now(),biopsy:()=>biopsies.now()};
 })();
 </script>
 </body>

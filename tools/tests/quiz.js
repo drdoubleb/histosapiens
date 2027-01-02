@@ -4,7 +4,7 @@ const read=f=>fs.readFileSync(path.join(ROOT,'src/viewer',f),'utf8'),json=f=>JSO
 const fold=new Function('return '+read('atlas.js').match(/function fold\(s\)\{[\s\S]*?\n\}/)[0])();
 const {questionBank,answerChoices,suggestNames,questionHints,quizRound,pickable,siteName,quizStains,aimPoints,aimScale,aimed}=
   new Function(read('questions.js')+';return {questionBank,answerChoices,suggestNames,questionHints,quizRound,pickable,siteName,quizStains,aimPoints,aimScale,aimed}')();
-const E=engine(),cases=E.pathologies,data=json('quiz.json');
+const E=engine(),cases=E.pathologies,data={...json('quiz.json'),biopsies:json('biopsies.json').quiz};
 const {questions,names}=questionBank(cases,stops(),json('landmarks.json'),data,fold);
 // Safari before 16.4 refuses a whole script over one lookbehind, and the slide with it.
 for(const f of ['questions.js','quiz.js'])assert.doesNotMatch(read(f),/\(\?<[=!]/,f+' uses a lookbehind');
@@ -40,6 +40,17 @@ for(const c of cases){
   }
 }
 
+// A diagnosis on a biopsy takes its answers from a case. tools/tests/biopsy.js looks at the tissue.
+const onBiopsy=new Set(['case','of','id','biopsy','pl','sex','stain','missed','answer','near','wrong','core','history','site','clue','s']);
+for(const e of data.biopsies){
+  const at='the biopsy '+(e.id||e.case),c=cases.find(c=>c.id===e.case),woman=/\b(?:woman|girl)\b/.test(e.history);
+  for(const key of Object.keys(e))assert.ok(onBiopsy.has(key),at+' has an unknown field '+key);
+  assert.match(e.history,/^[A-Z].*\b(?:woman|girl|man|boy)\b.*[.]$/,at);assert.ok(e.history.length<190,at+' has a long history');
+  assert.doesNotMatch(e.history,woman?/\b(?:his|he|him)\b/i:/\b(?:her|she)\b/i,at+' changes sex');
+  if(c.sex!==undefined)assert.equal(woman?0:1,c.sex,at+' is not about this patient');
+  assert.match(e.clue,/^[A-Z].*[.?]$/,at);assert.match(e.s,/^[A-Z].*[.]$/,at);
+  assert.ok(e.site&&!/biopsy|core/i.test(e.site),at)
+}
 assert.equal(new Set(questions.map(q=>q.id)).size,questions.length,'question IDs repeat');
 // Shared links name a question by five letters made from its ID.
 const {shortCode}=new Function(read('codes.js')+';return {shortCode}')(),byCode=new Map();
@@ -105,9 +116,10 @@ for(const q of questions){
   for(let i=0;i<4;i++){
     const four=answerChoices(q,rng(i+1));
     assert.equal(new Set(four).size,4,at);assert.ok(four.includes(q.name)&&four.filter(n=>q.accept.includes(n)).length===1,at)
+    if(q.format==='biopsy')assert.ok(four.includes('No lesion in this sample'),at+' shows that there is a lesion')
   }
   for(const f of q.fields){
-    assert.ok([f.x,f.y,f.w].every(Number.isFinite)&&f.w>0,at+' has a place that does not exist');
+    assert.ok(q.format==='biopsy'?f.biopsy:[f.x,f.y,f.w].every(Number.isFinite)&&f.w>0,at+' has a place that does not exist');
     E.setPlane(f.pl|0);places++;
     if(q.c){
       stateSite(q,f,at);
@@ -172,6 +184,17 @@ for(let i=0;i<20;i++){
   for(const q of round)for(const n of q.gives)assert.ok(!round.some(o=>o!==q&&o.accept.includes(n)),q.id+' gives away '+n);
   for(const q of round){assert.ok(!used.has(q.id),q.id+' came up again too soon');used.add(q.id);asked.set(q.id,1)}
 }
+{ // With biopsies there is one in a round of ten, or two if it is about diagnoses alone. Only one of them can have missed.
+  const all=new Set(['name','find','biopsy']),pool=kinds=>pickable(questions,{level:'student',kinds,formats:all,areas:new Set()}),taken=round=>round.filter(q=>q.format==='biopsy');
+  for(let i=1;i<=12;i++){
+    const mixed=quizRound(pool(both),new Map(),10,rng(i)),ill=quizRound(pool(new Set(['pathology'])),new Map(),10,rng(i));
+    assert.deepEqual([mixed.length,taken(mixed).length,mixed.filter(q=>q.format==='find').length],[10,1,4]);assert.deepEqual([ill.length,taken(ill).length],[10,2]);
+    assert.ok(taken(ill).filter(q=>q.missed).length<2)
+  }
+  const only=quizRound(pickable(questions,{level:'resident',kinds:both,formats:new Set(['biopsy']),areas:new Set()}),new Map(),50,rng(3));
+  assert.ok(only.length>=45&&only.every(q=>q.format==='biopsy'),'a long round on biopsies has '+only.length);
+  for(const q of questions)if(q.format==='biopsy')assert.ok(q.accept.concat(q.wrong).includes('No lesion in this sample'),q.id+' never offers that the lesion was missed')
+}
 for(const formats of [new Set(['name']),new Set(['find'])]){
   const few=pickable(questions,{level:'student',kinds:new Set(['pathology']),formats,areas:new Set(['Oral cavity'])}),round=quizRound(few,new Map(),10,rng(1));
   assert.equal(round.length,new Set(few.map(q=>q.name)).size);assert.ok(round.every(q=>formats.has(q.format)));
@@ -183,5 +206,5 @@ for(const formats of [new Set(['name']),new Set(['find'])]){
 }
 
 const count=(kind,format)=>questions.filter(q=>q.kind===kind&&q.format===format).length;
-console.log('Quiz questions passed: '+count('pathology','name')+' diagnoses and '+count('histology','name')+' normal structures to name, '+
+console.log('Quiz questions passed: '+count('pathology','name')+' diagnoses, '+count('pathology','biopsy')+' more on biopsies, and '+count('histology','name')+' normal structures to name, '+
   count('pathology','find')+' and '+count('histology','find')+' to find, at '+places+' places, '+hints+' hints, '+areas.size+' areas.');

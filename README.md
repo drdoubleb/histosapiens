@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3785 KB, or 1384 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3860 KB, or 1410 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in ten before-and-after plates. [Compare the glomerulus, vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eleven microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct, two bowel junctions, the openings of crypts and glands, and the cells beside narrow vessels and bone. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -25,6 +25,7 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 | Female / male anatomy | `S`, or the switch in the panel | Menu, then the switch |
 | Auto-play the tour | `P` | Menu, then Auto-play |
 | Collect for a tour or quiz of your own | **+** beside the tour menu, then **+** beside a stop or finding. `T` adds what is on the screen | Menu, then the same buttons |
+| Take a biopsy | `B` or **Biopsy** in the bottom bar. Choose an instrument, then drag or click on the tissue. `B` again switches between the biopsy and its site. Shift-drag moves the slide | The needle icon beside the tissue name. Draw with one finger, move the slide with two |
 | Answer a quiz question | `1` to `4`, or type a name, then ↑ or ↓ and Enter. If you are asked to find something, click on it | Tap the answer |
 | Jump between a level marked on the sagittal section, or on the left thigh in the coronal section, and its transverse section | click the level's marker or the section's name; `L` hides or shows them | tap it |
 | Show or hide the panel | `H` | Menu |
@@ -36,11 +37,13 @@ Open `index.html` in a current browser, on a computer or a phone. It is one self
 
 **Identify a point.** Pause the mouse over the slide to see the organ and tissue beside the pointer. Click or tap to pin the label. The open ring marks the sampled point and follows the tissue as you drag, scroll or pinch. Click or tap elsewhere to move it. Press Escape, select × or choose the same point again to clear it. You can still pin one label with automatic labels off.
 
-The bar at the bottom names the selected tissue, for example "Kidney › Proximal tubule". Without a pin it follows the mouse or reads the centre of the screen on a phone. The **Basic tour** starts with 48 stops. Choose one of 13 system tours to study a particular part of the body. The extended tour has 345 stops across the three slides, including the original thyroid case at the end. Each tour has its own numbering, arrows and auto-play. A banner with the name and description comes up as you arrive at each stop, by hand or in auto-play. Move the slide to dismiss it. A stop that needs another section or anatomy switches for you.
+The bar at the bottom names the selected tissue, for example "Kidney › Proximal tubule". Without a pin it follows the mouse or reads the centre of the screen on a phone. The **Basic tour** starts with 48 stops. Choose one of 13 system tours to study a particular part of the body, or **Biopsies** to see what small samples [show and miss](#taking-a-biopsy). The extended tour has 345 stops across the three slides, including the original thyroid case at the end. Each tour has its own numbering, arrows and auto-play. A banner with the name and description comes up as you arrive at each stop, by hand or in auto-play. Move the slide to dismiss it. A stop that needs another section or anatomy switches for you.
 
 **Sharing a view.** Choose **Copy link** or copy the address once the slide stops moving. A link to a guided finding, such as the [Homer Wright rosette](https://www.drdoubleb.com/histosapiens/#case=med&finding=homer-wright-rosette), frames the subject for the receiving screen. [Tour stops](https://www.drdoubleb.com/histosapiens/#tour=extended&stop=thyroid) work the same way. After you pan or zoom, the link keeps the centre and magnification, so a phone shows a smaller area around the same point. Use [this 40× field](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading&plane=coronal&x=-26.81&y=46.66&zoom=40) to see the difference.
 
 The link keeps the anatomy, section, selected stain, label settings and **Normal** comparison. Try [the same finding in normal brain](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading&normal=1), then switch to **Pathology**. A link to the [normal peripheral prostate](https://www.drdoubleb.com/histosapiens/#case=pca&finding=peripheral-prostate&normal=1) selects male anatomy automatically. Playback stays paused. If the browser blocks clipboard access, the viewer selects the link for manual copying. **Copy link** in a downloaded file uses the public site address so your local file path stays private.
+
+**Take a biopsy.** Press **Biopsy**, choose an instrument and draw on the tissue. The sample goes onto [a slide of its own](docs/biopsy.webp), and everything around it disappears. **Show site** outlines the cut in the section. See [what each instrument takes](#taking-a-biopsy).
 
 **Quiz.** Open the **Quiz** tab and [name what is on the slide](docs/quiz.webp), or [find it](docs/quiz-find.webp). **Medical student** asks about core topics and offers four choices for each name. **Resident** covers every topic, and you type the name. Choose histology, pathology or both, and the type of question. You can also limit the round to certain areas. A round has 10 to 50 questions, and the next one starts with those you have not seen.
 
@@ -49,6 +52,7 @@ Each question opens on a field with all labels put away. You can pan and zoom.
 - **Name it.** Name the diagnosis, the tissue or organ, or whatever is in the ring. A diagnosis comes with a short history, the site and the stain. **Normal** shows normal tissue at the same place. **Stains** opens the stains of the case, except those whose name would be the answer. When you type, pick a name from the list. It includes diagnoses that are not on the slide yet, and it understands abbreviations such as PTC and DLBCL.
 - **Syndromes** show several lesions of one patient. Move between them with the numbered buttons under the history, then name the syndrome.
 - **Find it.** Click on what the question asks for, such as a Paneth cell or a mitotic figure. Any one in the field counts. A miss tells you what you clicked on and leaves one more try. A double-click only zooms in.
+- **Biopsy.** Make the diagnosis on a needle core or another small sample. Some samples missed the lesion, so one of the answers is always [*No lesion in this sample*](docs/quiz-biopsy.webp). **Normal** is left out here because it would show at once whether anything has changed. After you answer, **Show site** tells you where the sample came from.
 
 **Hint** describes the field and then leads to other findings of the same case. For a syndrome it names the lesions one by one. For a normal structure it gives a clue and the site. After that, students get a wider view and residents can ask for four choices. If you have to find something, the first hint says what to look for and the second moves closer.
 
@@ -62,7 +66,7 @@ A link such as [skin pathology for residents](https://www.drdoubleb.com/histosap
 
 - **Arrange it.** Give the list a name and drag an entry by its handle to move it. Click its title to look at it again.
 - **Choose what it asks.** Each entry says what it would ask in a quiz, for example *Name it: Lupus nephritis* or *Find it: a wire loop*. You can choose another question, type another answer or leave the entry out of the quiz. A question about the diagnosis opens in exactly the field you chose, and one about a single structure goes to that structure.
-- **Use your own fields.** A view of your own is named after the tissue in its middle until you rename it. Within a case it asks for the diagnosis. In normal tissue you choose the answer. For a small structure such as a proximal convoluted tubule, a ring marks the middle of the view, so center the structure before you add it.
+- **Use your own fields.** A view of your own is named after the tissue in its middle until you rename it. Within a case it asks for the diagnosis. In normal tissue you choose the answer. For a small structure such as a proximal convoluted tubule, a ring marks the middle of the view, so center the structure before you add it. A biopsy that you took can go in as well. It asks for the diagnosis, and you can choose *No lesion in this sample* as the answer.
 - **Show it, ask it or share it.** **Show as tour** and **Ask as quiz** start the list. The button beside each opens a link and a QR code for a class. If the code of a long list is too fine for the back of a room, the page says so.
 
 **Done** puts all of this away. The browser keeps the list on your device, and the tour menu offers its tour under **Custom tours**. Whoever opens your link can copy the tour into a list of their own. A list holds up to 100 entries. The stops keep the captions of the slide.
@@ -333,7 +337,7 @@ To see the phases of mitosis side by side, with tripolar divisions and an apopto
 
 [See the comparison plates and limitations of each teaching case.](docs/pathology/README.md)
 
-**Search** (the magnifier) includes the extended tour, 754 additional destinations, and the pathology cases and findings. It searches the whole slide even if the case list is filtered. Choose a **Pathology case** to start its tour or a **Finding** to go directly to that field. Results are shown 24 at a time. The arrow keys cross page boundaries. Try `UC`, `Crohn`, `crypt abscess`, `MPN`, `polycythemia vera`, `pre-PMF`, `PMF`, `BCR::ABL1`, `celiac`, `HCC`, `FNH`, `MASH`, `PBC`, `hemochromatosis`, `cirrhosis`, `Alzheimer`, `DJD`, `STIC`, `LGFMS`, `desmoid`, `myxofibrosarcoma`, `liposarcoma`, `MDM2 FISH`, `reactive node`, `CD30`, `Giardia`, `H. pylori`, `histoplasmosis`, `Naegleria`, `HSV`, `AFB`, `myeloma`, `LCH`, `Erdheim-Chester`, `emperipolesis`, `amyloid`, `Congo red`, `UIP`, `IPF`, `NSIP`, `VHL`, `FAP`, `LFS`, `Gorlin`, `DICER1`, `PPB`, `NF1`, `NF2`, `Lisch`, `Verocay body`, `BCC`, `OKC`, `osteosarcoma`, `follicular lymphoma`, `MCL`, `CLL/SLL`, `NMZL`, `LPL`, `melanoma`, `butterfly glioma`, `Homer Wright rosette`, `lung adenocarcinoma`, `FTC`, `wire loops` or `Cowden` to open a case. Search for `kidney` to compare the whole organ with a glomerulus, `type 2 pneumocyte` for an individual cell, or `#12` for a numbered stop in the extended tour. Each result shows its section and any required anatomy. A tour result normally opens the extended tour. During a pathology case, looking up an organ keeps the case active and visits its usual location. Some normal structures may have been replaced. An anatomy or histology result centres a specific landmark and briefly rings it. The search runs locally.
+**Search** (the magnifier) includes the extended tour, 754 additional destinations, the Biopsies tour, and the pathology cases and findings. It searches the whole slide even if the case list is filtered. Choose a **Pathology case** to start its tour or a **Finding** to go directly to that field. Results are shown 24 at a time. The arrow keys cross page boundaries. Try `UC`, `Crohn`, `crypt abscess`, `MPN`, `polycythemia vera`, `pre-PMF`, `PMF`, `BCR::ABL1`, `celiac`, `HCC`, `FNH`, `MASH`, `PBC`, `hemochromatosis`, `cirrhosis`, `Alzheimer`, `DJD`, `STIC`, `LGFMS`, `desmoid`, `myxofibrosarcoma`, `liposarcoma`, `MDM2 FISH`, `reactive node`, `CD30`, `Giardia`, `H. pylori`, `histoplasmosis`, `Naegleria`, `HSV`, `AFB`, `myeloma`, `LCH`, `Erdheim-Chester`, `emperipolesis`, `amyloid`, `Congo red`, `UIP`, `IPF`, `NSIP`, `VHL`, `FAP`, `LFS`, `Gorlin`, `DICER1`, `PPB`, `NF1`, `NF2`, `Lisch`, `Verocay body`, `BCC`, `OKC`, `osteosarcoma`, `follicular lymphoma`, `MCL`, `CLL/SLL`, `NMZL`, `LPL`, `melanoma`, `butterfly glioma`, `Homer Wright rosette`, `lung adenocarcinoma`, `FTC`, `wire loops` or `Cowden` to open a case. Search for `kidney` to compare the whole organ with a glomerulus, `type 2 pneumocyte` for an individual cell, or `#12` for a numbered stop in the extended tour. Each result shows its section and any required anatomy. A tour result normally opens the extended tour. During a pathology case, looking up an organ keeps the case active and visits its usual location. Some normal structures may have been replaced. An anatomy or histology result centres a specific landmark and briefly rings it. The search runs locally.
 
 **Slide labels** are on by default. Press `A` or choose **Labels** in the menu to hide them. After a pan or zoom, the viewer checks the tissue at points across the field. Look for organs at low power, regions such as the renal cortex at intermediate power, and individual profiles at high power. The viewer shows up to six labels, four at high power and three on a phone. It leaves space around each pointer and may show fewer labels in uniform tissue. The slide remains draggable through the labels. The existing `L` markers for spinal levels and lymph nodes work independently.
 
@@ -453,6 +457,28 @@ At **Prostate**, follow the lining around a fold of a gland. The oval secretory 
 
 **Earlier versions.** The [archived viewer](https://github.com/drdoubleb/histosapiens/tree/archive/classic) preserves Classic and the original switch. Download its [index.html](https://github.com/drdoubleb/histosapiens/raw/5105f6d90950e1f999fc4246fe69626971c883fb/index.html) and open it locally to compare the two styles. The [original stain comparison](docs/realistic-he.webp) and [later changes to tubules, hepatic plates and acini](docs/realistic-profiles.webp) show the earlier rendering above the newer one.
 
+
+### Taking a biopsy
+
+Press **Biopsy** in the bottom bar and choose an instrument. An outline shows what it would take. The sample then goes onto [a slide of its own](docs/biopsy.webp).
+
+| Instrument | What to do | What it takes |
+| --- | --- | --- |
+| **Needle** | Drag from where the needle goes in to its tip | A core up to 2 cm long, from the end of the path. The tissue decides which needle it is: 14 gauge in the breast, 18 gauge in the prostate, lung and thyroid, 16 gauge in most other organs, a stereotactic needle in the brain and a trephine in bone |
+| **Punch** | Click on the skin | A plug 4 mm wide that reaches into the fat |
+| **Shave** | Drag along the skin | A slice up to 1 mm deep |
+| **Forceps** | Click on the lining of a hollow organ, such as the colon or bladder | Mucosa and a little of the tissue beneath it. Bites from the cervix are the largest |
+| **Excision** | Drag across the tissue from corner to corner | A block up to 3.4 by 1.9 cm |
+
+[Compare the samples at one scale](docs/biopsy-instruments.webp), from a bite of the colon to a whole lymph node.
+
+- **Look at the site.** **Show site** outlines the cut in the section. If the sample missed the lesion, the view widens to the nearest finding of the case. Press `B` to go back and forth.
+- **Take more than one.** **Add another** puts up to six samples from one section on the same slide. Their numbers match those at the site. **Biopsy** starts a new slide.
+- **Compare the same core.** Stains, labels, comparisons and **Copy link** work as they do on the sections. On [this liver core](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=liver-core), for example, switch among **HCV**, **AIH**, **PBC**, **PSC** and **Normal**.
+
+The **Biopsies** tour has 18 stops about what a small sample can settle and what it can miss. [Follow four of them from the slide to the site](docs/pathology/README.md#biopsies).
+
+Each sample is the tissue of the section, cell for cell. Only its torn edge, its breaks and its slight bend are added. Crushed or fragmented tissue and deeper levels of the same block are not modeled.
 
 ## What is in it
 
@@ -628,6 +654,8 @@ For a hands-on introduction, open [Painting histology by numbers](https://www.dr
 | `src/viewer/library.js` | Tour selection, pathology library, findings and comparison in place. |
 | `src/viewer/atlas.js` | Local search, keyboard controls and the optional field labels. |
 | `src/viewer/landmarks.json` | Additional anatomy and histology destinations checked by `node tools/landmarks.js`. |
+| `src/viewer/biopsy.js` | The instruments, the slide of a biopsy, its site and the way between the two. |
+| `src/viewer/biopsies.json` | The stops of the Biopsies tour and the [quiz questions on biopsies](#adding-quiz-questions). |
 | `src/viewer/quiz.js` | The quiz panel: settings, questions, hints, answers and score. |
 | `src/viewer/questions.js` | Turns the cases and `quiz.json` into questions, choices, suggestions and hints. |
 | `src/viewer/quiz.json` | [Questions about normal structures](#adding-quiz-questions). Those to name stand in groups that serve as each other’s wrong answers, those to click on by area. |
@@ -836,6 +864,7 @@ For a hands-on introduction, open [Painting histology by numbers](https://www.dr
 | `src/08z_fundus.js` | Focal thickening and hyperpigmentation of the retinal pigment epithelium in FAP. |
 | `src/08z_polyposis.js` | Maps 146 additional adenomas onto the folds of the ascending, descending and sigmoid colon. |
 | `src/08_section.js` | Low- and high-power stain texture, chromatin and rounded tissue profiles. |
+| `src/08z_biopsy.js` | Biopsies: the size and outline of each kind of sample, how it breaks and bends, its place on the glass, and where an instrument meets the skin or a lining. |
 | `src/09_api.js` | Case and stain selection, spatial indexes, sampling, the tile renderer and the engine's interface. |
 | `src/how/recipes.js` | The six recipes of Painting histology by numbers: steps, equations, sliders and conditions. |
 | `src/how/language.js` | The equations a reader can edit, and how they become a function that draws a tile. |
@@ -928,6 +957,23 @@ Use a list of entries when a case shows more than one lesion or site, as in [pso
 
 **Normal structures** are in [quiz.json](src/viewer/quiz.json). Add a structure to a group in which no other name could also be right for its field. Point `at` to a tour stop ID, to a landmark as `Region/Title` or to a [field of its own](src/viewer/questions.js). Write a `clue` that describes what is visible without naming it. In a group with `ring`, the question is about the point in the middle. `near` holds broader names, such as the organ. Under `clicks` are the structures to find, with the same fields as above. One that has the name of a structure above shares its clue. Others need their own.
 
+**Biopsies** are under `quiz` in [biopsies.json](src/viewer/biopsies.json). Each takes its diagnosis and its wrong answers from the `quiz` entry of a case, and *No lesion in this sample* is always among the choices.
+
+```json
+{"case": "fnh", "biopsy": "core16_-102_586_-87_573", "history": "A 39-year-old woman has a mass in the liver, found during an ultrasound of her gallbladder.",
+ "clue": "A scar with thick-walled arteries interrupts plates that look almost normal.", "s": "The needle crossed the central scar. Without it, the plates could pass for normal liver."},
+{"case": "lung", "biopsy": "core18_-129_361_-110_362.5", "id": "lung-missed", "missed": true, "history": "A 67-year-old man has a nodule in the right upper lobe.",
+ "clue": "Is there anything here besides air spaces and an airway?", "s": "Open alveoli and small airways. The needle passed 6 mm from the tumor."}
+```
+
+- `biopsy` holds the samples as they stand in the address of the page: the instrument, then the two ends of its stroke in mm. Take the biopsy on the slide, select **Copy link** and copy this part. Add `pl` or `sex` if the section is not coronal or the history does not settle the anatomy.
+- `s` is what the reader sees after answering.
+- `missed:true` makes *No lesion in this sample* the right answer. Such a question needs an `id` of its own. Say in `s` how far away the lesion is.
+- `answer` names a diagnosis other than that of the case, with its own `near` and `wrong`. Use it for a core that holds only the in situ part of an invasive carcinoma.
+- `stain` sets the stain it opens with. `history`, `site`, `clue` and `core` work as above.
+
+`node tools/biopsy.js out/core.png fnh core16_-102_586_-87_573` draws a biopsy above its site and lists what it contains. Look at it before writing the question. `node tools/tests/biopsy.js` confirms that a missed sample is normal throughout and that every other one holds some of the disease. Captions of the tour name counts and distances, so add a check there for each new claim.
+
 **Keep the IDs.** A shared link names each question by a code made from its ID, so a class can use the same link next year. The ID comes from the case ID, the name of a structure or the words in `find`. Add further entries of a case at the end of its list. If you reword `find` or a name later, put the old ID in `id`. A question that is gone is left out, and the reader is told.
 
 Run `node tools/tests/quiz.js` after `node build.js`. Then answer the question yourself. `#quiz=resident&question=larynxscc` after the page address opens it, with the case ID or, for a second entry, `ptc-2`. A structure has an ID such as `structure-kupffer-cell-digestive`. Something to click on has `find-larynxscc-a-mitotic-figure` or `find-kupffer-cell-digestive`.
@@ -947,7 +993,9 @@ Take measurements and seeds from the tissue function on the slide. If you change
 
 Assign each new tour stop and pathology finding a short lowercase ID with words separated by hyphens. Keep the ID when changing the title, moving the subject or reordering stops. Tour stop IDs are unique across the extended tour. Finding IDs are unique within a case, including the combined list for a syndrome. Case IDs are also permanent. The focused check validates ID format and uniqueness. For changes to link behaviour, include the browser round trips in `--viewer` and exercise the affected link on the built page.
 
-The fragment starts with `case` and optionally `finding`, or `tour` and `stop`. A tour can be `basic`, `extended` or a system such as `nervous`. An exact field adds `plane`, `x` and `y` in mm and `zoom` in objective magnification. The viewer also understands `sex=male`, `labels=0`, `levels=0`, `normal=1` and `fit=1`. The optional `stain` parameter uses a permanent stain ID from the case’s panel. For example, `stain=cd30` selects CD30. See [the stain definitions](src/08_pathology.js) or [list the available stains by case](tools/README.md#coordinates-and-settings). Without a stain parameter, a named finding opens in its teaching stain and an exact field opens in H&E. Use `stain=he` to share the H&E view of a finding that normally opens in another stain. Unsupported stains fall back to H&E. No server-side lookup is required.
+The fragment starts with `case` and optionally `finding`, or `tour` and `stop`. A tour can be `basic`, `extended`, `biopsies` or a system such as `nervous`. An exact field adds `plane`, `x` and `y` in mm and `zoom` in objective magnification. The viewer also understands `sex=male`, `labels=0`, `levels=0`, `normal=1` and `fit=1`. The optional `stain` parameter uses a permanent stain ID from the case’s panel. For example, `stain=cd30` selects CD30. See [the stain definitions](src/08_pathology.js) or [list the available stains by case](tools/README.md#coordinates-and-settings). Without a stain parameter, a named finding opens in its teaching stain and an exact field opens in H&E. Use `stain=he` to share the H&E view of a finding that normally opens in another stain. Unsupported stains fall back to H&E. No server-side lookup is required.
+
+`biopsy` holds up to six samples, separated by asterisks, each with its instrument and the two ends of the stroke in mm, as in `plane=coronal&biopsy=core16_-120_640_-104_627`. `plane` is then the section they came from, and `x`, `y` and `zoom` refer to the slide of the biopsy. `site=1` shows the section with the cut instead. The outline of a sample follows from these numbers, so changing the sizes or the noise in [08z_biopsy.js](src/08z_biopsy.js) changes what is on the slide behind existing links.
 
 A tour that a reader made has `tour=own`. Its `set` has five letters for each finding, tour stop or syndrome, made from the ID, and a longer code for a field of the reader’s own. `title` names the tour, `t3` names its third entry, and `stop` counts from 1. A quiz that a reader made is a shared round. Its codes can also say in which field a question opens and which answer the reader chose. That answer is coded from its name, so a link made earlier loses the question if you rename it. The comments in [lists.js](src/viewer/lists.js) describe the codes, and `node tools/tests/lists.js` checks them for every place on the slide.
 
@@ -972,6 +1020,7 @@ node tools/ba.js out/histio.webp --group lch 10 --modes=he,s100,cd1a,langerin,cd
 node tools/ba.js out/heart.webp --stains amyloid 2 3 4 5     # H&E, Congo red and polarized Congo red
 node tools/ba.js out/lungs.webp --compare uip 1 3 4 8         # UIP above NSIP at matched fields
 node tools/ba.js out/brain.webp --case gbm 1 2 3             # normal and case at three guided findings
+node tools/biopsy.js out/core.png hepatitis-c core16_-120_640_-104_627   # a biopsy, its site and what it contains
 node tools/stops.js                                           # where each tour stop lands, and how much of the view is empty
 ```
 

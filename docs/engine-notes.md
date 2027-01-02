@@ -142,6 +142,15 @@ The builder’s lightweight source processing expects line comments and single- 
 - Extend `tools/pathology-memory.js` with the new case if it adds heavy geometry. Exercise eviction after two unrelated families and compare pixels on return. Include shared cases, matched normals or syndromes where applicable. `tools/library-scale.js` probes inactive outline and stain lookups with synthetic cases.
 - The page holds the full catalogue. `configureWorkers()` in `viewer.html` sends only case IDs, members, matched normal IDs and the stain IDs and `ihc` flags. Keep worker rendering independent of captions, search data and quiz entries. If changing that contract, test worker and main-thread rendering.
 
+## Biopsies
+
+`src/08z_biopsy.js` makes [biopsies](../README.md#taking-a-biopsy) out of the sections. `E.setBiopsy(samples)` applies to the plane, anatomy, case and stain that are set. Until `E.setBiopsy(null)`, `renderTile()` and `identify()` take positions on a slide of 75 by 25 mm.
+
+- **Everything follows from the samples.** Each has an instrument and the two ends of its stroke in hundredths of a millimeter. `bxParts()` derives the breaks, the bend and the seed of the noise from these numbers, and `bxLay()` the place on the glass. The page, the workers and a shared link each start from the same samples and must arrive at the same slide. A new size or seed changes the biopsies behind links, the tour and the quiz, so run `tools/tests/biopsy.js` and look at them again.
+- **The outline is a distance**, `bxEdge()`, in the coordinates of each piece. Two parts of a broken core ask `bxFace()` for the same face, so that they fit. In the last 30 µm the edge follows noise that belongs to the section.
+- **A piece lies at an angle to the section**, so a tile of the slide covers a slanted patch of tissue. `renderBiopsy()` works in blocks of 64 pixels and gives `cull()` the bounds of each. An opening with nothing in it takes the color of the glass (`bxEmpty()`).
+- **On the page the slide is plane 3**, and the engine never hears of it. `section()` in `viewer.html` names the plane that the tissue came from. A tile key has `3~`, plane, anatomy and samples in place of the plane, and `tileJob()` takes them apart. `ask()` sends a question about the slide to the workers as one about the section with the samples attached. Convert points with `toSection()` and `toSlide()` in `src/viewer/biopsy.js`.
+
 ## Tile selection
 
 - Cull region-specific work once per tile where feasible. `cull()` uses ordered lists for each 32 mm strip and its neighbour. Taller tiles use the entire selected index. Include both sexes in the index and filter by the active anatomy when selecting candidates.

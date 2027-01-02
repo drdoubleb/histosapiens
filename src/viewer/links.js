@@ -23,7 +23,7 @@ function framed(st,v){
 function viewFragment(){
   if(quiz.fragment())return quiz.fragment();
   const p=new URLSearchParams(),v=dest||view,st=tour[cur];
-  const current=st&&(st.pl|0)===plane&&(st.sex===undefined||st.sex===sex);
+  const current=st&&planeOf(st)===plane&&(st.sex===undefined||st.sex===sex)&&(plane!==3||st.biopsy===biopsy.text);
   const guided=current&&framed(st,v);
   if(caseView){
     p.set('case',caseView.id);
@@ -43,7 +43,8 @@ function viewFragment(){
   if(!labelsOn)p.set('labels','0');
   if(!lvOn)p.set('levels','0');
   if(!guided){
-    if(plane||!v.fit||caseView||current)p.set('plane',PLN[plane].toLowerCase());
+    if(plane||!v.fit||caseView||current)p.set('plane',PLN[section()].toLowerCase());
+    if(biopsy){p.set('biopsy',biopsy.text);if(plane!==3)p.set('site','1')}
     if(v.fit){
       if(caseView||current)p.set('fit','1')
     }else{
@@ -112,7 +113,7 @@ function restoreLink(){
   const coords=['x','y','zoom'],hasField=coords.every(key=>p.get(key)?.trim());
   const x=Number(p.get('x')),y=Number(p.get('y')),z=Number(p.get('zoom'));
   const field=hasField&&[x,y,z].every(Number.isFinite)&&z>0;
-  const fit=p.get('fit')==='1',id=p.get(c?'finding':'stop');
+  const fit=p.get('fit')==='1',id=p.get(c?'finding':'stop'),taken=readSamples(p.get('biopsy'));
   restoringLink=true;
   clearInspection();clearSearch();own.shut();
   if(small())document.body.classList.add('bare');
@@ -123,14 +124,20 @@ function restoreLink(){
   const i=listed?Math.min(tour.length,Math.max(1,parseInt(id)||1))-1:id?tour.findIndex(st=>st.id===id):-1;
   // A case by itself opens at the first finding. Exact coordinates can
   // stand alone, or keep a selected finding as context for navigation.
-  const k=i<0&&c&&!field&&!fit?0:i,st=tour[k],guided=st&&!field&&!fit;
+  const k=i<0&&c&&!field&&!fit&&!taken?0:i,st=tour[k],guided=st&&!field&&!fit&&!taken;
   const path=c?.id||st?.path||'',normal=p.has('normal')||!guided||!st.normal?p.get('normal')==='1':true;
   const pl=PLN.indexOf((p.get('plane')||'').toUpperCase());
   const sx=p.get('sex')==='male'?1:0,required=st?.sex??c?.sex;
-  const section=guided||pl<0?(st?.pl??c?.stops[0].pl??0):pl;
+  const from=guided||pl<0?(st?.pl??c?.stops[0].pl??0):pl;
   // A named comparison uses the anatomy of its finding. An exact
   // normal view can also have been shared after a manual anatomy change.
-  setMode(normal&&(!guided||p.has('sex'))?sx:(required??sx),section);
+  // A biopsy lies on a slide of its own. With site=1 the section shows where it was taken.
+  const samples=guided?readSamples(st.biopsy):taken,anatomy=normal&&(!guided||p.has('sex'))?sx:(required??sx);
+  biopsies.drop();setMode(anatomy,from);
+  if(samples){
+    biopsy=makeBiopsy(samples,from,anatomy);
+    if(p.get('site')!=='1')biopsies.open(biopsy,null);else biopsies.refresh()
+  }
   // A named finding supplies its stain only when the link leaves it
   // unspecified. Exact fields, including those kept for Next, stand alone.
   const mode=p.get('stain')??(guided?st.stain:'');
@@ -143,6 +150,9 @@ function restoreLink(){
   if(guided)guidedVisit=generation;
   if(field){
     Object.assign(view,{x:x*1000,y:y*1000,s:10/z,fit:false});clampView()
+  }else if(samples&&!fit){
+    Object.assign(view,plane!==3?biopsies.siteFrame(biopsy):guided?stopFrame(st):biopsies.frame(biopsy));
+    if(guided)rememberStop()
   }else if(guided&&!st.home){
     const center=()=>{
       if(generation!==goN)return;
@@ -154,8 +164,8 @@ function restoreLink(){
   }else fitNow();
   atStop=!!guided;
   restoringLink=false;
-  if(!warmed.has(plane)){warmed.add(plane);setTimeout(locateAll,2500,plane)}
-  setPins();wanted=[];buildMini();where(true);dirty=true;own.follow();
+  if(!warmed.has(section())){warmed.add(section());setTimeout(locateAll,2500,section())}
+  setPins();wanted=[];buildMini();where(true);dirty=true;own.follow();biopsies.refresh();
   // Whoever scans the code of a tour should see what the first stop is about.
   if(listed&&guided){own.arrived(st);showTitle(k);holdTitle()}
   if(p.has('case')&&!c)notice('Unknown case. Showing normal tissue.');
