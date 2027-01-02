@@ -2,7 +2,7 @@
 
 A whole-mount H&E human that was never cut, stained or scanned.
 
-`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3860 KB, or 1410 KB compressed in transit.
+`index.html` is a virtual slide of a human body in two section planes, a 1.75 m coronal section of the whole body and a midsagittal section of the head and trunk. A third slide carries transverse sections of the brainstem, spinal cord and a thigh muscle. You can zoom from the whole section down to organs, glands, cells and chromatin. The browser computes every pixel of the slide as you look at it. Only the illustrated guides use image files. At 40× the coronal slide would be about 25 terapixels. The page is about 3861 KB, or 1411 KB compressed in transit.
 
 This is a stylised teaching model. [Explore the pathology cases and compare matched fields](docs/pathology/README.md). [Compare the breast, endocrine glands, immune cells, peripheral nerves and vessels](docs/histology-review/README.md) in ten before-and-after plates. [Compare the glomerulus, vocal fold, gastric vessels, glands, renal blood and marrow](docs/slide-refinements/README.md) at matched magnifications. [Eleven microscope comparisons](docs/refinements.md) show the ciliary body, eyelashes, retinal vessels, marrow, kidney, sweat duct, two bowel junctions, the openings of crypts and glands, and the cells beside narrow vessels and bone. See the [illustrated guide to normal histology](docs/normal-histology.md) for ten before-and-after plates, exact field positions and the limits of the model. The [earlier review](docs/pre-pathology-review.md) also covers whole-body anatomy, zoom behaviour and navigation.
 
@@ -475,6 +475,7 @@ Press **Biopsy** in the bottom bar and choose an instrument. An outline shows wh
 - **Look at the site.** **Show site** outlines the cut in the section. If the sample missed the lesion, the view widens to the nearest finding of the case. Press `B` to go back and forth.
 - **Take more than one.** **Add another** puts up to six samples from one section on the same slide. Their numbers match those at the site. **Biopsy** starts a new slide.
 - **Compare the same core.** Stains, labels, comparisons and **Copy link** work as they do on the sections. On [this liver core](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=liver-core), for example, switch among **HCV**, **AIH**, **PBC**, **PSC** and **Normal**.
+- **Open it on a phone.** Select **Fit** to see the whole slide with its label. The [QR code on the label](docs/biopsy-label.webp) opens this slide in the same stain. While a quiz question is open, it leads to the start page instead.
 
 The **Biopsies** tour has 18 stops about what a small sample can settle and what it can miss. [Follow four of them from the slide to the site](docs/pathology/README.md#biopsies).
 

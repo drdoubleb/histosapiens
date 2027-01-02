@@ -404,6 +404,6 @@ const biopsies=(()=>{
   return {
     draw,hold,down,move,end,key,open,drop,refresh,place,frame,siteFrame,badges,cutPoints,
     armed:()=>armed,lifting:()=>!!lift,
-    now:()=>({armed,kind:armed?kind:null,text:biopsy?.text||'',organ:biopsy?.organ?.trim()||'',site:!!biopsy&&plane!==3,lifting:!!lift,ghost,pieces:biopsy?.pieces.map(p=>p.seen)||[]})
+    now:()=>({armed,kind:armed?kind:null,text:biopsy?.text||'',code:biopsy?slideAddress():'',organ:biopsy?.organ?.trim()||'',site:!!biopsy&&plane!==3,lifting:!!lift,ghost,pieces:biopsy?.pieces.map(p=>p.seen)||[]})
   }
 })();

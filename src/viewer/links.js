@@ -56,6 +56,15 @@ function viewFragment(){
   const query=p.toString();
   return query?'#'+query:''
 }
+// The slide of a biopsy as a whole, whatever part of it is on view and whichever tour led there. The code on its label opens it.
+function slideFragment(){
+  const p=new URLSearchParams(),st=tour[cur],id=caseView?.id||pathology||(st?.biopsy===biopsy.text?st.path:'');
+  if(id){p.set('case',id);if(!pathology)p.set('normal','1')}
+  if(stain)p.set('stain',stain);
+  if(biopsy.sex)p.set('sex','male');
+  p.set('plane',PLN[biopsy.pl].toLowerCase());p.set('biopsy',biopsy.text);
+  return '#'+p
+}
 // One history entry per page visit, even over a long tour or a pinch.
 // Browsers may restrict replaceState for a local file or a sandboxed frame.
 function updateLink(){

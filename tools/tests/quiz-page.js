@@ -206,14 +206,14 @@ const plain=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
       const q=await now(pg),on=q.format==='biopsy';await secret(pg,q,'at first');
       if(!on){assert.equal(await plane(),0);assert.deepEqual([(await state()).text,(await state()).site],['',false],'the last biopsy is put away');await pg.click('#quizGiveUp');await settled(pg);assert.ok(await pg.isHidden('#biopsyBar'));await pg.click('#quizNext');continue}
       told++;const before=await view(pg),text=(await state()).text;assert.equal(await plane(),3);
-      assert.equal(await pg.textContent('#quizSite'),'Prostate · 18-gauge core biopsy');assert.ok(await pg.isHidden('#biopsyBar')&&await pg.isHidden('#takeBiopsy'));
+      assert.equal((await state()).code,'','the label names the case');assert.equal(await pg.textContent('#quizSite'),'Prostate · 18-gauge core biopsy');assert.ok(await pg.isHidden('#biopsyBar')&&await pg.isHidden('#takeBiopsy'));
       for(const key of ['b','B','v','s'])await pg.keyboard.press(key);assert.deepEqual(await view(pg),before);
       assert.ok(await pg.isHidden('#quizNormal'),'Normal would show whether there is a lesion');await pg.click('#quizHint');await secret(pg,q,'after a hint');
       for(let k=0;k<5;k++)await pg.keyboard.press('=');await settled(pg);await pg.click('#quizBack');await settled(pg);(await view(pg)).forEach((v,k)=>assert.ok(Math.abs(v-before[k])<before[2],'back to the whole biopsy'));
       assert.ok((await pg.locator('#quizChoices button').allTextContents()).length===4);
       await pg.locator('#quizChoices button').evaluateAll((bs,name)=>bs.find(b=>b.textContent===name).click(),q.name);await settled(pg);
       assert.equal(await pg.textContent('#quizVerdict'),'Correct, with a hint');assert.ok(await pg.isVisible('#quizWhy')&&(await pg.textContent('#quizWhy')).length>20);
-      assert.equal(await pg.evaluate(()=>histo.pathology()),'pca');assert.deepEqual([(await state()).text,await plane()],[text,3],'the biopsy stays for a closer look');
+      assert.equal(await pg.evaluate(()=>histo.pathology()),'pca');assert.deepEqual([(await state()).text,await plane()],[text,3],'the biopsy stays for a closer look');assert.match((await state()).code,/#case=pca&.*biopsy=core18/);
       await pg.click('#biopsySite');await settled(pg);assert.deepEqual([await plane(),(await state()).site],[0,true]);assert.ok(await pg.isVisible('#quizNext'));
       await pg.click('#quizNext');await settled(pg)
     }

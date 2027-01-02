@@ -1,6 +1,7 @@
 // Taking a biopsy on the page: the instruments, the slide of the biopsy, its site, links, tours, lists and a phone.
 // Plain tiles stand in for the tissue. tools/tests/biopsy.js checks the tissue itself.
-const assert=require('node:assert/strict'),path=require('node:path'),{browser,ROOT}=require('../lib.js');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{browser,ROOT}=require('../lib.js');
+const qrCode=new Function(fs.readFileSync(path.join(ROOT,'src/viewer/codes.js'),'utf8')+';return qrCode')();
 const SITE='http://localhost/';
 (async()=>{
   const b=await browser(),errors=[];
@@ -178,6 +179,30 @@ const SITE='http://localhost/';
     await site.click('#biopsySite');await settled(site);assert.equal((await mode(site))[1],3);await Promise.all([pg.context().close(),site.context().close()])
   }
 
+  // The code on the label opens the same slide on another device, with all of its tissue in view.
+  async function label(){
+    const pg=await reader('#tour=biopsies&stop=map-on-a-core'),code=async p=>(await now(p||pg)).code,all=await view(pg),{text}=await now(pg),first=await code();
+    assert.equal(first,SITE+'#case=fnh&stain=glutamine-synthetase&plane=coronal&biopsy='+text);
+    // It does not depend on the part that is on view.
+    for(const key of ['=','=','b','b','0']){await pg.keyboard.press(key);await settled(pg);assert.equal(await code(),first,'after '+key)}
+    // And this is what the label shows. Look at the middle of each square.
+    const rows=qrCode(first),seen=await pg.evaluate(n=>new Promise(done=>requestAnimationFrame(()=>{
+      const [x,y,s]=histo.view(),g=document.getElementById('view').getContext('2d'),at=(mm,v,size)=>Math.round(size/2+(mm*1000-v)/s-.5),side=11.4/n;
+      done(Array.from({length:n},(_,j)=>Array.from({length:n},(_,i)=>g.getImageData(at(1.9+(i+.5)*side,x,innerWidth),at(11.75+(j+.5)*side,y,innerHeight),1,1).data[0]<128?1:0)))
+    })),rows.length);
+    assert.deepEqual(seen,rows,'the label has another code');
+    const same=async(from,why)=>{
+      const address=await code(from);assert.ok(address.startsWith(SITE+'#'),why);
+      const guest=await reader(address.slice(SITE.length)),what=p=>p.evaluate(()=>[histo.mode(),histo.pathology(),histo.stain(),histo.biopsy().text,histo.biopsy().code]);
+      assert.deepEqual(await what(guest),await what(from),why);const v=await view(guest);await guest.context().close();return v
+    };
+    close(await same(pg,'the same slide'),all,1,'another part of it');
+    await pg.click('#showNormal');await settled(pg);assert.match(await code(),/&normal=1&/);await same(pg,'normal tissue');
+    await pg.click('#stains [data-stain=""]');await settled(pg);assert.ok(!/stain=/.test(await code()));await same(pg,'H&E');await pg.context().close();
+    for(const stop of ['two-prostate-cores','lobular-on-a-core']){const p=await reader('#tour=biopsies&stop='+stop);await same(p,stop);await p.context().close()}
+    const own=await reader('#plane=sagittal&sex=male&biopsy=shave_-94.47_80.31_-93.36_75.7');assert.equal(await code(own),SITE+'#sex=male&plane=sagittal&biopsy=shave_-94.47_80.31_-93.36_75.7');await same(own,'normal tissue without a case');await own.context().close()
+  }
+
   // The tour of biopsies, and biopsies among other stops in a list of the reader's own.
   async function touring(){
     const pg=await reader('#tour=biopsies&stop=missed-scar');const text=(await now(pg)).text;
@@ -224,8 +249,8 @@ const SITE='http://localhost/';
   }
 
   try{
-    await Promise.all([needle(),instruments(),lifting(),slide(),touring(),phone()]);
+    await Promise.all([needle(),instruments(),lifting(),slide(),label(),touring(),phone()]);
     assert.deepEqual(errors,[]);
-    console.log('biopsy page: needles, punch, shave, forceps and excision, the slide and its site, comparison, stains, links, tour, own list and quiz, and a phone passed')
+    console.log('biopsy page: needles, punch, shave, forceps and excision, the slide and its site, comparison, stains, links, the code on the label, tour, own list and quiz, and a phone passed')
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
