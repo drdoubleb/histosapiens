@@ -61388,12 +61388,26 @@ function drawBiopsyLabel(X,Y,k){
   ctx.save();ctx.setTransform(k,0,0,k,X(0),Y(0));
   ctx.fillStyle='#fffdf6';ctx.strokeStyle='rgba(60,50,80,.25)';ctx.lineWidth=.08;
   ctx.beginPath();ctx.roundRect(1,1.2,18.6,22.6,.7);ctx.fill();ctx.stroke();
-  text('FABLE-26-'+(1000+textHash(biopsy.text)%9000),4.3,'600 2.2px');
-  text(asking?'SITE WITHHELD':(biopsy.organ||'').trim().toUpperCase()||'BIOPSY',7.2,'500 1.6px');
-  text(biopsy.samples.some(q=>biopsy.samples[0].tool!==q.tool)?'BIOPSIES':what+(biopsy.samples.length>1?' × '+biopsy.samples.length:''),9.5,'500 1.35px');
-  text(eng.stains.get(stain).name+(stain==='em'?' · 70 nm':' · 4 µm'),11.5,'500 1.35px');
-  ctx.fillStyle=ink;ctx.translate(1.9,13);ctx.scale(.072,.072);ctx.fill(QRP);
+  text('FABLE-26-'+(1000+textHash(biopsy.text)%9000),4,'600 2.2px');
+  text(asking?'SITE WITHHELD':(biopsy.organ||'').trim().toUpperCase()||'BIOPSY',6.7,'500 1.6px');
+  text(biopsy.samples.some(q=>biopsy.samples[0].tool!==q.tool)?'BIOPSIES':what+(biopsy.samples.length>1?' × '+biopsy.samples.length:''),8.8,'500 1.35px');
+  text(eng.stains.get(stain).name+(stain==='em'?' · 70 nm':' · 4 µm'),10.6,'500 1.35px');
+  const {squares,n}=slideCode(),side=11.4;
+  ctx.fillStyle=ink;ctx.translate(1.9,11.75);ctx.scale(side/n,side/n);ctx.fill(squares);
   ctx.restore();
+}
+// Its code opens this very slide, on a phone for example. While a question is open, it leads to the start page like those of the sections, so that it
+// does not name the case.
+const slideAddress=()=>asking?'':shareAddress(location,slideFragment());
+let drawnCode={address:null};
+function slideCode(){
+  const address=slideAddress();
+  if(drawnCode.address!==address){
+    const rows=address&&qrCode(address),squares=rows?new Path2D():QRP;
+    if(rows)rows.forEach((row,y)=>row.forEach((dark,x)=>{if(dark)squares.rect(x,y,1,1)}));
+    drawnCode={address,squares,n:rows?rows.length:29*4.6}
+  }
+  return drawnCode
 }
 // The code on the label is a real one: a QR code (version 3, error correction M) that reads https://www.drdoubleb.com/histosapiens, this page's
 // own address. Its 29 rows, one bit to a module, the leftmost module the highest bit; all modules go into one path so that neighbours join without a seam.
@@ -62516,7 +62530,7 @@ const biopsies=(()=>{
   return {
     draw,hold,down,move,end,key,open,drop,refresh,place,frame,siteFrame,badges,cutPoints,
     armed:()=>armed,lifting:()=>!!lift,
-    now:()=>({armed,kind:armed?kind:null,text:biopsy?.text||'',organ:biopsy?.organ?.trim()||'',site:!!biopsy&&plane!==3,lifting:!!lift,ghost,pieces:biopsy?.pieces.map(p=>p.seen)||[]})
+    now:()=>({armed,kind:armed?kind:null,text:biopsy?.text||'',code:biopsy?slideAddress():'',organ:biopsy?.organ?.trim()||'',site:!!biopsy&&plane!==3,lifting:!!lift,ghost,pieces:biopsy?.pieces.map(p=>p.seen)||[]})
   }
 })();
 
@@ -63974,6 +63988,15 @@ function viewFragment(){
   }
   const query=p.toString();
   return query?'#'+query:''
+}
+// The slide of a biopsy as a whole, whatever part of it is on view and whichever tour led there. The code on its label opens it.
+function slideFragment(){
+  const p=new URLSearchParams(),st=tour[cur],id=caseView?.id||pathology||(st?.biopsy===biopsy.text?st.path:'');
+  if(id){p.set('case',id);if(!pathology)p.set('normal','1')}
+  if(stain)p.set('stain',stain);
+  if(biopsy.sex)p.set('sex','male');
+  p.set('plane',PLN[biopsy.pl].toLowerCase());p.set('biopsy',biopsy.text);
+  return '#'+p
 }
 // One history entry per page visit, even over a long tour or a pinch.
 // Browsers may restrict replaceState for a local file or a sandboxed frame.
