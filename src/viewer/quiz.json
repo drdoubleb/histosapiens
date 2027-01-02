@@ -312,12 +312,14 @@
   {"name":"Optic chiasm","at":"Brain/Optic chiasm","clue":"Fibers from the inner half of each retina cross here."},
   {"name":"Mammillary body","at":"Hypothalamus/Mammillary body","clue":"This small round bump lies under the hypothalamus. Thiamine deficiency damages it."}
 ]},
-{"area":"Nervous","ring":1,"wrong":["Oligodendrocyte","Ependymal cell"],"items":[
+{"area":"Nervous","ring":1,"wrong":["Ependymal cell"],"items":[
   {"name":"Purkinje cell","at":"Cerebellum/Purkinje cell","core":1,"clue":"Large flask-shaped cells stand in a single row above many small dark nuclei.","near":["Cerebellum"]},
   {"name":"Motor neuron","at":"Spinal cord/Motor neuron","core":1,"clue":"This large, star-shaped cell with a pale nucleus lies in the ventral horn.","words":"anterior horn cell"},
   {"name":"Sensory ganglion cell","at":"Dorsal root ganglion/Ganglion cell","core":1,"clue":"This large round cell with a central nucleus sits within a ring of small ones.","words":"pseudounipolar neuron dorsal root","near":["Dorsal root ganglion"]},
   {"name":"Satellite cell","at":"Dorsal root ganglion/Satellite cell","core":1,"clue":"A small flat nucleus hugs the outside of a large nerve cell.","words":"glia","near":["Dorsal root ganglion"]},
   {"name":"Pyramidal neuron","at":["Hippocampus/CA1 · pyramidal neuron","Hippocampus/CA3 · pyramidal neuron"],"core":1,"clue":"These cell bodies taper to a point, where the main dendrite begins.","words":"CA1 CA3","near":["Hippocampus"]},
+  {"name":"Oligodendrocyte","at":"Cerebral white matter/Oligodendrocyte","core":1,"clue":"A small, round, dark nucleus sits in a clear halo. Its cell wraps axons.","words":"oligodendroglia glia","near":["White matter"]},
+  {"name":"Astrocyte","at":[[42.0985,71.4308,300,0,-1,"Astrocyte","gfap"]],"core":1,"clue":"Brown processes spread from this cell in all directions.","words":"astroglia glia","near":["White matter"]},
   {"name":"Betz cell","at":"Cerebrum/Betz cell","clue":"This giant cell in layer V of the motor cortex sends its axon down the cord.","near":["Pyramidal neuron","Cerebral cortex"]}
 ]},
 {"area":"Nervous","ring":1,"wrong":["Epineurium"],"near":["Peripheral nerve"],"items":[

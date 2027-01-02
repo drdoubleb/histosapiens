@@ -1265,10 +1265,18 @@ function whiteM(x,y,px,few=1){ // few: the share of its glial cells that are the
   if(px<12){const d=det(px,2.5,12),w=vnoise(x/1800,y/1800,113);
     const n=w<0.5?vnoise(x/38,y/5,114):vnoise(x/5,y/38,114);E=mix(WME,0.56,det(px,1.5,5))*(1+0.28*(n-0.5)*d);
     voro(x,y,17,0.9,117);
-    if(h2(vI,vJ,118)<0.4*few*natFew&&gliaStands(x)&&(few>=1||wmClear(x,y))&&(!dgOn||vF>4.7||dgGlia(x,y))){const rim=sstep(4.6,3,vF)*det(px,1.5,5);
-      wmIn=rim;
-      E=mix(E,0.22,rim);H=mix(H,nucl(vDx,vDy,2.3,2.2,1,0,px,2.1,0.1),det(px,2,6))}else H*=1-det(px,2,6)}
+    if(h2(vI,vJ,118)<0.4*few*natFew&&(few>=1||wmClear(x,y))&&(!dgOn||vF>4.7||dgGlia(x,y))&&gliaStands(x)){
+      const i=vI,j=vJ,k=vF<4.7?gliKind(i,j,0):0;
+      if(k){if(k===1)gliHere(i,j,vDx,vDy,0);gliWhite(k,i,j,px);wmIn=gqIn*det(px,1.5,5);E=mix(E,gqE,wmIn);H=mix(H,gqH,det(px,2,6));if(gqIn>0.5&&px<3)gLab=GLN[k]}
+      else{
+        // (nucleus and halo are round, and smaller where another place of the lattice lies close by)
+        const room=px<3&&vF<4.7?cellInr(i,j,17,0.9,117):5,r=mn(4.6,room+0.2),a=mn(2.3,mx(1.7,room)),rim=sstep(r,mn(3,r-0.9),vF)*det(px,1.5,5);
+        wmIn=rim;if(vF<2.7&&px<3)gLab=GLN[0];
+        E=mix(E,0.22,rim);H=mix(H,nucl(vDx,vDy,a,0.957*a,1,0,px,2.1,0.1),det(px,2,6));
+        if(gliStain>5)gliProbe(i,j,vDx,vDy,a,0.957*a,nM,px,false)}
+    }else H*=1-det(px,2,6)}
   if(px>4&&px<390)E+=0.063*sstep(4,8,px)*lowGrain(x,y);
+  if(gliStain===1)oMarker=mx(oMarker,gliFibers(x,y,px,0,few*natFew,1e3));
   oE+=E;oH+=H;
 }
 // May the glial cell of the white matter that voro has just found stand, with its pale rim, where its tissue ends nearby?
@@ -1447,6 +1455,9 @@ function cxSoma(a,px,E,ad=false){
     e=mix(e,0.29,m);
     h=mix(h,0.15+0.38*sstep(4.6,2.5,n)+0.3*sstep(0.75,1,q/n)+0.14*nissl+1.8*dot,m)}
   cxE=mix(E,e,c);cxH=h*c;cxBody=c*(1-m);cxCov=c;
+  if(gliStain===3)oMarker=mx(oMarker,0.80*m*c);
+  else if(gliStain===1)gliBare=c;
+  else if(gliStain>5)gliProbe(vI,vJ,x,y,n,n,m*c,px,false);
   if(ad&&a.pyr)adTangle(a,u,v,px,c,E);
   if(lbMode)lewySoma(a,u,v,px,c)
 }
@@ -1501,18 +1512,30 @@ function cortexG(x,y,px,dp,ca=null){ // dp = um below the pia
       else if(h<occ&&vF<13){const a=gmSite(vI,vJ,big,null);
         if(vF<a.reach&&neuronStands(x,a)){cxE=E;cxH=0;cxSoma(a,px,E);E=cxE;hn=cxH}}}
     voro(x,y,24,0.9,116);const g=h2(vI,vJ,120);
-    if(g<0.3*cxFew*natFew){const rr=2.2+0.7*g*3,dx=vDx,dy=vDy;
-      if(vF<rr+px*0.5||cellTry){
-        const i=vI,j=vJ,r=cellEdge&&x===gX?mn(rr,cellInr(i,j,24,0.9,116)):0;
-        if((cxL?cxClear(x-dx,y-dy,rr):gmClear(x-dx,y-dy,rr,dp,big,ca))&&(!r||cellAsk(i,j,116,dx,dy,r,r,1,0))){hn=mx(hn,nucl(dx,dy,rr,rr*0.92,1,0,px,2,0.15));cxCov=mx(cxCov,nM)}}}
-    if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&vF<5){
-      const dx=vDx,dy=vDy,f=vF,i=vI,j=vJ;
-      if((cxL?cxClear(x-dx,y-dy,5):gmClear(x-dx,y-dy,5,dp,big,ca))&&(cxFew>=1||!cellEdge||x!==gX||cellAsk(i,j,121,dx,dy,5,5,1,0))){gLab='Capillary';cxCov=1;if(f>3.4){E=0.5;hn=0.4}else{E=0.05;if(h2(i,j,143)<0.5)oR+=1.2*redFree(dx,dy,px,2.9,hi(i,j,144))}}}}
+    if(g<0.3*cxFew*natFew&&(vF<4.6+px*0.5||cellTry)){
+      const i=vI,j=vJ,dx=vDx,dy=vDy,f=vF,rr=2.2+0.7*g*3;let k=gliKind(i,j,1);
+      // (an astrocyte or a microglial cell only where it has room)
+      if(k&&!gliRoom(x-dx,y-dy,4.1,dp,big,ca))k=0;
+      gliShape(k,i,j,k||px>=3?rr:mn(rr,mx(1.7,cellInr(i,j,24,0.9,116))));
+      const A=gqA,B=gqB,c=gqC,s=gqS,D=gqD,V=gqV;
+      if(f<A+px*0.5||cellTry){
+        const own=cellEdge&&x===gX,r=own?cellInr(i,j,24,0.9,116):0;
+        if((k||gliRoom(x-dx,y-dy,rr,dp,big,ca))&&(!own||cellAsk(i,j,116,dx,dy,mn(A,r),k?mn(B,r):mn(A,r),c,s))){
+          hn=mx(hn,nucl(dx,dy,A,B,c,s,px,D,V));cxCov=mx(cxCov,nM);if(nM>0.5&&px<3)gLab=GLN[k];if(k===1)gliHere(i,j,dx,dy,1);
+          if(gliStain>5)gliProbe(i,j,dx*c+dy*s,dy*c-dx*s,A,B,nM,px,false)}}}
+    if(px<6){voro(x,y,130,0.9,121);if(h2(vI,vJ,122)<0.4&&vF<5+0.5*px){
+      const dx=vDx,dy=vDy,i=vI,j=vJ;
+      if(gliRoom(x-dx,y-dy,5,dp,big,ca)&&(cxFew>=1||!cellEdge||x!==gX||cellAsk(i,j,121,dx,dy,5,5,1,0))){
+        gliCapillary(dx,dy,i,j,px,5);E=mix(E,gqE,gqIn);hn=mix(hn,gqH,gqIn);cxCov=mx(cxCov,gqIn);if(gqIn>0.5)gLab='Capillary'}}}
     E=mix(eF,E,w);H=hF*(1-w)*(1-w)+hn*w;   // (the even tint comes in late: nuclei half faded still take most of the light they did)
   }else{E=eF;H=hF}
   if(px>6&&px<390)E+=0.067*sstep(6,14,px)*lowGrain(x,y);
+  if(gliStain===1){oMarker=mx(oMarker,gliFibers(x,y,px,1,cxFew*natFew,cxL?dp:1e3)*(1-gliBare));gliBare=0}
   oE+=E;oH+=H;
 }
+// Is there room for a glial cell among the neurons of the gray matter at hand?
+let gliBare=0;   // (how far the last point lies in a neuron, which GFAP leaves out)
+function gliRoom(x,y,r,dp,big,ca){return cxL?cxClear(x,y,r):gmClear(x,y,r,dp,big,ca)}
 // Merge the sulci with the outer surface once at plane set-up. A rounded
 // lip at each opening lets the pia, all six layers and the white core of a
 // gyrus turn together. Store only one depth grid for the folded surface.
@@ -1549,7 +1572,8 @@ function cerebrumV(x,y,px,d,o,tissue){
   const n=pvN,t=pvT,u=pvU,e=oE,h=oH,r=oR;
   oE=oH=oR=0;
   if(g>-2||px>1.5)tissue(x,y,px,d,o);
-  pvDraw(x,y,px,g,n,t,u);
+  const k=pvDraw(x,y,px,g,n,t,u);
+  if(gliStain||gliCoat||glio)gliVessel(px,g,n,t,u,k);
   oE+=e;oH+=h;oR+=r
 }
 function cerebrumT(x,y,px,d,o){
@@ -1565,8 +1589,9 @@ function cerebrumT(x,y,px,d,o){
   if(t<=0){cxL=1;cxO=o;cortexG(x,y,px,dc*1000);cxL=0;if(cxCase)cortexCase(x,y,px,dc);return}
   if(t>=1){whiteM(x,y,px);return}
   const e0=oE,h0=oH;cxL=1;cxO=o;cxCov=0;cxFew=1-t;cortexG(x,y,px,dc*1000);cxL=0;cxFew=1;
-  const ce=oE-e0,ch=oH-h0,lab=gLab;oE=e0;oH=h0;wmIn=0;whiteM(x,y,px,t);
+  const ce=oE-e0,ch=oH-h0,lab=gLab,mk=oMarker;oE=e0;oH=h0;wmIn=oMarker=0;whiteM(x,y,px,t);
   const k=(t+(1-t)*wmIn)*(1-cxCov);
+  oMarker=gliStain===1?mix(mk,oMarker,t):mx(mk,oMarker);
   oE=e0+mix(ce,oE-e0,k);oH=h0+mix(ch,oH-h0,k);if(k<0.5)gLab=lab;
   if(cxCase)cortexCase(x,y,px,dc)
 }
@@ -1635,6 +1660,7 @@ function cerebellarLayers(x,y,px,um,o){
       if(d2<3.5)h=mx(h,granN(x,y,bx,by,bi,bj,px,o,inside,near));
       H+=mix(CGH*gw,h,w);oY+=CGY*gw*(1-w)}
     else{H+=CGH*gw;oY+=CGY*gw}}   // from far off the layer is what its crowded nuclei and the pale glomeruli between them come to: lighter, and a little less blue, than one even stain
+  if(gliStain===1)gliRadial(x,y,px,um,o);
   const ww=sstep(598,626,um);
   if(ww>0){const e0=oE,h0=oH;whiteM(x,y,px);const we=oE-e0,wh=oH-h0;oE=e0;oH=h0;if(um>=612)gLab='White matter';E=mix(E,we,ww);H+=wh*ww}
   oE+=E;oH+=H;

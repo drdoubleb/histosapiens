@@ -80,7 +80,7 @@ register([
   {id:'ependymoma',name:'Spinal ependymoma',short:'Ependymoma',type:'Tumors',system:'Nervous',
     aliases:'intramedullary cervical spinal cord reactive gliosis astrocytes perivascular pseudorosettes true ependymal rosettes NF2 schwannomatosis',
     summary:'This circumscribed ependymoma lies centrally in the cervical spinal cord. Compare the frequent perivascular pseudorosettes with a less common true ependymal rosette.',
-    quiz:{answer:'Ependymoma',ask:['perivascular-pseudorosette','true-rosette'],wrong:['vestibular-schwannoma','meningioma','med','Pilocytic astrocytoma'],core:true,
+    quiz:{answer:'Ependymoma',ask:['perivascular-pseudorosette','true-rosette'],wrong:['vestibular-schwannoma','meningioma','med','pilocytic'],core:true,
       history:'A 40-year-old man has neck pain and numb hands. MRI shows a mass in the center of the cervical cord.',
       click:[
         {at:'perivascular-pseudorosette',find:'a perivascular pseudorosette',w:520,parts:['Ependymoma · central vessel','Ependymoma · perivascular pseudorosette'],clue:'Look for a vessel with a pale zone of fibrils and no nuclei around it.',core:true},

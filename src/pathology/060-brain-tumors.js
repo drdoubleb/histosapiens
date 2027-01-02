@@ -1,8 +1,8 @@
 register([
-  {id:'gbm',name:'Glioblastoma',short:'Glioblastoma',type:'Tumors',system:'Nervous',
-    aliases:'GBM glioblastoma multiforme diffuse glioma high grade astrocytic brain cancer cerebrum cerebral hemisphere butterfly glioma corpus callosum necrosis pseudopalisading microvascular proliferation',
-    summary:'This adult diffuse glioma crosses the corpus callosum and shows necrosis and microvascular proliferation. Molecular testing is needed to establish IDH status and the integrated diagnosis.',
-    quiz:{near:['Primary CNS lymphoma'],ask:['pseudopalisading','microvascular-proliferation','butterfly-glioma'],wrong:['Oligodendroglioma','meningioma','Pilocytic astrocytoma','Metastatic carcinoma'],core:true,
+  {id:'gbm',name:'Glioblastoma',short:'Glioblastoma',type:'Tumors',system:'Nervous',compareGroup:'diffuse-glioma',compareLabel:'GBM',detail:'IDH-wildtype · CNS WHO grade 4',stains:['gfap','idh1','atrx','p53','ki67'],
+    aliases:'GBM glioblastoma multiforme IDH wildtype diffuse glioma high grade astrocytic brain cancer cerebrum cerebral hemisphere butterfly glioma corpus callosum necrosis pseudopalisading microvascular proliferation',
+    summary:'This adult diffuse glioma crosses the corpus callosum and shows necrosis and microvascular proliferation. The integrated diagnosis also requires that IDH is not mutated. Compare it with the three IDH-mutant gliomas at the same site.',
+    quiz:{near:['Primary CNS lymphoma','Astrocytoma, IDH-mutant, grade 4','Diffuse glioma'],ask:['pseudopalisading','microvascular-proliferation','butterfly-glioma'],wrong:['meningioma','pilocytic','Metastatic carcinoma'],core:true,
       history:'A 61-year-old man has had headaches and a change in personality for six weeks. MRI shows a mass that crosses the midline.',
       click:[
         {at:'geographic-necrosis',find:'necrosis',clue:'Look for a pink area that has lost its living nuclei.',core:true},
@@ -21,6 +21,8 @@ register([
         s:"In the white matter of the right hemisphere, irregular pink areas of necrosis interrupt a darker mass. The tumor fades into the surrounding brain."},
       {id:'infiltrating-cortex',t:"Infiltrating cortex",site:"Infiltrating edge",x:-34.46,y:48.62,w:442,pl:0,
         s:"Follow the tumor into the cerebral cortex. Irregular dark nuclei mingle with small round glial nuclei and surviving pyramidal neurons."},
+      {id:'tumor-cells',t:"Crowded, uneven nuclei",x:-33.96,y:44,w:300,pl:0,
+        s:"Away from the necrosis, dark nuclei of many shapes overlap in a fibrillary ground. Select Oligo, Astro 2 and Astro 3 to compare the shape and number of nuclei in the same field."},
       {id:'geographic-necrosis',t:"Geographic necrosis",x:-26.84,y:46.55,w:1620,pl:0,
         s:"Narrow, winding foci of necrosis lie near a larger zone of tissue death. Look for bands of crowded nuclei along their edges."},
       {id:'pseudopalisading',t:"Pseudopalisading",x:-26.81,y:46.66,w:380,pl:0,
@@ -28,12 +30,18 @@ register([
       {id:'microvascular-proliferation',t:"Microvascular proliferation",x:-26.321,y:46.595,w:176,pl:0,
         s:"Several small channels share thick, cellular walls in this glomeruloid tuft. Red cells help identify the individual lumina."},
       {id:'pleomorphism-and-mitosis',t:"Pleomorphism and mitosis",x:-26.518,y:46.56,w:139,pl:0,
-        s:"Find the dark metaphase plate at the center, a bar of condensed chromosomes with a ragged edge. Nearby tumor nuclei vary in size, contour and staining intensity against a fine fibrillary background."}
+        s:"Find the dark metaphase plate at the center, a bar of condensed chromosomes with a ragged edge. Nearby tumor nuclei vary in size, contour and staining intensity against a fine fibrillary background."},
+      {id:'mutant-idh1',stain:'idh1',t:"No mutant IDH1",x:-34.46,y:48.62,w:442,pl:0,
+        s:"No cell stains. With this histology in a person of 55 or older, a negative stain is usually enough to call the tumor IDH-wildtype. In younger people, sequencing looks for the less common mutations of IDH1 and IDH2."},
+      {id:'atrx',stain:'atrx',t:"ATRX is kept",x:-34.46,y:48.62,w:442,pl:0,
+        s:"The tumor nuclei are brown, like those of the neurons. Select Astro 2 or Astro 3 to see the loss that goes with an IDH-mutant astrocytoma."},
+      {id:'proliferation',stain:'ki67',t:"Many cycling cells",x:-33.96,y:44,w:442,pl:0,
+        s:"More than 20 in 100 tumor nuclei are brown. The three IDH-mutant gliomas have far fewer in the same field."}
     ]},
   {id:'med',name:'Medulloblastoma',short:'Medulloblastoma',type:'Tumors',system:'Nervous',detail:'Classic histology',
     aliases:'embryonal brain tumor posterior fossa cerebellum cerebellar vermis fourth ventricle small round blue cells Homer Wright rosettes neuropil',
     summary:'This midline cerebellar tumor shows classic medulloblastoma histology. Assigning a molecular group requires additional testing.',
-    quiz:{ask:['homer-wright-rosette','small-blue-cells'],wrong:['Pilocytic astrocytoma','ependymoma','hemangioblastoma','meningioma'],core:true,
+    quiz:{ask:['homer-wright-rosette','small-blue-cells'],wrong:['pilocytic','ependymoma','hemangioblastoma','meningioma'],core:true,
       history:'A 7-year-old boy has morning headaches, vomiting and an unsteady gait.',
       click:[
         {at:'homer-wright-rosette',find:'a Homer Wright rosette',clue:'Look for a ring of nuclei around a small area of pink fibrils. It has no lumen.',core:true}]},
@@ -56,7 +64,7 @@ register([
   {id:'dnmb',name:'Desmoplastic/nodular medulloblastoma',short:'Nodular medulloblastoma',type:'Tumors',system:'Nervous',stains:['reticulin'],
     aliases:'DNMB DMB nodular desmoplastic medulloblastoma pale islands cerebellar hemisphere neuropil reticulin SHH sonic hedgehog',
     summary:'Pale nodules of differentiating tumor cells interrupt a dense population of primitive cells. This histologic pattern is strongly associated with SHH activation. Molecular testing establishes the group.',
-    quiz:{accept:['med'],ask:['pale-islands','internodular-reticulin'],wrong:['Pilocytic astrocytoma','ependymoma','hemangioblastoma','lhermitte'],
+    quiz:{accept:['med'],ask:['pale-islands','internodular-reticulin'],wrong:['pilocytic','ependymoma','hemangioblastoma','lhermitte'],
       history:'A 24-year-old man has headaches and a clumsy right hand. MRI shows a mass in the right cerebellar hemisphere.',
       click:[
         {at:'pale-islands',xy:[-37.8684,125.9543],find:'a pale nodule',parts:['Nodular medulloblastoma · pale nodule','Nodular medulloblastoma · differentiating cell'],clue:'Look for a rounded, lighter island in the dark tumor.'}]},

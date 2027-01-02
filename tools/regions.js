@@ -670,9 +670,19 @@ module.exports=[
     ['subacute-infarct',0,'subacute infarct',[[62.6,76,'macrophages'],[63.7,76,'molecular layer'],[39.95,72,'reactive astrocytes'],[45.4,78.4,'organizing embolus']]],
     ['old-infarct',0,'cystic infarct',[[60.5,75,'strands'],[40.55,72.3,'scar'],[63.7,76,'molecular layer'],[45.7,78.7,'recanalized artery']]],
     ['global-ischemia',0,'selective neuronal necrosis',[[29.84,98.88,'CA1 and CA2'],[25.5,100.9,'dentate gyrus'],[44.209,123.3955,'Purkinje cells'],[-31.3,21.9,'laminar necrosis']]],
+    ['oligo',0,'oligodendroglioma',[[-33.3,44,'capillaries'],[-34.46,48.62,'satellites'],[-43.5,37.4,'calcification'],[-37.6,43,'mucin'],[-24.2,46.2,'edge'],[-46,41.2,'narrow sulcus']]],
+    ['astro2',0,'IDH-mutant astrocytoma, grade 2',[[-35.96,43.25,'microcysts'],[-33,41.2,'gemistocytes'],[-34.46,48.62,'cortex']]],
+    ['astro3',0,'IDH-mutant astrocytoma, grade 3',[[-33.96,44,'tumor'],[-36.79,42.55,'mitosis'],[-26,40.5,'edge']]],
+    ['pilocytic',0,'pilocytic astrocytoma',[[-41,124,'two textures'],[-38.98,122.05,'glomeruloid vessels'],[-44.1,124,'base of the nodule'],[-43.38,129,'scar'],[-36.9,124.5,'surface']]],
+    ['pxa',0,'pleomorphic xanthoastrocytoma',[[-60,89,'large cells'],[-60.5,83.6,'border'],[-62.6,82.2,'meninges'],[-55.9,91.9,'cyst'],[-52.2,88.4,'displaced sulcus']]],
+    ['sega',0,'subependymal giant cell astrocytoma',[[10.05,61.01,'large cells'],[11.9,58.57,'calcification'],[14.5,64.5,'base'],[8.58,55.2,'ependyma'],[-2.2,61,'septum'],[18.6,61.2,'lateral angle'],[9,52,'callosum']]],
     ['bacterial-meningitis',1,'purulent meningitis',[[-60.0958,94.9019,'exudate'],[-45.55,26.05,'pia'],[-45.05,25.8,'cortical arteriole'],[-30.917,15.252,'clotted vein'],[6,70,'cistern'],[-17,22,'sulcus']]]
   ].map(([path,pl,about,points])=>({name:path,path,about,tiles:1,points:both(pl,points),
     px:[0.25,0.5,0.95,1.1,1.4,1.9,2.5,3.9,5.4,6.1,9,12.5,20,40,65,128,300]})),
+  ...[['','gfap',[[-30,45,'white matter'],[-34.46,48.62,'cortex'],[-41.5,123,'cerebellum']]],['oligo','idh1',[[-34.46,48.62,'cortex'],[-24.2,46.2,'edge']]],['oligo','1p-fish',[[-33.96,44,'tumor']]],
+    ['astro3','atrx',[[-34.46,48.62,'cortex']]],['gbm','ki67',[[-33.96,44,'tumor'],[-26.8,46.6,'palisade']]],['pilocytic','gfap',[[-40,125.5,'fibers'],[-43.38,129,'scar']]],['hemangioblastoma','inhibin',[[-41.13,124.7,'stromal cells']]],
+    ['pxa','reticulin',[[-60.5,83.6,'border']]],['pxa','cd34',[[-60,89,'large cells'],[-60.1,83.3,'cortex']]],['sega','ttf1',[[10,61,'large cells']]],['sega','gfap',[[14.5,64.5,'base']]]]
+    .map(([path,stain,points])=>({name:(path||'normal-brain')+'-'+stain,path,stain,about:'glia and gliomas in '+stain,tiles:1,points:both(0,points),px:[0.15,0.5,1.1,1.9,3.9,6.1,9,20,40,128,300]})),
   // The same places of one corpuscle in every glomerular disease, on H&E, silver and the electron microscope
   ...['','mcd','fsgs','membranous','iga-nephropathy','diabetic-nephropathy','pign','lupus','amyloid'].flatMap(path=>[
     ['',[0.25,0.5,1.2,1.3,2,4,8.9,9,15.9,16,22,23,64,300]],['silver',[0.15,0.45,0.65,1.3,4,9.1,23]],

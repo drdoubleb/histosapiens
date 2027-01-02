@@ -17,12 +17,12 @@ function hbPrepare(o){
     [-40.76,123.1],[-39.85,123.82],[-39.63,124.99],[-40.01,125.7],[-40.54,126.76],
     [-41.65,127.36],[-42.43,127.22],[-43.58,127.26],[-44.75,126.54]],true,0.16),0.28,0.073,false);
   displaceFolia(o);
-  o.hbN=new Float64Array(128*3);o.hbR=new Float64Array(256*5)
+  o.hbN=new Float64Array(1024*3);o.hbR=new Float64Array(256*5)
 }
 // Shared with the solid hemispheric medulloblastoma in the same region.
 function displaceFolia(o){
   retainFields(o,'pia','pkHead','pk','nodule','hbN','hbR');
-  const src=o.cb.pia,h=src.h,p=o.pia=mkShape([30,119.3,46.5,119.3,46.5,133,30,133],
+  const src=o.cb.pia,h=src.h,[bx0,by0,bx1,by1]=o.box||[30,119.3,46.5,133],p=o.pia=mkShape([bx0,by0,bx1,by0,bx1,by1,bx0,by1],
     0.42,h,false,[src.x0,src.y0]),{d,nx,ny,x0,y0}=p;
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
     const x=x0+i*h,y=y0+j*h;
@@ -60,8 +60,9 @@ function displaceFolia(o){
   o.pk=new Float32Array(pk)
 }
 
+// How rich in vessels the tumor is. (The seed was sought so that the fields of the findings stay as they were when the noise was turned off the axes.)
 function hbRich(x,y){
-  return sstep(0.28,0.76,0.68*vnoise(x/689,y/641,3943)+0.32*vnoise(x/143,y/177,3944))
+  return sstep(0.28,0.76,0.68*vnoise((0.8*x+0.6*y)/720+0.22*speck(y/1100,x/1100),(0.8*y-0.6*x)/720+0.22*speck(x/1100+31,y/1100+7),384460)+0.32*vnoise(x/143,y/177,3944))
 }
 function hbField(x,y,px,d,o){
   if(d>0.31){cerebellum(x,y,px,-1,o);return}
@@ -70,7 +71,9 @@ function hbField(x,y,px,d,o){
     natGround(px,sstep(0.002,0.05,d));
     whiteM(x,y,px);
     const q=sstep(0.31,0.023,d),left=natShare(px,sstep(0.002,0.05,d));
-    oE+=q*(0.106+0.26*det(px,1,8)*speck(x/7,y/2.1));
+    // (its fibers run along the wall)
+    const along=speck(cystAlong(x,y)/17,(1000*d+6*speck(x/71,y/71)+2.5*speck(x/21,y/21))/1.7);
+    oE+=q*(0.106+0.26*det(px,1,8)*along);
     const w=det(px,1.4,8);
     let h=0;
     if(w){
@@ -83,7 +86,9 @@ function hbField(x,y,px,d,o){
       }
     }
     oH=oH*left+mix(0.083*q,h,w);
+    if(gliStain===1)oMarker=mx(oMarker*left,q*(0.50+0.40*det(px,1,8)*along)*(1-c01(1.4*h)));
     if(q>0.23)gLab=HBL+'reactive gliosis';
+    pzOpen(o);pzRodsDraw(x,y,px,o,HBL);   // (the scar round a slow tumor can hold Rosenthal fibers)
     return
   }
   const edge=1000*sdf(o.nodule,x/1000,y/1000);
@@ -94,13 +99,14 @@ function hbField(x,y,px,d,o){
   }
   const depth=mn(-edge,-d*1000);
   gLab=HBL+'mural nodule';
-  const rich=hbRich(x,y),w=detL(px,1.3,14),cell=det(px,1.2,5.8);
+  const rich=hbRich(x,y),w=detL(px,6,30),cell=det(px,1.2,5.8);
   if(w)hbTissue(x,y,px,rich,cell,depth,o);
   // Area means of the more cellular and the more vascular regions.
   const v=rich*rich;
   oH=mix(0.205-0.067*rich,oH,w)-0.025*sstep(0.31,1.65,px)*cell;
   oE=mix(0.186+0.057*v,oE,w)-0.021*sstep(0.52,2.3,px)*w;
-  oR*=w;oY+=(0.022+0.036*v)*(1-w)
+  oR*=w;oY+=(0.022+0.036*v)*(1-w);
+  if(stainMode==='inhibin')oMarker=mix(0.285-0.12*v,oMarker,w)
 }
 
 // The section weaves in and out of the capillary plexus. Two sets
@@ -157,7 +163,7 @@ function hbTissue(x,y,px,rich,cell,depth,o){
         n=nucl(vF,b-1.38,r,1.21,1,0,px,2.12,0.3)*sstep(4,11,depth);
       if(n>0.8)gLab=HBL+'endothelium'
     }
-    oH=mix(0.13,0.026+n,cell);oE=0.386
+    oH=mix(0.30,0.026+n,cell);oE=0.386
   }else hbStroma(x,y,px,cell,b,o)
 }
 
@@ -167,7 +173,11 @@ function hbInside(x,y,o){
 // Some apparent sheets of clear cells are only a nucleus thick.
 // Check the projected footprint before drawing any of that nucleus.
 function hbNucleus(i,j,dx,dy,r,px,o,u,t){
-  const F=o.hbN,k=((i+j*19)&127)*3,a=PI*u,c=cos(a),s=sin(a),ratio=0.68+0.31*u;
+  const a=PI*u;
+  return hbFits(i,j,r,o,u)?nucl(dx,dy,r,r*(0.68+0.31*u),cos(a),sin(a),px,1.86+0.54*u,0.4+0.45*t):0
+}
+function hbFits(i,j,r,o,u){
+  const F=o.hbN,k=((i&255)+256*(j&3))*3,a=PI*u,c=cos(a),s=sin(a),ratio=0.68+0.31*u;
   if(F[k]!==i||F[k+1]!==j){
     const h=hi(i,j,3950),v=15.4*(i+0.5+0.755*((h&65535)/65536-0.5)),
       w=15.4*(j+0.5+0.755*((h>>>16)/65536-0.5)),
@@ -188,17 +198,37 @@ function hbNucleus(i,j,dx,dy,r,px,o,u,t){
       if(fit)F[k+2]=r
     }
   }
-  return F[k+2]?nucl(dx,dy,r,r*ratio,c,s,px,1.86+0.54*u,0.4+0.45*t):0
+  return F[k+2]
+}
+// From farther off each nucleus is a dot at its place: their share of the pixel. There one look at its middle tells well enough whether it has room.
+function hbRoom(i,j,r,o,u){
+  const F=o.hbN,k=((i&255)+256*(j&3))*3;
+  if(F[k]!==i||F[k+1]!==-1-j){
+    const h=hi(i,j,3950),v=15.4*(i+0.5+0.755*((h&65535)/65536-0.5)),w=15.4*(j+0.5+0.755*((h>>>16)/65536-0.5)),x=0.8*v-0.6*w,y=0.6*v+0.8*w;
+    F[k]=i;F[k+1]=-1-j;F[k+2]=hbBed(x,y,hbRich(x,y))>3.65+r*(0.84+0.155*u)&&hbInside(x,y,o)>8?r:0}
+  return F[k+2]
+}
+function hbDots(X,Y,px,o){
+  const I=floor(X/15.4),J=floor(Y/15.4);let c=0;
+  for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){
+    const h=hi(i,j,3950),d=hyp(X-15.4*(i+0.5+0.755*((h&65535)/65536-0.5)),Y-15.4*(j+0.5+0.755*((h>>>16)/65536-0.5)));
+    if(d>px+7)continue;
+    const u=h2(i,j,3951),r=mn(3.85+2.8*h2(i,j,3952),cellInr(i,j,15.4,0.755,3950)-0.25);
+    if(px<12?hbFits(i,j,r,o,u):hbRoom(i,j,r,o,u))c+=discShare(d,r*sqrt(0.68+0.31*u),px)}
+  return mn(0.94,c)
 }
 // Lipid removed during processing leaves tiny clear vacuoles, often
 // several within one stromal cell, beside an eccentric plump nucleus.
 function hbStroma(x,y,px,cell,b,o){
   gLab=HBL+'stromal cell';
-  oH=0.21;oE=0.147;
+  const X=0.8*x+0.6*y,Y=0.8*y-0.6*x,dots=det(px,16,28);
+  unitBorder(X,Y,15.4,0.755,3950);
+  const i=vI,j=vJ,dx=vDx,dy=vDy,u=h2(i,j,3951),t=h2(i,j,3952),f=vF,e=vB;
+  if(cell<1){
+    lightMix(0.135,0.085,0.25,2,dots?mix(0.112,hbDots(X,Y,px,o),dots):0.112);oE=hepE;oH=hepH;
+    if(stainMode==='inhibin')oMarker=mix(0.321,u<0.9?0.69*(0.30+0.42*t):0.04,dots)}
   if(!cell)return;
-  unitBorder(0.8*x+0.6*y,0.8*y-0.6*x,15.4,0.755,3950);
-  const i=vI,j=vJ,dx=vDx,dy=vDy,u=h2(i,j,3951),t=h2(i,j,3952),r=mn(3.85+2.8*t,cellInr(i,j,15.4,0.755,3950)-0.25),
-    f=vF,e=vB,n=f<r+px?hbNucleus(i,j,dx,dy,r,px,o,u,t):0;
+  const far=oMarker,r=mn(3.85+2.8*t,cellInr(i,j,15.4,0.755,3950)-0.25),n=f<r+px?hbNucleus(i,j,dx,dy,r,px,o,u,t):0;
   let vac=0;
   if(u>0.13&&e>0.2&&f>r-0.7){
     voro(x,y,5.12,0.54,3953);
@@ -207,5 +237,7 @@ function hbStroma(x,y,px,cell,b,o){
     if(vac>0.66)gLab=HBL+'lipid vacuole'
   }
   oE=mix(oE,mix(0.114+0.205*t+0.167*speck(x/2.4,y/2.1)+0.049*line(e,0.23,px),0.014,vac),cell);
-  oH=mix(oH,0.052+0.047*t+n,cell)
+  oH=mix(oH,0.052+0.047*t+n,cell);
+  // Inhibin: granular in the cytoplasm of most stromal cells, stronger in some. Lipid leaves none.
+  if(stainMode==='inhibin')oMarker=mix(far,(u<0.9?0.30+0.42*t+0.12*speck(x/1.7,y/1.7):0.06)*(1-0.9*c01(n))*(1-vac),cell)
 }

@@ -219,6 +219,9 @@ function cellAsk(i,j,s,dx,dy,a,b,c,n,bent){
   if(!cellWait&&cellDeep<8){cellWait=true;q.k=k;q.i=i;q.j=j;q.s=s;q.x=x;q.y=y;q.a=a;q.b=b;q.c=c;q.n=n;q.bent=bent===true}
   return true
 }
+// How far round a tile the organs have to be known, um: half a pixel, and a cell that reaches into the tile is asked at its middle. An astrocyte on GFAP
+// reaches farthest.
+function cellMargin(px){return px*0.5+(gliStain===1&&px<5?42:px<CELL_PX?26:0)}
 // draw: the function that draws one point (sample or sampleS), which is now at (x,y).
 function settleCell(draw,x,y,px){
   const q=cellQ,k=q.k,h=cellDeep;let ok=1,A=1,B=0,C=0,D=1;

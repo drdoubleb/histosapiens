@@ -2,7 +2,7 @@ register([
   {id:'cortical-tuber',name:'Cortical tuber',short:'Cortical tuber',type:'Conditions',system:'Nervous',
     aliases:'TSC tuberous sclerosis complex cortical dysplasia dysmorphic neurons giant balloon cells cerebral cortex seizures',
     summary:'Cortical tubers are focal malformations of the brain in tuberous sclerosis complex. They can be a source of seizures.',
-    quiz:{accept:['Focal cortical dysplasia'],ask:['tuber-giant-cell','dysmorphic-neuron'],wrong:['Oligodendroglioma','gbm','old-infarct','Progressive multifocal leukoencephalopathy'],
+    quiz:{accept:['Focal cortical dysplasia'],ask:['tuber-giant-cell','dysmorphic-neuron'],wrong:['oligo','gbm','old-infarct','Progressive multifocal leukoencephalopathy'],
       history:'A 6-year-old boy has had seizures since infancy. Drugs have not controlled them.',
       click:[
         {at:'tuber-giant-cell',find:'a giant (balloon) cell',w:300,clue:'Look for a large, rounded pink cell without processes.'},
@@ -20,7 +20,7 @@ register([
   {id:'subependymal-nodule',name:'Subependymal nodules',short:'Subependymal nodules',type:'Conditions',system:'Nervous',
     aliases:'TSC tuberous sclerosis complex SEN candle guttering calcification caudothalamic groove lateral ventricles ependyma',
     summary:'Small, often calcified nodules along the lateral ventricles are characteristic of tuberous sclerosis complex.',
-    quiz:{tells:'nodule nodular',answer:'Subependymal nodule',accept:['Subependymal giant cell astrocytoma'],ask:['subependymal-nodules','nodule-calcification'],wrong:['ependymoma','Choroid plexus papilloma','Central neurocytoma','Subependymoma'],
+    quiz:{tells:'nodule nodular',answer:'Subependymal nodule',accept:['sega'],ask:['subependymal-nodules','nodule-calcification'],wrong:['ependymoma','Choroid plexus papilloma','Central neurocytoma','Subependymoma'],
       history:'A 12-year-old girl has seizures. CT shows small calcified bumps along the lateral ventricles.',
       click:[
         {at:'nodule-calcification',xy:[-13.5415,64.2111],find:'calcification',w:700,clue:'Look for an irregular, dark purple deposit.'}]},

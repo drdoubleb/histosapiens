@@ -90,7 +90,7 @@ function gbmMass(x,y,px,d,o){
   gbmTissue(x,y,px,patch,palisade,load,host,gap)
 }
 function geographicNecrosis(x,y,px,gap,label){
-  gLab=label;
+  gLab=label;if(gliStain===3)gliSet=1;   // (the debris keeps no protein of the nucleus)
   const n=vnoise(x/185,y/137,2911),debris=0.1+0.5*sstep(-181,0,gap)+0.23*n;
   const w=det(px,0.9,5);
   let e=0.59+0.32*(n-0.5)+0.07*(vnoise(x/72,y/41,2912)-0.5),h=0;
@@ -103,8 +103,9 @@ function geographicNecrosis(x,y,px,gap,label){
     voro(x,y,7.7,0.97,2914);
     const z=h2(vI,vJ,2915);
     if(z<debris){
-      const a=1+1.42*h2(vI,vJ,2916),f=hyp(vDx,1.21*vDy);
-      h=(1.6-0.73*z)*aa(a-f+g,px)*(0.83+0.55*g)
+      // (each piece ends within its own place)
+      const room=cellInr(vI,vJ,7.7,0.97,2914)-0.15,a=mn(1+1.42*h2(vI,vJ,2916),room),f=hyp(vDx,1.21*vDy);
+      h=(1.6-0.73*z)*aa(a-f+mn(g,1.21*(room-a)+0.1),px)*(0.83+0.55*g)
     }else e+=w*(0.082*line(abs(3-vF),0.6,px)-0.094*sstep(3.4,1.1,vF))
   }
   oH+=0.054+mix(0.124*debris,h,w)-0.041*w*(1-w);oE+=e-0.062*(1-w);oY+=0.009*(1-w)
@@ -116,49 +117,30 @@ function gbmLong(z,q,pal){
 }
 function gbmShort(a,q,k,pal){return mix(a*(0.46+0.29*k),2.63+q,pal)}
 function gbmTissue(x,y,px,patch,palisade,load,host,gap){
-  // The viewer halves the sample spacing at each step. Introduce nuclei
-  // by octave, with a faint contribution at 8 µm, before sharpening their
-  // boundaries. Keep larger-scale variation in the unresolved cell field.
-  const w=detL(px,1.5,16),crowd=mix(0.33+0.42*patch,0.985,palisade)*load;
-  let e=0.421-0.062*patch,h=0.038+0.05*patch;
-  if(px>4&&px<128)h+=0.136*sstep(4,14,px)*detL(px,16,128)*lowGrain(x,y);
-  if(px<3.4){
-    // Fine intersecting processes, rather than distinct cell membranes.
-    const a=vnoise(x/104,y/125,2917),u=0.86*x+0.52*y,v=0.86*y-0.52*x;
-    e+=det(px,0.69,3.4)*(0.16*speck(u/17,v/1.35+0.65*sin(u/16))+
-      0.17*speck(x/1.6+a*9,y/21)+0.098*speck(x/3,y/3));
+  // Up to 5 um per pixel every nucleus is drawn with its outline. Beyond that each is a dot of its own size at the same place, and from 16 um on the mean
+  // of them, so that the field looks like the close view with its pixels put together.
+  const near=det(px,5,8),crowd=mix(0.33+0.42*patch,0.985,palisade)*load;
+  // Fine intersecting processes, rather than distinct cell membranes. Ease into the pink bed of necrosis independently of the nuclei.
+  const felt=glioFelt(x,y,px);
+  oE+=(0.421-0.062*patch+1.5*felt+0.124*sstep(34,0,gap))*(1-host);oH+=(0.020+0.03*patch)*(1-host);
+  if(gliStain===1)oMarker=mix(oMarker,glioFibers(x,y,px)*(1-0.45*palisade),(1-host)*load);
+  if(near<1){
+    gbmDots(x,y,px,crowd,palisade,gap);
+    lightMix(oE,oH,0.58,1.32*gdH,gdN);
+    oE=mix(oE,hepE,1-near);oH=mix(oH,hepH,1-near);oY+=0.068*gdN*(1-near);if(gdM)oMarker+=(1-near)*gdM
   }
-  // Ease into the pink bed of necrosis independently of the nuclei.
-  e+=0.124*sstep(34,0,gap);
-  e-=0.018*w*sstep(0.5,3,px)+(0.009-0.017*palisade)*(1-w);
-  oE+=e*(1-host);oH+=h*(1-host);
-  // Equivalent far stains fitted to the light transmitted at 0.25 µm.
-  const far=crowd*(0.376+0.038*palisade);
-  oH+=far*(1-w)*(1-0.45*w);oY+=0.049*crowd*(1-w);
-  if(!w)return;
+  if(!near)return;
   // Look across lattice boundaries. Large, irregular nuclei can extend
   // well beyond their nearest neighbour. Never clip the third one.
-  // Before a nucleus is resolved, distribute its stain over a soft
-  // footprint at the same centre. Estimate its size and occupancy from
-  // the local cell density without constructing the subcellular detail.
-  const fine=det(px,4,8);
-  if(fine&&!gbmSites)gbmSites=new Float64Array(512*9);
-  const data=gbmSites,col=floor(x/10.6),row=floor(y/10.6);
-  let nuclear=0,soft=0,clear=1;
+  if(!gbmSites)gbmSites=new Float64Array(512*9);
+  const data=gbmSites,col=floor(x/10.6),row=floor(y/10.6),mark=immuneStain&&gliStain!==1;
+  let nuclear=0,clear=1,cover=0,tint=0;
   for(let j=row-1;j<=row+1;j++)for(let i=col-1;i<=col+1;i++){
     const key=hi(i,j,2918),slot=(key&511)*9;
     const cx=(i+0.5+0.81*((key&65535)/65536-0.5))*10.6,
       cy=(j+0.5+0.81*((key>>>16)/65536-0.5))*10.6,dx=x-cx,dy=y-cy;
     const d2=dx*dx+dy*dy;
     if(d2>125)continue;
-    if(fine<1&&gap>7&&h2(i,j,2919)<crowd){
-      const q=h2(i,j,2921),z=h2(i,j,2920),
-        a=gbmLong(z,q,palisade),
-        area=a*gbmShort(a,q,h2(i,j,2922),palisade),
-        r2=mn(125,0.54*px*px+2*area),m=mx(0,1-d2/r2);
-      soft+=m*m*3*area/r2*(0.78+0.56*q+0.31*z)
-    }
-    if(!fine)continue;
     if(data[slot]!==i||data[slot+1]!==j)gbmSeed(cx,cy,i,j,data,slot);
     const kind=data[slot+2];
     if(!kind)continue;
@@ -167,18 +149,41 @@ function gbmTissue(x,y,px,patch,palisade,load,host,gap){
     const bend=(q-0.5)*0.63*u*u/a,irregular=kind===2?0.315:0.087,
       t=v+bend+irregular*b*sin(0.78*u+11*z);
     const soma=sstep(1.59,0.72,hyp((u+1.55)/a,t/(b+0.58)))*sstep(125,85,d2);
-    oE+=w*fine*soma*(0.063+0.23*q);
+    oE+=near*soma*(0.063+0.23*q);
+    if(gliStain===1)oMarker=mx(oMarker,near*soma*(0.35+0.5*q));
+    let n;
     if(kind===3){
-      nuclear=mx(nuclear,mitosis(u,v,4.7+0.9*z,h2(i,j,33923),px));clear=mitClear;
+      n=mitosis(u,v,4.7+0.9*z,h2(i,j,33923),px);clear=mitClear;
       if(d2<30)gLab='Glioblastoma · mitotic figure'
     }else{
-      nuclear=mx(nuclear,nucl(u,t,a,b*(1+irregular*sin(u+z)),1,0,px,1.39+q*1.1,(1-z)*0.913));
+      n=nucl(u,t,a,b*(1+irregular*sin(u+z)),1,0,px,1.39+q*1.1,(1-z)*0.913);
       if(kind===2&&nM>0.5)gLab='Glioblastoma · pleomorphic glial cell'
     }
+    nuclear=mx(nuclear,n);
+    if(nM>cover){cover=nM;if(mark)tint=kind===3&&stainMode==='ki67'?0.95:gbmTint(i,j)}
   }
-  if(clear<1)oE*=mix(1,clear,fine);
-  oE+=0.18*soft*w*(1-fine);
-  oH+=mix(soft,nuclear,fine)*w*(1-0.169*sstep(0.3,1.65,px)*w)
+  if(clear<1)oE*=mix(1,clear,near);
+  oH+=nuclear*near*(1-0.169*sstep(0.3,1.65,px));
+  if(gliStain===1)oMarker*=1-0.95*cover*near;else if(tint){oMarker=mix(oMarker,tint,cover*near);gliHide(tint)}
+}
+// How strongly the nucleus (i,j) takes up p53 or Ki-67. ATRX is kept (gliNuclei) and mutant IDH1 is absent.
+function gbmTint(i,j){
+  return stainMode==='ki67'?h2(i,j,17450)<0.27?0.66+0.32*h2(i,j,17451):0:stainMode==='p53'?h2(i,j,17452)<0.11?0.22+0.45*h2(i,j,17451):0.02:0
+}
+// The nuclei as dots, or from far off their mean. Leaves their share of the pixel in gdN and the marker in gdM, as glioDots does.
+function gbmDots(x,y,px,crowd,pal,gap){
+  const w=det(px,16,28),mean=crowd*8.9e-3*mix(50,57,pal),t=stainMode==='ki67'?0.22:stainMode==='p53'?0.067:0;
+  gdN=gdM=0;
+  if(w&&gap>7){
+    const col=floor(x/10.6),row=floor(y/10.6);
+    for(let j=row-1;j<=row+1;j++)for(let i=col-1;i<=col+1;i++){
+      if(h2(i,j,2919)>=crowd)continue;
+      const key=hi(i,j,2918),q=h2(i,j,2921),a=gbmLong(h2(i,j,2920),q,pal),
+        c=discShare(hyp(x-(i+0.5+0.81*((key&65535)/65536-0.5))*10.6,y-(j+0.5+0.81*((key>>>16)/65536-0.5))*10.6),sqrt(a*gbmShort(a,q,h2(i,j,2922),pal)),px);
+      gdN+=c;if(t&&c)gdM+=c*gbmTint(i,j)}
+  }
+  const uneven=px<150?1+0.4*speck(x/47,y/47)*det(px,60,150):1;
+  gdN=mn(0.9,mix(mean*uneven,gdN,w));gdM=mix(mean*uneven*t,gdM,w);gdH=t&&gdN>1e-4?1-0.74*mn(1,gdM/gdN):1
 }
 // Site geometry is independent of the section scale and of neighbouring
 // pixels. Cache the last few rows on demand, keyed by both cell indices.
@@ -214,17 +219,19 @@ function gbmSeed(x,y,i,j,data,slot){
 // A tuft is a lobulated knot of capillary profiles. Each lumen has
 // its own endothelial lining, with additional layers in the shared wall.
 // Single vessels in the same lattice have only the first layer.
-const gbmLoops=new Float64Array(15);
-function gbmVessels(x,y,px,probe){
+// Other tumors use the same tufts. A site says where one may stand (stands: 0 no, 1 yes; it gets the middle and whether this is a tuft), what its parts are
+// called, and the share of the places that stay empty (few) or hold a single capillary (up to lone).
+const gbmLoops=new Float64Array(15),GBM_TUFTS={name:'Glioblastoma · ',few:0.17,lone:0.834,
+  stands:(x,y,tuft)=>gbmFront(x,y)>=2260&&gbmDepth(x,y)>=2.87&&gbmGap(x,y)>=(tuft?184:139)};
+function gbmVessels(x,y,px,probe,site=GBM_TUFTS){
   voro(x,y,168,0.67,2924);
   if(vF>83)return 999;
   const i=vI,j=vJ,dx=vDx,dy=vDy,key=hi(i,j,2925),kind=h2(i,j,2926);
-  if(kind<0.17)return 999;
-  const tuft=kind>0.834,scale=tuft?mn(1.1,(cellInr(i,j,168,0.67,2924)-1)/64):1;
+  if(kind<site.few)return 999;
+  const tuft=kind>site.lone,scale=tuft?mn(1.1,(cellInr(i,j,168,0.67,2924)-1)/64):1;
   if(vF>(tuft?64*scale:19)+15)return 999;
   const cx=x-dx,cy=y-dy;
-  if(gbmFront(cx,cy)<2260||gbmDepth(cx,cy)<2.87||
-    gbmGap(cx,cy)<(tuft?184:139))return 999;
+  if(!site.stands(cx,cy,tuft))return 999;
   const angle=h2(i,j,2927)*PI,c=cos(angle),s=sin(angle);
   let u=dx*c+dy*s,v=(dy*c-dx*s)*1.15;
   if(tuft){
@@ -241,9 +248,9 @@ function gbmVessels(x,y,px,probe){
     outline=sMin(outline,d,11*scale);
     if(d<dist){dist=d;du=b;dv=f;r=radius}
   }
-  const rim=tuft?14*scale:4;
+  const rim=tuft?14*scale:2.7;
   if(probe||outline>=rim)return outline-rim;
-  gLab=tuft?'Glioblastoma · glomeruloid microvascular proliferation':'Glioblastoma · capillary';
+  gLab=site.name+(tuft?'glomeruloid microvascular proliferation':'capillary');
   const w=det(px,1.4,6);
   if(dist<0){
     // Place erythrocytes by their centres inside each lumen.
@@ -257,8 +264,9 @@ function gbmVessels(x,y,px,probe){
     oE+=0.073;oR+=mix(0.253,red*1.53,w);return -1
   }
   const t=atan2(dv,du);
-  const inner=ringN(t,dist+r,dist,2.43*scale,Math.round(TAU*(r+2.48*scale)/(9.65*scale)),
-    1.96*scale,3.92*scale,px,2.28,0.27,key);
+  // Endothelium: plump and crowded in a tuft, flat and far between in a single capillary. The nuclei keep to the wall without standing in step.
+  const inner=tuft?wallRow(t,r+2.43*scale,Math.round(TAU*(r+2.48*scale)/(8.9*scale)),dist-2.43*scale,0.5*scale,4.3*scale,2.05*scale,px,2.28,0.27,key&1023,0.97):
+    wallRow(t,r+1.45,mx(3,Math.round(TAU*(r+1.45)/13)),dist-1.45,0.15,4.4,1.2,px,2.1,0.22,key&1023,0.66);
   let outer=0;
   if(tuft){
     // A second, more haphazard population fills the intervening septa.
@@ -279,5 +287,8 @@ function gbmVessels(x,y,px,probe){
   }
   oH+=0.109+mix(0.387,mx(inner,outer)*(1-0.124*sstep(0.3,1.6,px)),w)-0.096*w*(1-w);
   oE+=0.488-0.056*(1-w)+0.266*sstep(rim-2.15,rim-0.61,outline);
-  oY+=0.045*(1-w);return -1
+  oY+=0.045*(1-w);
+  if(gliStain===1)oMarker=0;
+  else if(stainMode==='ki67'&&tuft)oMarker=w*mx(inner,outer)>0.5&&vnoise(u/3.1,v/3.1,17453)>0.66?0.8*w*c01(mx(inner,outer)):0;
+  return -1
 }

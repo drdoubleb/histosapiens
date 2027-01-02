@@ -119,6 +119,8 @@ function captions(){
   L=of('in-situ-on-a-core');assert.ok(share(L,/in situ/)>.015);assert.equal(share(L,/Invasive/),0,'the in situ core holds invasive carcinoma');
   L=of('lobular-on-a-core');assert.ok(share(L,/single file|between adipocytes/)>.05);
   L=of('edge-and-center',0);assert.ok(share(L,/^Layer/)>.1&&share(L,/Glioblastoma/)>.05);assert.equal(share(L,/necrosis|pseudopalis|microvascular/),0);assert.ok(share(of('edge-and-center',1),/necrosis/)>.02);
+  // Tumor cells reach the outer third of the core, where there are far fewer than in the inner third.
+  L=of('beyond-the-edge',undefined,.02,1);{const X=L.map(q=>q[0]),lo=Math.min(...X),third=(Math.max(...X)-lo)/3,part=k=>share(L.filter(q=>Math.floor((q[0]-lo)/third)===k),/· tumor cell/);assert.ok(part(0)>.002&&part(0)<.25*part(2),'tumor cells along the core '+[0,1,2].map(part))}
   L=of('edge-of-a-polyp');assert.ok(share(L,/residual adenoma/)>.1&&share(L,/Crypt of/)>.05);assert.equal(share(L,/Invasive/),0);
   for(const n of [0,2])assert.equal(share(of('skipped-segment',n),/Crohn/),0,'bite '+(n+1)+' is inflamed');
   L=of('skipped-segment',1);for(const re of [/Submucosal fibrosis/,/Branched crypt/,/Shortened crypt/,/Inflamed/])assert.ok(share(L,re)>.002,'bite 2 lacks '+re);assert.equal(share(L,/Muscularis propria|Circular/),0);

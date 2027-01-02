@@ -15,10 +15,10 @@ register([
       {id:'simple-pancreatic-cysts',t:"Simple pancreatic cysts",site:"Pancreatic cysts",x:46.33,y:691.58,w:13800,pl:0,
         s:"Two simple cysts toward the tail have a flattened lining and no internal septa. In von Hippel–Lindau disease, they can occur alongside a serous cystadenoma."}
     ]},
-  {id:'hemangioblastoma',name:'Cerebellar hemangioblastoma',short:'Hemangioblastoma',type:'Tumors',system:'Nervous',
+  {id:'hemangioblastoma',name:'Cerebellar hemangioblastoma',short:'Hemangioblastoma',type:'Tumors',system:'Nervous',stains:['inhibin','gfap'],
     aliases:'haemangioblastoma CNS cerebellum posterior fossa VHL von Hippel-Lindau capillaries mural nodule',
-    summary:'A cyst with a vascular mural nodule is a classic presentation of cerebellar hemangioblastoma. It can occur sporadically or with von Hippel–Lindau disease.',
-    quiz:{answer:'Hemangioblastoma',ask:['capillary-network','vacuolated-stromal-cells'],wrong:['Pilocytic astrocytoma','med','meningioma','ependymoma'],
+    summary:'A cyst with a vascular mural nodule is a classic presentation of cerebellar hemangioblastoma. Pilocytic astrocytoma can look the same at low power. Hemangioblastoma can occur sporadically or with von Hippel–Lindau disease.',
+    quiz:{answer:'Hemangioblastoma',ask:['capillary-network','vacuolated-stromal-cells'],wrong:['pilocytic','med','meningioma','ependymoma'],near:['Metastatic clear cell renal cell carcinoma'],
       history:'A 35-year-old man has headaches and poor balance. MRI shows a cyst with a small solid part in the cerebellum.'},
     stops:[
       {id:'cerebellar-cyst',t:"Cerebellar cyst",site:"Cerebellar cyst",x:-38,y:126,w:26100,pl:0,
@@ -32,7 +32,9 @@ register([
       {id:'capillary-endothelium',t:"Capillary endothelium",x:-42.003,y:124.997,w:183,pl:0,
         s:"Look for the thin, flattened endothelial nuclei along the channels. Red cells pass in single file through some of the narrowest branches."},
       {id:'vacuolated-stromal-cells',t:"Vacuolated stromal cells",x:-41.13,y:124.7,w:175,pl:0,
-        s:"The larger cells between the capillaries are the neoplastic cells. Lipid lost during processing leaves clear vacuoles that give their cytoplasm a foamy appearance."}
+        s:"The larger cells between the capillaries are the neoplastic cells. Lipid lost during processing leaves clear vacuoles that give their cytoplasm a foamy appearance."},
+      {id:'inhibin',stain:'inhibin',t:"Inhibin in stromal cells",x:-41.13,y:124.7,w:400,pl:0,
+        s:"Most stromal cells stain in their cytoplasm. The fat vacuoles and the capillaries do not. Clear cell carcinoma of the kidney can spread to the cerebellum and look much the same, but it is usually negative."}
     ]},
   {id:'renal-vhl',name:'Multifocal clear cell renal cell carcinoma',short:'Multifocal renal tumors',type:'Tumors',system:'Urinary',
     aliases:'VHL von Hippel Lindau kidney neoplasms cysts bilateral multifocal renal masses clear cell RCC ccRCC',
@@ -139,7 +141,7 @@ register([
     ]},
   {id:'lhermitte',detail:'Lhermitte–Duclos disease',name:'Dysplastic gangliocytoma',short:'Gangliocytoma',type:'Tumors',system:'Nervous',
     aliases:'cerebellum cerebellar Lhermitte-Duclos disease Cowden PTEN',
-    quiz:{answer:'Dysplastic cerebellar gangliocytoma (Lhermitte–Duclos)',ask:['dysplastic-cerebellar-folia','dysplastic-ganglion-cells'],wrong:['med','Pilocytic astrocytoma','hemangioblastoma','meningioma'],
+    quiz:{answer:'Dysplastic cerebellar gangliocytoma (Lhermitte–Duclos)',ask:['dysplastic-cerebellar-folia','dysplastic-ganglion-cells'],wrong:['med','pilocytic','hemangioblastoma','meningioma'],
       history:'A 38-year-old woman has headaches and poor balance. MRI shows a striped mass in the left cerebellar hemisphere.'},
     stops:[
       {id:'dysplastic-cerebellar-folia',t:"Dysplastic cerebellar folia",site:"Gangliocytoma",x:40,y:127.6,w:33000,pl:0,

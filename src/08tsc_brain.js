@@ -3,7 +3,7 @@
 function addTscBrain(){
   NEW(add('Cerebrum',EL(-17,16,8,6,0,0.5),0,tscTuber,{path:'cortical-tuber'}));
   function nodule(x,y,r){
-    const side=name=>ORG.find(o=>o.name===name&&!o.lum&&x*o.sh.bx0>0),
+    const side=name=>ORG.find(o=>o.name===name&&!o.path&&!o.lum&&x*o.sh.bx0>0),
       vent=side('Lateral ventricle');
     NEW(add('Lateral ventricle',EL(x,y,r+0.95,r+0.95,0,0.45),0,tscNodule,
       {path:'subependymal-nodule',vent,caudate:side('Caudate nucleus'),thal:side('Thalamus'),

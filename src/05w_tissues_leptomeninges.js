@@ -64,7 +64,7 @@ function lmStands(k,i,j){
   const n=lmSite(k,i,j),A=LM;
   if(A[n+12]>=0)return A[n+12]===1&&A[n+10]>0?n:-1;
   const x=A[n+4],y=A[n+5],r=A[n+6]*A[n+7],w=hi(i,j,8662),size=LMZ[0];
-  let ok=1;
+  let ok=xaFar(x,y,r+22)?1:0;
   for(let g=0;g<=k&&ok;g++){
     const I=floor(x/LMZ[g]),J=floor(y/LMZ[g]);
     for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1&&ok;a++){
@@ -283,7 +283,8 @@ function csfVessels(x,y,px){
   if(c<1){csfFluid(x,y,px,g);oE*=1-c;oH*=1-c}
   if(c>0){
     const a=oE,b=oH,lab=gLab;oE=oH=0;lmN=n;lmG=g;lmTh=th;   // (the strands may have looked for a vessel of their own)
-    lmWall(x,y,px,n);oE=a+c*oE;oH=b+c*oH;oR*=c;oY*=c;if(caaOn){oAmy*=c;oMarker*=c}if(c<0.5)gLab=lab
+    lmWall(x,y,px,n);oE=a+c*oE;oH=b+c*oH;oR*=c;oY*=c;if(caaOn){oAmy*=c;oMarker*=c}if(c<0.5)gLab=lab;
+    if(gliCoat)gliWall(px,g+LM[n+11],-g,c,th*LM[n+6])
   }
   oE=e+w*oE;oH=h+w*oH;oR=r+w*oR
 }

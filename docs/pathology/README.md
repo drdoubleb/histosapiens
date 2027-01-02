@@ -30,7 +30,7 @@ A needle or a pair of forceps brings back a sliver of tissue, and the diagnosis 
 
 - **The scar it missed.** A core through [focal nodular hyperplasia](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=missed-scar) passes 4 mm from the central scar, and its plates look almost normal. [Glutamine synthetase](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=map-on-a-core) makes the diagnosis on the same core.
 - **One core of two.** In the [prostate](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=two-prostate-cores), small glands crowd the core from the patient’s left. The core from the right is benign.
-- **Edge and center.** Cortex with a few tumor cells comes from the edge of a [glioblastoma](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=edge-and-center). Only the second biopsy reaches the necrosis.
+- **Edge and center.** Cortex with a few tumor cells comes from the edge of a [glioblastoma](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=edge-and-center). Only the second biopsy reaches the necrosis. In an oligodendroglioma, IDH1 R132H finds [tumor cells well beyond the visible edge](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=beyond-the-edge).
 - **The edge of a polyp.** The forceps took [dysplastic glands beside normal crypts](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=edge-of-a-polyp). Half a millimeter away, carcinoma has entered the submucosa.
 
 Other stops ask for more than a diagnosis. Count the portal tracts of a [liver core](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=liver-core), look for muscle in a [bladder biopsy](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=no-muscle), and follow the deep edge of a [shave through a melanoma](https://www.drdoubleb.com/histosapiens/#tour=biopsies&stop=cut-through-the-base).
@@ -511,6 +511,40 @@ When blood stops flowing to the whole brain, for example in a cardiac arrest aft
 
 Look for the same selective loss in the [Purkinje cells](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=purkinje-cells) and in the middle layers of the cortex. It is worst in the [border zone](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=border-zone) between the anterior and middle cerebral arteries, where it forms a [pale band parallel to the surface](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=laminar-necrosis). Then compare [one gyrus in **Global** and **Acute**](https://www.drdoubleb.com/histosapiens/#case=global-ischemia&finding=cortex). In global ischemia red neurons lie among healthy ones. In an infarct every cell dies.
 
+## Diffuse gliomas
+
+Three gliomas with a mutation in *IDH* take the same place in the right frontal lobe: an oligodendroglioma and two astrocytomas, of grades 2 and 3. The [glioblastoma](#glioblastoma) next to them has no such mutation. Open [one field of the white matter](https://www.drdoubleb.com/histosapiens/#case=oligo&finding=tumor-cells) and switch among **Oligo**, **Astro 2**, **Astro 3**, **GBM** and **Normal**.
+
+![The frontal lobe, one field of its white matter and the cortex in normal brain, oligodendroglioma, IDH-mutant astrocytoma of grades 2 and 3, and glioblastoma](gliomas.webp)
+
+None of them has an edge. Tumor cells thin out among the cells of the brain over several millimeters, and the cortex keeps its neurons and its layers. The gyrus is broader than in Normal, and the sulci beside it are narrow.
+
+| | What to look for |
+| --- | --- |
+| **Oligodendroglioma** | [Round nuclei in clear cells](https://www.drdoubleb.com/histosapiens/#case=oligo&finding=tumor-cells), [capillaries that branch like chicken wire](https://www.drdoubleb.com/histosapiens/#case=oligo&finding=branching-capillaries), [calcification](https://www.drdoubleb.com/histosapiens/#case=oligo&finding=calcification) and [tumor cells crowded around neurons](https://www.drdoubleb.com/histosapiens/#case=oligo&finding=infiltrating-cortex). The clearing is an artifact of fixation and is missing in frozen sections. |
+| **Astrocytoma, grade 2** | [Uneven nuclei in a fibrillary ground](https://www.drdoubleb.com/histosapiens/#case=astro2&finding=tumor-cells), [microcysts](https://www.drdoubleb.com/histosapiens/#case=astro2&finding=microcysts) and [gemistocytes](https://www.drdoubleb.com/histosapiens/#case=astro2&finding=gemistocytes) with lymphocytes around the small vessels. |
+| **Astrocytoma, grade 3** | [More cells with larger nuclei](https://www.drdoubleb.com/histosapiens/#case=astro3&finding=tumor-cells), and [mitoses](https://www.drdoubleb.com/histosapiens/#case=astro3&finding=mitosis). There is no necrosis and no microvascular proliferation. |
+| **Glioblastoma** | [Crowded, overlapping nuclei](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=tumor-cells), [necrosis](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pseudopalisading) and [microvascular proliferation](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=microvascular-proliferation). |
+
+![Normal white matter above. Below, clear cells, branching capillaries, calcification, mucin and the edge of an oligodendroglioma](oligo.webp)
+
+![Normal white matter above. Below, microcysts and gemistocytes in the grade 2 astrocytoma and a dividing cell in grade 3](astrocytoma.webp)
+
+### Which stain for which question
+
+The name of a diffuse glioma joins what the slide shows with what its genes show. Stay on [one field of infiltrated cortex](https://www.drdoubleb.com/histosapiens/#case=astro2&finding=atrx) and change the stain. The neurons, normal glia and capillaries in it are the controls.
+
+![One field of cortex in H&E, IDH1 R132H, ATRX, p53 and Ki-67, in normal brain and the four gliomas](glioma-stains.webp)
+
+- **Is *IDH* mutated?** [IDH1 R132H](https://www.drdoubleb.com/histosapiens/#case=oligo&finding=mutant-idh1) turns the tumor cells brown in three of the four. It recognizes the most common mutation only. If it is negative, sequencing looks for the others, except with the histology of glioblastoma [in people of 55 or older](https://pmc.ncbi.nlm.nih.gov/articles/PMC7904519/).
+- **Astrocytoma or oligodendroglioma?** [ATRX is lost](https://www.drdoubleb.com/histosapiens/#case=astro2&finding=atrx) from the nuclei of the astrocytomas, and [p53 is strong](https://www.drdoubleb.com/histosapiens/#case=astro2&finding=p53-overexpression). Oligodendroglioma [keeps ATRX](https://www.drdoubleb.com/histosapiens/#case=oligo&finding=atrx) and has lost both 1p and 19q.
+- **Is anything missing from 1p and 19q?** In [this pair of probes](https://www.drdoubleb.com/histosapiens/#case=oligo&finding=arm-1p), most tumor nuclei of the oligodendroglioma have two green signals and one red. In the [astrocytoma](https://www.drdoubleb.com/histosapiens/#case=astro2&finding=arm-1p), and in the small normal nucleus below the center, there are two of each. Many nuclei show fewer, because the section cuts through them.
+- **How many cells are cycling?** Compare [Ki-67](https://www.drdoubleb.com/histosapiens/#case=astro3&finding=proliferation) in the same field. No cutoff separates the grades.
+
+![Two fields in H&E and with the probes for 1p and 19q. The oligodendroglioma has lost one red signal of each pair, and the astrocytoma has not](glioma-fish.webp)
+
+Grade 4 needs necrosis, microvascular proliferation or a [homozygous deletion of *CDKN2A* or *CDKN2B*](https://pmc.ncbi.nlm.nih.gov/articles/PMC10227121/) in an IDH-mutant astrocytoma. The slide cannot show the deletion. Nor can one section exclude a higher grade elsewhere in the tumor.
+
 ## Glioblastoma
 
 In **Butterfly glioma**, follow the larger mass in the right cerebral hemisphere, on the left of the image, across the corpus callosum. The intervening tumor follows the white matter above the lateral ventricles to a smaller focus in the left hemisphere. This pattern of spread gives the tumor its butterfly shape. Other diseases can cross the corpus callosum too.
@@ -523,13 +557,51 @@ The dark bands of elongated nuclei around necrosis are pseudopalisades. In anoth
 
 ![Matched normal brain and glioblastoma, from the hemispheric lesion to the vascular tufts](gbm.webp)
 
-The slide illustrates the morphology of glioblastoma in an adult. H&E alone cannot establish IDH status or the integrated diagnosis. The model preserves the contours of the brain and ventricles and omits edema and mass effect.
+The slide illustrates the morphology of glioblastoma in an adult. H&E alone cannot establish IDH status or the integrated diagnosis. Compare [IDH1 R132H](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=mutant-idh1), [ATRX](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=atrx) and [Ki-67](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=proliferation) with the [diffuse gliomas that have a mutation in *IDH*](#diffuse-gliomas). The model preserves the contours of the brain and ventricles and omits edema and mass effect.
 
 ### Following the nuclei through zoom levels
 
 Each column shows a closer view of the same region. The top row shows the previous rendering. In the lower row, small groups of nuclei become visible at intermediate power before their individual outlines and chromatin resolve.
 
 ![Previous and revised glioblastoma detail at successive viewer resolutions](gbm-zoom.webp)
+
+## Pilocytic astrocytoma
+
+A [cyst with a solid nodule in its wall](https://www.drdoubleb.com/histosapiens/#case=pilocytic) spreads the folds of the right cerebellar hemisphere. In a child, pilocytic astrocytoma comes to mind first. In an adult it is more often a hemangioblastoma. At low power the two look alike, so the slide puts them in the same place. Switch between **Pilocytic**, **Hemangioblastoma** and **Normal**.
+
+![The cyst, the nodule, the wall away from it and inhibin in normal cerebellum, pilocytic astrocytoma and hemangioblastoma](pilocytic-hemangioblastoma.webp)
+
+The nodule of the pilocytic astrocytoma has [two textures](https://www.drdoubleb.com/histosapiens/#case=pilocytic&finding=biphasic-pattern). Long cells with hair-like processes run together in the compact part. Rounder cells lie between microcysts in the loose part. Look for [Rosenthal fibers](https://www.drdoubleb.com/histosapiens/#case=pilocytic&finding=rosenthal-fibers) in one and [eosinophilic granular bodies](https://www.drdoubleb.com/histosapiens/#case=pilocytic&finding=granular-bodies) in the other.
+
+![Normal cerebellum above. Below, compact and loose tissue, Rosenthal fibers, a granular body, a cell with a ring of nuclei, glomeruloid vessels and GFAP in the pilocytic astrocytoma](pilocytic.webp)
+
+Three findings can mislead:
+
+- **[Glomeruloid vessels](https://www.drdoubleb.com/histosapiens/#case=pilocytic&finding=glomeruloid-vessels)** look like those of glioblastoma. In this tumor they [are common and do not raise the grade](https://pmc.ncbi.nlm.nih.gov/articles/PMC4436848/).
+- **[Dark, irregular nuclei and cells with many nuclei](https://www.drdoubleb.com/histosapiens/#case=pilocytic&finding=multinucleated-cell)** are signs of degeneration.
+- **[The wall away from the nodule](https://www.drdoubleb.com/histosapiens/#case=pilocytic&finding=gliotic-wall)** is reactive brain around either tumor. It contains Rosenthal fibers, so a small biopsy of the wall of a hemangioblastoma [can pass for a pilocytic astrocytoma](https://pmc.ncbi.nlm.nih.gov/articles/PMC6335931/). [Inhibin](https://www.drdoubleb.com/histosapiens/#case=hemangioblastoma&finding=inhibin) stains the stromal cells of the hemangioblastoma.
+
+Most pilocytic astrocytomas of the cerebellum have a *KIAA1549::BRAF* fusion, which needs a molecular test. The model keeps the tumor within the nodule. Real ones often enter the brain or the meninges beside them for a short way.
+
+## Pleomorphic xanthoastrocytoma
+
+This tumor sits at the surface of the brain, here on the [right temporal lobe](https://www.drdoubleb.com/histosapiens/#case=pxa), and grows in the [space between arachnoid and cortex](https://www.drdoubleb.com/histosapiens/#case=pxa&finding=meningeal-spread). A cyst lies deep to it. The sulci on either side bend around both.
+
+![Normal temporal lobe above. Below, the mass, its layer in the meninges, giant and foamy cells, a cell with many nuclei and lymphocytes around a vessel](pxa.webp)
+
+At high power [spindle cells, glassy giant cells and cells full of fat](https://www.drdoubleb.com/histosapiens/#case=pxa&finding=giant-and-foamy-cells) lie side by side. Some nuclei hold a [round inclusion](https://www.drdoubleb.com/histosapiens/#case=pxa&finding=nuclear-inclusion). So much variation suggests a high grade, but there is no necrosis and mitoses are hard to find. [Five or more in ten high-power fields](https://pmc.ncbi.nlm.nih.gov/articles/PMC9955822/) would make it grade 3. Granular bodies and [lymphocytes around vessels](https://www.drdoubleb.com/histosapiens/#case=pxa&finding=lymphocytes) also speak for slow growth.
+
+![Normal cortex and white matter above. Below, the sharp border, reticulin, CD34 and mutant BRAF in the tumor](pxa-stains.webp)
+
+[Reticulin](https://www.drdoubleb.com/histosapiens/#case=pxa&finding=reticulin) runs around single cells. [CD34](https://www.drdoubleb.com/histosapiens/#case=pxa&finding=cd34) marks many tumor cells and, in normal brain, only the lining of the vessels. [Mutant BRAF](https://www.drdoubleb.com/histosapiens/#case=pxa&finding=braf-v600e) stops where the cortex begins.
+
+## Subependymal giant cell astrocytoma
+
+Nearly all of these tumors arise in [tuberous sclerosis complex](#tuberous-sclerosis-complex), from a subependymal nodule. The one on this slide [fills the left lateral ventricle](https://www.drdoubleb.com/histosapiens/#case=sega). Switch to **Normal** to see how far it has lifted the corpus callosum and pushed the septum pellucidum. Near the foramen of Monro such a tumor can block the flow of cerebrospinal fluid.
+
+![Normal ventricle and caudate nucleus above. Below, the tumor, its base, groups of large cells among spindle cells, and TTF-1](sega.webp)
+
+[Large glassy cells](https://www.drdoubleb.com/histosapiens/#case=sega&finding=giant-cells) lie in groups among bundles of spindle cells. Some have a nucleolus and purple cytoplasm and resemble ganglion cells. [Calcification](https://www.drdoubleb.com/histosapiens/#case=sega&finding=sega-calcification) is common. A row of [ependymal cells](https://www.drdoubleb.com/histosapiens/#case=sega&finding=ependymal-surface) covers the free surface. Most nuclei stain for [TTF-1](https://www.drdoubleb.com/histosapiens/#case=sega&finding=ttf1). Under the microscope the tumor [cannot be told from a subependymal nodule](https://pmc.ncbi.nlm.nih.gov/articles/PMC4752974/). Size and growth set it apart.
 
 ## Medulloblastoma
 
@@ -2305,7 +2377,7 @@ A vessel occupies the center of a [perivascular pseudorosette](https://www.drdou
 
 ## Tuberous sclerosis complex
 
-[Open the 18 findings](https://www.drdoubleb.com/histosapiens/#case=tsc) in the brain, kidneys and facial skin. Loss of function of *TSC1* or *TSC2* increases mTOR signaling and promotes abnormal cell growth. The combination of findings varies between people and with age. The tour illustrates selected features of [tuberous sclerosis complex](https://www.ncbi.nlm.nih.gov/books/NBK1220/). The [international consensus recommendations](https://doi.org/10.1016/j.pediatrneurol.2021.07.011) describe the diagnostic criteria.
+[Open the 20 findings](https://www.drdoubleb.com/histosapiens/#case=tsc) in the brain, kidneys and facial skin. Loss of function of *TSC1* or *TSC2* increases mTOR signaling and promotes abnormal cell growth. The combination of findings varies between people and with age. The tour illustrates selected features of [tuberous sclerosis complex](https://www.ncbi.nlm.nih.gov/books/NBK1220/). The [international consensus recommendations](https://doi.org/10.1016/j.pediatrneurol.2021.07.011) describe the diagnostic criteria.
 
 ### Cortical tuber
 
@@ -2317,9 +2389,13 @@ At high power, compare an angular [dysmorphic neuron](https://www.drdoubleb.com/
 
 ### Subependymal nodules
 
-A [calcified nodule](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=subependymal-nodules) projects into the right lateral ventricle. A smaller nodule lies on the opposite side. Follow the thin [ependymal lining](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=displaced-ependyma) over the dome. The middle field is clear on **Normal** because it lies entirely in the ventricular fluid space. At the base, look for large cells among glial nuclei and irregular purple deposits of calcium.
+A [calcified nodule](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=subependymal-nodules) projects into the right lateral ventricle. On the other side a nodule has grown into the tumor described below. [On their own](https://www.drdoubleb.com/histosapiens/#case=subependymal-nodule), the nodules are small on both sides. Follow the thin [ependymal lining](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=displaced-ependyma) over the dome. The middle field is clear on **Normal** because it lies entirely in the ventricular fluid space. At the base, look for large cells among glial nuclei and irregular purple deposits of calcium.
 
 ![A nodule projects into the ventricle, lifting the ependymal lining into the former fluid space. Dark calcium deposits lie deeper in the nodule.](tsc-ventricle.webp)
+
+### Subependymal giant cell astrocytoma in the syndrome
+
+A [much larger tumor](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=ventricular-mass) fills the left lateral ventricle. Look for its [glassy and ganglion-like cells](https://www.drdoubleb.com/histosapiens/#case=tsc&finding=giant-cells), then open [the case on its own](#subependymal-giant-cell-astrocytoma) for the other findings and the stains. In different studies, [between 5 and 24 percent](https://pmc.ncbi.nlm.nih.gov/articles/PMC6688052/) of people with the syndrome develop one.
 
 ### Renal angiomyolipomas
 

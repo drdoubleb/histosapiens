@@ -219,12 +219,19 @@ for(const [id,x,y] of [['idc',-97.68,407.42],['idc-her2',-97.68,407.42],['idc-tn
 }
 assert.deepEqual(sample('lfs',-97.68,407.42,1),sample('idc-her2',-97.68,407.42,1));
 // The swollen pia of the acute infarct is built by the first tile of the brain, not by the clot in the neck, and is released on every later visit too.
-{const clot=()=>sample('acute-infarct',42.6,221.3),bank=()=>sample('acute-infarct',61,83.748),initial=[clot(),ev('swGrid')];
-  assert.equal(initial[1],null);const slit=bank();assert.ok(ev('swGrid'));
-  for(let k=0;k<2;k++){ka();skin();assert.equal(ev('swGrid'),null,'swollen pia after visit '+(k+1));assert.deepEqual(bank(),slit)}
+{const clot=()=>sample('acute-infarct',42.6,221.3),bank=()=>sample('acute-infarct',61,83.748),initial=[clot(),ev('SW_INFARCT.grid')];
+  assert.equal(initial[1],null);const slit=bank();assert.ok(ev('SW_INFARCT.grid'));
+  for(let k=0;k<2;k++){ka();skin();assert.equal(ev('SW_INFARCT.grid'),null,'swollen pia after visit '+(k+1));assert.deepEqual(bank(),slit)}
   assert.deepEqual(clot(),initial[0])}
 // The fibers of a fascicle are listed for a case when it is first drawn, and go with that case. Those of the normal muscle stay.
 {const held=k=>ev('myAll.some(c=>c.fib['+k+'])'),invaded=()=>sample('polymyositis',84.5,71.47,2),wasted=()=>sample('neurogenic-atrophy',85.18,71.42,2);
   sample('',84.5,71.47,2);const initial=[invaded(),wasted()];assert.ok(held(0)&&held(1)&&held(6)&&!held(3));
   for(let k=0;k<2;k++){ka();skin();assert.ok(held(0)&&!held(1)&&!held(6),'fibers after visit '+(k+1));assert.deepEqual([invaded(),wasted()],initial)}}
+// The three diffuse gliomas share the tables of their cells and the swollen pia. Each glioma with an edge has its own, and the directions of the fibers are shared.
+{const at=(id,x,y)=>()=>sample(id,x,y),cells=at('oligo',-33.96,44),bank=at('oligo',-46,41.2),initial=[cells(),bank()],tables=[ev('gcT'),ev('cnT'),ev('SW_GLIOMA.grid')];
+  assert.ok(tables.every(Boolean)&&ev('ogS'));sample('astro2',-33.96,44);sample('astro3',-33.96,44);assert.ok(tables[0]===ev('gcT')&&tables[2]===ev('SW_GLIOMA.grid'));
+  ka();skin();assert.ok(ev('!gcT&&!cnT&&!ogS&&!SW_GLIOMA.grid'),'diffuse gliomas are kept');assert.deepEqual([cells(),bank()],initial)}
+for(const [id,x,y,kept] of [['pilocytic',-41.12,123.93,"pzT&&pzR"],['pxa',-60,89,"xaT&&xaB&&SW_PXA.grid"],['sega',10.05,61.01,"sjT&&sjB&&PL[0].lesions.get('sega')[0].o.roof"]]){
+  const initial=sample(id,x,y);assert.ok(ev(kept+'&&smT&&smG'),id);
+  ka();skin();assert.ok(ev('!smT&&!smG&&'+kept.split('&&').map(k=>'!'+k).join('&&')),id+' is kept');assert.deepEqual(sample(id,x,y),initial,id)}
 console.log('Pathology geometry released, shared and rebuilt consistently.');
