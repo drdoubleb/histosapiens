@@ -12,23 +12,28 @@ function addInfarcts(artery){
   }
 }
 // ---- swelling ----
-// After two days the dead tissue is swollen. Its gyri are SWE mm broader on every side, so the sulci between them are slits and the space over their crowns is
+// After two days the dead tissue is swollen. Its gyri are about 0.7 mm broader on every side, so the sulci between them are slits and the space over their crowns is
 // narrower. Only the pia is redrawn, from the same grooves, and on a finer grid that a slit can be read from. The layers of the cortex, the strands and
-// all vessels take their places from it, so they move with it. SWX, SWY: the part of the section it is drawn in, mm. SWB: how far its distances reach.
-const SWE=0.74,SWG=0.08,SWX=[34.4,67.8],SWY=[46.6,104.2],SWB=4;
-let swOn=false,swGrid=null;
+// all vessels take their places from it, so they move with it. SWG: the step of that grid, SWB: how far its distances reach.
+// The diffuse gliomas of the frontal lobe and the xanthoastrocytoma move the pia in the same way (08glioma.js, 08pxa.js). Each has an entry: the case, the
+// part of the section that is redrawn (x, y in mm), by how much the gyri grow (by), where (how: 0 to 1), the grooves of that side, where a point of a groove
+// goes (to), and the grid once it is made.
+const SWG=0.08,SWB=4,SW_INFARCT={id:'acute-infarct',x:[34.4,67.8],y:[46.6,104.2],by:0.74,how:swellHow,side:1,grid:null};
+let swOn=false,swCase=null;
 function swellHow(X,Y){return sstep(-4200,2300,infarctIn(1000*X,1000*Y))}   // how much of the swelling there is at a place, 0 to 1
-function swollenPia(){
+function swollenPia(sw){
+  const SWX=sw.x,SWY=sw.y,grooves=sw.side>0?S.grooves:S.groovesR;
   // Every second point of the grid is one of the normal pia's, so that where nothing swells the two are the same.
   const p=S.cortex.pia,ox=p.x0+Math.ceil((SWX[0]-p.x0)/p.h)*p.h,y0=p.y0+Math.ceil((SWY[0]-p.y0)/p.h)*p.h,
     nx=floor((SWX[1]-ox)/SWG)+1,ny=floor((SWY[1]-y0)/SWG)+1,N=nx*ny,d=new Float32Array(N),how=new Float32Array(N),q=new Float32Array(N),reach=Math.ceil(SWB/SWG)+1,
     from=new Int32Array(ny).fill(nx),to=new Int32Array(ny).fill(-1);   // (from, to: where each row begins and ceases to swell)
   for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){
-    const X=ox+i*SWG,Y=y0+j*SWG,h=how[k]=swellHow(X,Y);d[k]=sdf(S.cortex.sh,X,Y)+0.45-SWE*h;if(h>0){from[j]=mn(from[j],i);to[j]=i}
+    const X=ox+i*SWG,Y=y0+j*SWG,h=how[k]=sw.how(X,Y);d[k]=sdf(S.cortex.sh,X,Y)+0.45-sw.by*h;if(h>0){from[j]=mn(from[j],i);to[j]=i}
   }
-  for(const [P,R] of S.grooves){
+  for(const [P0,R] of grooves){
+    const P=sw.to?P0.map(sw.to):P0;
     // The groove keeps its course. What is left of it is an uneven slit, about a fifth of a millimeter wide, and a little more at its mouth. q: mm outside it.
-    const c=crSpline(P,false,0.3),n=c.length/2,half=i=>{const X=c[2*i],Y=c[2*i+1],r=R(i/(n-1));return mix(r,mn(r,mx(0.083,(0.075+0.09*r)*(0.72+0.66*vnoise(X/1.9,Y/1.7,8927)))),swellHow(X,Y))};
+    const c=crSpline(P,false,0.3),n=c.length/2,half=i=>{const X=c[2*i],Y=c[2*i+1],r=R(i/(n-1));return mix(r,mn(r,mx(0.083,(0.075+0.09*r)*(0.72+0.66*vnoise(X/1.9,Y/1.7,8927)))),sw.how(X,Y))};
     let i0=nx,i1=-1,j0=ny,j1=-1;q.fill(SWB);
     for(let m=0;m<n-1;m++){
       const ax=c[2*m],ay=c[2*m+1],bx=c[2*m+2],by=c[2*m+3],ex=bx-ax,ey=by-ay,l=ex*ex+ey*ey||1e-12,ra=half(m),rb=half(m+1),
@@ -44,7 +49,7 @@ function swollenPia(){
     }
   }
   for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){
-    const X=ox+i*SWG,Y=y0+j*SWG,f=hyp(X-45.95,Y-78.84)-0.82;
+    const X=ox+i*SWG,Y=y0+j*SWG,f=sw.side>0?hyp(X-45.95,Y-78.84)-0.82:9;
     if(f<4){   // The artery on the insula keeps its room. (Its own distances end 1.2 mm away, so farther out they are counted from its middle.)
       const b=0.185+0.13-mix(sdf(S.m2,X,Y),f,sstep(0.4,1.1,f)),t=mx(0,0.5-abs(d[k]-b));d[k]=mx(d[k],b)+t*t/2}
     if(how[k]<0.12)d[k]=mix(sdf(p,X,Y),d[k],sstep(0,0.12,how[k]))
@@ -52,13 +57,14 @@ function swollenPia(){
   return {hx:SWG,h:SWG,ox,y0,nx,ny,band:SWB,d}
 }
 function swollenAway(X,Y){
-  if(!swGrid){swGrid=swollenPia();retainGeometry('acute-infarct',()=>{swGrid=null})}
-  return sdf(X>SWX[0]+0.2&&X<SWX[1]-0.2&&Y>SWY[0]+0.2&&Y<SWY[1]-0.2?swGrid:S.cortex.pia,X,Y)
+  const c=swCase;
+  if(!c.grid){c.grid=swollenPia(c);retainGeometry(c.id,()=>{c.grid=null})}
+  return sdf(X>c.x[0]+0.2&&X<c.x[1]-0.2&&Y>c.y[0]+0.2&&Y<c.y[1]-0.2?c.grid:S.cortex.pia,X,Y)
 }
 function swellSelect(){
-  const on=isMode===2;
-  if(on===swOn)return;
-  swOn=on;
+  const next=isMode===2?SW_INFARCT:glio?SW_GLIOMA:xaOn?SW_PXA:null;
+  if(next===swCase)return;
+  swCase=next;swOn=!!next;
   // Everything that was placed from the old pia is placed again.
   LM.fill(1e9);LB.fill(1e9);PV.fill(1e9);PBI.fill(1e9);pbA=1e9
 }

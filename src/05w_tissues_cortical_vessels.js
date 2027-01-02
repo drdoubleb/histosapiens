@@ -84,7 +84,8 @@ function pvStands(i,j,m){
   const n=pvSite(i,j,m),A=PV;
   if(A[n+14]>=0)return A[n+14]===1?n:-1;
   const x=A[n+5],y=A[n+6],kind=A[n+4],r=A[n+9]*(kind===2?A[n+10]:1),w=hi(i,j,8720+m),I=floor(x/PVZ),J=floor(y/PVZ);
-  let ok=1;
+  let ok=xaFar(x,y,r+30)?1:0;
+  if(xaOn&&kind===1&&ok){const o=pvSite(i,j,m);for(let t=0.25;t<1.1&&ok;t+=0.25)if(!xaFar(x+t*A[o+10]*A[o+7],y+t*A[o+10]*A[o+8],r+60))ok=0}
   for(let b=-2;b<=2&&ok;b++)for(let a=-2;a<=2&&ok;a++)for(let k=0;k<(kind===1?1:PVM)&&ok;k++){
     if(I+a===i&&J+b===j&&k===m)continue;
     const o=pvSite(I+a,J+b,k),K=A[o+4];
@@ -157,6 +158,7 @@ function pvRed(x,y,px,n,w,rad,occ){
   return m
 }
 // Draws a vessel and its space over what lies there. Returns the share of the pixel they take.
+let pvWall=3;   // (how thick the wall is that was drawn last)
 function pvDraw(x,y,px,g,n,t,u){
   const deep=PV[n+2]===3;
   if(deep){if(dhOn&&dhGrade(n))return dhArteriole(x,y,px,g,n,t,u)}
@@ -165,6 +167,7 @@ function pvDraw(x,y,px,g,n,t,u){
   if(c<=0)return 0;
   const r=A[n+9],art=A[n+13]===1,w=art?mn(0.42*r,2.3+0.17*r):mn(0.34*r,1.7+0.06*r),q=-g,lum=r-w,sd=(A[n]*41+A[n+1]*7+A[n+2])|0,f=det(px,1.2,5),
     lab=gLab;
+  pvWall=w;
   let E=0.03,H=0,R=0;
   gLab='Perivascular space';
   if(pus)E=0.03+0.13*bmReach(n,t);

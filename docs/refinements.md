@@ -85,6 +85,12 @@ A cell at the edge of a tissue is now drawn whole or left out. The upper row of 
 
 ![The inner edge of the flexure, jejunal villi cut across, the foot of the papilla, a crypt beside the outlet of the ampulla, a lip of the valve, the pylorus, and the join of descending colon and splenic flexure](refine-bowel-joins.webp)
 
+## Brain
+
+**Glioblastoma, hemangioblastoma and white matter.** The fine processes between the nuclei of the [glioblastoma](https://www.drdoubleb.com/histosapiens/#case=gbm&finding=pleomorphism-and-mitosis) now cross in every direction. They used to be woven along two. The [hemangioblastoma](https://www.drdoubleb.com/histosapiens/#case=hemangioblastoma&finding=mural-nodule) shows its nuclei and vessels from farther off. In the [white matter](https://www.drdoubleb.com/histosapiens/#plane=coronal&x=41.283&y=71.662&zoom=25), some of the small nuclei now belong to astrocytes and microglia, and here and there a capillary is cut across.
+
+![Ground of the glioblastoma, its mitosis, the hemangioblastoma from afar and white matter, before and after](pathology/refine-brain-tumors.webp)
+
 ## Revisit a field
 
 Centres are in millimetres. Widths are in micrometres. For example, after running `node build.js`, use `PLANE=1 node tools/render.js out/fold.png -81.242 112.253 230` to see the first ciliary process.
@@ -134,3 +140,7 @@ Centres are in millimetres. Widths are in micrometres. For example, after runnin
 | Thyroid follicles | Coronal | −24.7084 | 280.5753 | 160 |
 | Pituitary sinusoids | Sagittal | −16.3739 | 110.3355 | 110 |
 | Myometrium in cross section | Sagittal | −14.841 | 844.7 | 50 |
+| Ground of the glioblastoma | Coronal | −33.900 | 44.050 | 110 |
+| Mitosis in the glioblastoma | Coronal | −26.518 | 46.560 | 139 |
+| Hemangioblastoma | Coronal | −41.300 | 124.900 | 4200 |
+| White matter with its glia | Coronal | 41.283 | 71.662 | 150 |

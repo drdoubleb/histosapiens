@@ -1,7 +1,8 @@
 // Trace a folial wall from the fissure into its white core. Coordinates in µm.
 const assert=require('node:assert/strict'),{engine,space}=require('./lib');
 const E=engine();
-const hit=(x,y,p=0.5)=>E.identify(x,y,p);
+// (the glial cells and capillaries of the white matter have names of their own)
+const hit=(x,y,p=0.5)=>{const q=E.identify(x,y,p);return /^(?:Oligodendrocyte|Astrocyte|Microglial cell|Capillary)$/.test(q.part)?{...q,part:'White matter'}:q};
 function wall(x,y,dx,dy){
   const seq=[];
   for(let i=-370;i<=420;i+=0.5){

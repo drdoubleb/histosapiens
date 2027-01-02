@@ -31,6 +31,8 @@ const SITE='http://localhost/';
     const pg=await c.newPage();pg.on('pageerror',e=>errors.push(address+' '+e.message));
     await pg.goto(SITE+address);await settled(pg);return pg
   }
+  // The address follows the view after a moment, which takes longer on a busy machine.
+  const addressed=pg=>pg.waitForFunction(()=>/[#&]site=1(?:&|$)/.test(location.hash));
   const settled=pg=>pg.waitForFunction(()=>window.histo&&!histo.flying()&&!histo.pending()&&!histo.biopsy().lifting);
   const now=pg=>pg.evaluate(()=>histo.biopsy()),view=pg=>pg.evaluate(()=>histo.view()),mode=pg=>pg.evaluate(()=>histo.mode()),hash=pg=>pg.evaluate(()=>location.hash);
   const params=async pg=>{await pg.waitForTimeout(330);return new URLSearchParams((await hash(pg)).slice(1))};
@@ -64,7 +66,7 @@ const SITE='http://localhost/';
     await pg.waitForFunction(()=>document.querySelector('#annotations:not([hidden]) rect'));
     const over=await pg.evaluate(()=>{const [vx,vy,s]=histo.view(),on=histo.biopsy().pieces.map(([l,t,r,b])=>[innerWidth/2+(l*1000-vx)/s,innerHeight/2+(t*1000-vy)/s,innerWidth/2+(r*1000-vx)/s,innerHeight/2+(b*1000-vy)/s]);
       return [...document.querySelectorAll('#annotations rect')].filter(e=>{const r=e.getBoundingClientRect();return on.some(([a,b,c,d])=>r.left<c&&r.right>a&&r.top<d&&r.bottom>b)}).length});assert.equal(over,0,'a caption covers the tissue');
-    await pg.click('#biopsySite');await settled(pg);assert.deepEqual([await mode(pg),(await now(pg)).site],[[1,0],true]);p=await params(pg);assert.deepEqual([p.get('site'),p.get('biopsy')],['1',q.text]);
+    await pg.click('#biopsySite');await settled(pg);await addressed(pg);assert.deepEqual([await mode(pg),(await now(pg)).site],[[1,0],true]);p=await params(pg);assert.deepEqual([p.get('site'),p.get('biopsy')],['1',q.text]);
     assert.equal(await pg.textContent('#biopsySite'),'Back to biopsy');close((await view(pg)).slice(0,2),[8000,909500],9000,'the site is elsewhere');
     await pg.click('#biopsySite');await settled(pg);close(await view(pg),slide,1e-6,'the slide lost its place');
     // B does the same. So does the small picture of the section.
@@ -206,13 +208,13 @@ const SITE='http://localhost/';
   // The tour of biopsies, and biopsies among other stops in a list of the reader's own.
   async function touring(){
     const pg=await reader('#tour=biopsies&stop=missed-scar');const text=(await now(pg)).text;
-    assert.deepEqual([await pg.textContent('#count'),(await mode(pg))[1],await pg.evaluate(()=>histo.pathology()),await pg.textContent('#stops .hd')],['3 / 18',3,'fnh','On biopsy']);
+    assert.deepEqual([await pg.textContent('#count'),(await mode(pg))[1],await pg.evaluate(()=>histo.pathology()),await pg.textContent('#stops .hd')],['3 / 19',3,'fnh','On biopsy']);
     assert.equal(await hash(pg),'#tour=biopsies&stop=missed-scar');await pg.click('#next');await settled(pg);
     assert.deepEqual([(await now(pg)).text,await pg.evaluate(()=>histo.stain())],[text,'glutamine-synthetase']);await pg.waitForFunction(()=>location.hash==='#tour=biopsies&stop=map-on-a-core&stain=glutamine-synthetase');
-    await pg.click('#biopsySite');await settled(pg);assert.equal((await params(pg)).get('site'),'1');await pg.click('#next');await settled(pg);assert.deepEqual([await pg.textContent('#count'),(await mode(pg))[1]],['5 / 18',3]);
+    await pg.click('#biopsySite');await settled(pg);await addressed(pg);assert.equal((await params(pg)).get('site'),'1');await pg.click('#next');await settled(pg);assert.deepEqual([await pg.textContent('#count'),(await mode(pg))[1]],['5 / 19',3]);
     // One with the other anatomy brings it along.
     await pg.click('#next');await settled(pg);assert.deepEqual(await mode(pg),[1,3]);assert.match((await now(pg)).text,/^core18.*\*core18/);
-    await pg.keyboard.press('/');await pg.fill('#search','missed scar');await pg.keyboard.press('Enter');await settled(pg);assert.equal(await pg.textContent('#count'),'3 / 18');
+    await pg.keyboard.press('/');await pg.fill('#search','missed scar');await pg.keyboard.press('Enter');await settled(pg);assert.equal(await pg.textContent('#count'),'3 / 19');
     // Collect a stop, a biopsy of one's own, and an ordinary stop.
     await pg.click('#ownNew');await pg.click('#addView');await pg.keyboard.press('=');await settled(pg);await pg.waitForFunction(()=>/this view/.test(document.getElementById('addView').textContent));await pg.click('#addView');
     await pg.waitForFunction(()=>histo.list().mine.entries[1]?.title);const [a,own]=await pg.evaluate(()=>histo.list().mine.entries);

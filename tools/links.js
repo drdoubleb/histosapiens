@@ -753,24 +753,7 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
         return [...c.getContext('2d').getImageData(c.width/2-r,c.height/2-r,2*r,2*r).data]
       },radius)
     };
-    const original=await field('');
-    assert.equal(await phone.getAttribute('#quickCase','aria-expanded'),null);
-    await phone.tap('#quickCase');await at(phone,'gbm',position);
-    assert.notDeepEqual(await field('gbm'),original);
-    await phone.tap('#next');
-    await at(phone,'gbm',[-26321,46595]);
-    assert.equal(await selected(phone),'Microvascular proliferation');
-    // A named finding should reframe its subject on a narrow screen.
-    // The exact field above retained the desktop magnification.
-    await phone.tap('#prev');
-    await at(phone,'gbm',[-26810,46660]);
-    assert.ok((await read(phone))[2]>desktopScale);
-    await phone.tap('#copyLink');
-    const named=new URLSearchParams(new URL(await phone.evaluate(()=>window.copied)).hash.slice(1));
-    assert.equal(named.get('finding'),'pseudopalisading');
-    assert.ok(!named.has('x')&&!named.has('y')&&!named.has('zoom'));
-    // A two-way comparison above needed only one tap. Matched diagnoses
-    // should instead offer the whole group and its normal reference.
+    // Matched diagnoses offer the whole group and its normal reference.
     const choices=phone.locator('#quickChoices');
     const openChoices=async()=>{
       const current=await phone.evaluate(()=>histo.pathology());
@@ -785,6 +768,31 @@ const {browser,ROOT,engine}=require('./lib.js'),assert=require('node:assert/stri
       assert.ok(await choices.isHidden());
       await at(phone,id,position)
     };
+    const original=await field('');
+    assert.equal(await phone.getAttribute('#quickCase','aria-expanded'),'false');
+    await choose('gbm',position);
+    assert.notDeepEqual(await field('gbm'),original);
+    await phone.tap('#next');
+    await at(phone,'gbm',[-26321,46595]);
+    assert.equal(await selected(phone),'Microvascular proliferation');
+    // A named finding should reframe its subject on a narrow screen.
+    // The exact field above retained the desktop magnification.
+    await phone.tap('#prev');
+    await at(phone,'gbm',[-26810,46660]);
+    assert.ok((await read(phone))[2]>desktopScale);
+    await phone.tap('#copyLink');
+    const named=new URLSearchParams(new URL(await phone.evaluate(()=>window.copied)).hash.slice(1));
+    assert.equal(named.get('finding'),'pseudopalisading');
+    assert.ok(!named.has('x')&&!named.has('y')&&!named.has('zoom'));
+    // A case on its own needs only one tap to Normal and one back.
+    await phone.goto(url+'#case=med&finding=homer-wright-rosette');
+    await at(phone,'med',[42050,126070]);
+    assert.equal(await phone.getAttribute('#quickCase','aria-expanded'),null);
+    const rosette=await read(phone),tumor=await field('med');
+    await phone.tap('#quickCase');await at(phone,'',rosette);
+    assert.notDeepEqual(await field(''),tumor);
+    await phone.tap('#quickCase');await at(phone,'med',rosette);
+    assert.deepEqual(await field('med'),tumor);
     await phone.goto(url+'#case=uip&finding='+base.id);
     await at(phone,'uip',[base.x*1000,base.y*1000]);
     const chest=await read(phone);

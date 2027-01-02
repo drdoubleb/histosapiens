@@ -72,11 +72,14 @@ const FIELDS=[ // case ('' for Normal), plane, sex, what meets there, x and y in
   ['ecca',0,0,'lining of the stricture',-33300,640749],['ecca',0,0,'front in the fat',-37900,640400],['ecca',0,0,'upper end',-31250,634530],
   ['hcc',0,0,'pseudoglands',-94500,579950],['pbc',0,0,'florid duct',-91709,587594],['psc',0,0,'rings around a duct',-91709,587590],['psc',0,0,'ductules and hepatocytes',-91605,587470],
   ['cirrhosis',0,0,'plates of a nodule',-91400,587600],['acetaminophen',0,0,'edge of the necrosis',-91600,587930],
+  ['astro2',0,0,'microcysts',-36004,43302],['astro3',0,0,'gemistocytes and lymphocytes beside a capillary',-32980,41210],
+  ['pxa',0,0,'tumor and cortex',-60700,83600],['pilocytic',0,0,'microcysts',-41120,123930],['pilocytic',0,0,'scar round the cyst',-43380,129000],
+  ['hemangioblastoma',0,0,'nodule and wall of the cyst',-43950,124000],['sega',0,0,'tumor and caudate nucleus',14500,64500],
   ['hypertensive-brain',0,0,'wall of a lacune',29950,78620],['hypertensive-heart',0,0,'wide fibers',75676,499874]];
 const N=170,p=0.4,tile=new Uint8ClampedArray(N*N*4);
 function cutNuclei(X,Y){
   API.renderTile(X-N*p/2,Y-N*p/2,p,N,tile);
-  const tissue=k=>{const q=API.identify(X+(k%N+0.5-N/2)*p,Y+(Math.floor(k/N)+0.5-N/2)*p,p);return q.organ+'/'+q.part},
+  const tissue=k=>{const q=API.identify(X+(k%N+0.5-N/2)*p,Y+(Math.floor(k/N)+0.5-N/2)*p,p);return q.organ+'/'+(/^(?:Oligodendrocyte|Astrocyte|Microglial cell)$/.test(q.part)?'White matter':q.part)},   // (a glial cell is not another tissue)
     red=k=>tile[4*k],edge=new Uint8Array(N*N),done=new Uint8Array(N*N);
   for(let j=3;j<N-3;j++)for(let i=3;i<N-3;i++){
     const k=j*N+i;if(red(k)>=128)continue;
@@ -125,7 +128,8 @@ const LININGS=[
   ['eps',1,0,'mouth of a gland',-28125,849577],['ett',1,0,'mouth of a gland',-22262,853366],['psn',1,0,'mouth of a gland',-24009,851389],['pstt',1,0,'mouth of a gland',-27974,849590],
   ['parathyroid-hyperplasia',0,0,'capillaries',-13212,262455],['cowden',0,0,'side of a polyp',-116962,756566],['tonguescc',1,0,'front of the tumor',-60222,162444],
   ['duodenal-adenoma',0,0,'lip of a tubule',-49043,707020],['psoriasis',0,0,'bone edge at an inflamed joint',328376,958441],['tb',0,0,'cuff of a granuloma',-94105,330200],
-  ['seminoma',0,1,'septum',11420,957480],
+  ['seminoma',0,1,'septum',11420,957480],['sega',0,0,'ependyma over the tumor',8580,55210],['sega',0,0,'ependyma over the tumor',3360,58240],
+  ['astro2',0,0,'lymphocytes beside a vessel',-31745,43075],['astro3',0,0,'lymphocytes and gemistocytes',-32980,41210],['astro2',0,0,'bend of a capillary',-39100,46650],['pxa',0,0,'lymphocytes round a vessel',-60956,87178],
   ['',0,0,'muscle coats back to back inside the duodenojejunal flexure',31601,720641],['',0,0,'muscle coats back to back inside the duodenojejunal flexure',31574,720934],
   ['',0,0,'outer coats back to back inside the duodenojejunal flexure',31531,721394],
   ['ati',0,0,'low lining and a cast',-105786,753953],['ati',0,0,'cells around a cast',-104519,757980],['ati',0,0,'vacuolated cells',-105840,757928],
@@ -165,7 +169,8 @@ for(const [id,plane,sex,site,X,Y] of LININGS){
 const FADING=[
   ['',1,0,'endometrial and cervical stroma at the internal os',-11000,862300],['',1,0,'cervical stroma',-11813,883184],['',0,0,'cortex and white matter',47810,96918],
   ['crohn',0,0,'rim of a lymphoid aggregate',117139,750635],['uip',0,0,'lymphocytes in a scar',-135691,509028],['chl',0,0,'collagen band',63345,287577],
-  ['gbm',0,0,'callosal margin',-2973,57468],['ependymoma',2,0,'gliotic margin',55776,50205],['hemangioblastoma',0,0,'margin in the cerebellum',-43551,128964],
+  ['gbm',0,0,'callosal margin',-2973,57468],['oligo',0,0,'edge in the white matter',-24200,46200],['astro3',0,0,'infiltrated cortex',-34460,48620],['pilocytic',0,0,'scar round the cyst',-43380,129000],
+  ['ependymoma',2,0,'gliotic margin',55776,50205],['hemangioblastoma',0,0,'margin in the cerebellum',-43551,128964],
   ['meningioma',0,0,'attachment',22345,11549],['ra',0,0,'fibrin on the synovium',65820,1249800],['tonguescc',1,0,'reaction beside the tumor',-58350,161020],
   ['',1,0,'marrow and the shell of the skull',-77479,52447,0],['',1,0,'marrow and the shell of the sacrum',38868,817389,0]];   // (the last number: how many may be pale)
 const W=256,w=0.5,wide=new Uint8ClampedArray(W*W*4),stain=new Float32Array(W*W);

@@ -12,7 +12,7 @@ let activeDisease=null;
 const recentFamilies=new Map(),geometryReleases=new Map();
 function geometryFamily(id){
   if(renalMassIds.includes(id))return 'renal-tumors';
-  return id==='glotticscc'?'larynxscc':id
+  return id==='glotticscc'?'larynxscc':GLIO.includes(id)?'diffuse-glioma':id
 }
 function retainGeometry(id,release){
   const key=geometryFamily(id);
@@ -44,7 +44,7 @@ function setPathology(id){
   activeDisease=next;cellForget();
   if(next)selectGeometry(next);
   setMpn(id);livSelect();tuftSelect();tubSelect();lvSelect();dhSelect();
-  lewySelect();caaSelect();ischemiaSelect();meningitisSelect();myoSelect();
+  lewySelect();caaSelect();ischemiaSelect();glioSelect();xaSelect();meningitisSelect();myoSelect();
   cxCase=lbMode?1:caaOn?2:0;
   boneMode=id==='osteoporosis'?-1:id==='osteopetrosis'?1:0;
   if(PL[0])coronalOutlines(PL[0]);
@@ -233,7 +233,7 @@ function renderTile(x0,y0,px,n,out){
       if(a.sh?sdf(a.sh,cx,cy)<=rad+a.sh.h:cx+rad>=a.x0&&cx-rad<=a.x1&&cy+rad>=a.y0&&cy-rad<=a.y1)far=false}
     if(far){for(let k=0,e=n*n*4;k<e;k+=4){out[k]=GL_R;out[k+1]=GL_G;out[k+2]=GL_B;out[k+3]=255}return}
   }
-  const m=px*0.5+(px<CELL_PX?26:0);cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);
+  const m=cellMargin(px);cull((x0-m)/1000,(y0-m)/1000,(x0+n*px+m)/1000,(y0+n*px+m)/1000,px);
   const ss=px>250?2:1,smp=plane().tsub?sampleS:sample;let k=0;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     if(ss===1){smp(x0+(i+0.5)*px,y0+(j+0.5)*px,px);out[k]=cR;out[k+1]=cG;out[k+2]=cB}

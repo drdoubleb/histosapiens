@@ -147,7 +147,7 @@ function bxEmpty(){return GL_G>200&&cG>247.4&&cR>249.4}
 function renderBiopsy(x0,y0,px,n,out){
   sectionLevel(px);
   for(let k=0,e=n*n*4;k<e;k+=4){out[k]=GL_R;out[k+1]=GL_G;out[k+2]=GL_B;out[k+3]=255}
-  const B=64,m=px*0.5+(px<CELL_PX?26:0),soft=mx(px,1.3),rim=GL_G>200?0.3*det(px,8,40):0;
+  const B=64,m=cellMargin(px),soft=mx(px,1.3),rim=GL_G>200?0.3*det(px,8,40):0;
   for(const p of bxNow){
     const b=p.box,i0=mx(0,floor((b[0]*1000-x0)/px)),i1=mn(n,Math.ceil((b[2]*1000-x0)/px)),j0=mx(0,floor((b[1]*1000-y0)/px)),j1=mn(n,Math.ceil((b[3]*1000-y0)/px));
     // In blocks, so that the organs to ask about stay few even where the piece lies aslant in the section.

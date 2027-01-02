@@ -102,7 +102,7 @@ const probe=(x,y,px=0.2)=>{
 for(const [id,finding,phase,words] of [
   ['acc','adrenal-mitosis',5,/form a Y/],['hgsc','atypical-mitosis',5,/Y-shaped/],['osteo','tripolar-mitosis',6,/Three groups/],
   ['hgsc','stic-mitosis',1,/short dark bar/],['idc','atypia-and-mitosis',1,/dark bar/],['pbl','pbl-mitosis',1,/dark bar/],
-  ['gbm','pleomorphism-and-mitosis',1,/dark metaphase plate/],['celiac','crypt-mitosis',1,/dark bar/],
+  ['gbm','pleomorphism-and-mitosis',1,/dark metaphase plate/],['astro3','mitosis',1,/ragged plate/],['celiac','crypt-mitosis',1,/dark bar/],
   ['skinscc','suprabasal-mitosis',1,/dark bar/],['dnmb','internodular-mitosis',2,/form a ring/],
   ['embryonal','embryonal-mitosis',2,/form a ring/],['med','mitotic-activity',4,/Two groups/],
   ['larynxscc','mitosis',4,/two groups/],['mel','dermal-mitosis',4,/two dark groups/]]){
@@ -171,7 +171,7 @@ for(const [id,x,y,least,plane=0,sex=0] of [
   ['pbl',-71.32,160.46,1,1],['pbl',-71.83,155.33,2,1],['cin3',-10.85,883.63,6,1],['cin1',-9.65,883.3,2,1],
   ['cervixscc',-10.9,883.2,8,1],['mixed-gct',9.49,962.28,2,0,1],['embryonal',12.4,953.5,6,0,1],
   ['uc-bladder',9.4,874.4,4,0,1],['hgsc',-54.07,837.44,3],['acc',-62.16,677.29,1],['osteo',110.19,1207.98,2],
-  ['gbm',-26.5,46.5,4],['med',41.9,126.3,4,1],['mel',-251.09,492.44,1],['celiac',-48.02,694.7,3]]){
+  ['gbm',-26.5,46.5,4],['astro3',-36.79,42.55,1],['astro3',-37.5,41.9,3],['med',41.9,126.3,4,1],['mel',-251.09,492.44,1],['celiac',-48.02,694.7,3]]){
   use(id,plane,sex);
   const {found}=search(1000*x-260,1000*x+260,1000*y-260,1000*y+260,3.6);
   assert(found.length>=least,id+' '+found.length+' mitoses');
@@ -195,4 +195,4 @@ for(const [id,x,y,plane=0,sex=0] of [
 // The cell in which the owner found a mitosis still divides.
 use('ett',1);
 assert.equal(API.identify(-20351.8,846638.7,0.2).part,'ETT · mitotic figure');
-console.log('mitoses: whole figures, '+checked+' of them in tissue, phases, teeth and 14 teaching fields; per 2 mm² '+counts.join(', '))
+console.log('mitoses: whole figures, '+checked+' of them in tissue, phases, teeth and 15 teaching fields; per 2 mm² '+counts.join(', '))

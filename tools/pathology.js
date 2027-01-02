@@ -63,7 +63,7 @@ for(const c of cases){
   const sections=c.stops.filter((s,i)=>!i||s.pl!==c.stops[i-1].pl).map(s=>s.pl);
   assert.equal(new Set(sections).size,sections.length,c.id+' returns to a previous section');
   if(['pitnet','mucosal-neuroma','pbl','angiofibroma','lichen-sclerosus','bcc','okc','lisch','naegleria','bacterial-meningitis','earlycolon','uc-urethra','desmoid','desmoid-mesentery'].includes(c.id))assert.deepEqual(sections,[1],c.id);
-  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','porokeratosis','alopecia','celiac','alzheimers','caa','acute-infarct','subacute-infarct','old-infarct','global-ischemia','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
+  if(['hip-fracture','gout','cppd','endocarditis','pfe','myxoma','sm','mastocytoma','nlphl','acc','dnmb','oligo','astro2','astro3','pilocytic','pxa','sega','porokeratosis','alopecia','celiac','alzheimers','caa','acute-infarct','subacute-infarct','old-infarct','global-ischemia','oa','ra','psoriasis','eczema','pv','et','pre-pmf','pmf','cml','mfs','lgfms','wdlps','reactive','tb','giardia','hpylori','histoplasmosis','hsv','aml','mel','osteo','fl','mcl','sll','nmzl','lpl','pca','pdac','chl','vhl','uip','nsip','amyloid','myeloma','myeloma-al','lch','ecd','rdd'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(['mtc','men2a','pannet','gastrinoma','parathyroid-hyperplasia','cortical-tuber','subependymal-nodule','aml-renal','pheochromocytoma','cmtc','dicer1','ppb','cystic-nephroma','slct','cafe-au-lait','cutaneous-neurofibroma','plexiform-neurofibroma','vestibular-schwannoma','meningioma','fvptc','uc-pelvis','uc-ureter','uc-bladder'].includes(c.id))assert.deepEqual(sections,[0],c.id);
   if(c.id==='nf2')assert.deepEqual(sections,[0,2],c.id);
   if(c.id==='ependymoma')assert.deepEqual(sections,[2],c.id);
@@ -461,6 +461,8 @@ const markers={
   acc:/Adrenocortical carcinoma/,bcc:/Basal cell carcinoma · /,
   okc:/Odontogenic keratocyst · /,dnmb:/Nodular medulloblastoma · /,
   gbm:/Glioblastoma/,med:/Medulloblastoma/,
+  oligo:/Oligodendroglioma · /,astro2:/Astrocytoma · /,astro3:/Astrocytoma · /,pilocytic:/Pilocytic astrocytoma · /,
+  pxa:/Pleomorphic xanthoastrocytoma · /,sega:/Subependymal giant cell astrocytoma · /,tsc:/Subependymal nodule · /,
   ftc:/follicular thyroid carcinoma/i,fvptc:/Papillary carcinoma, follicular variant · /,
   graves:/Graves disease · |Thyroid eye disease · /,aplastic:/Aplastic marrow · |Aplastic anemia · /,lung:/Lung adenocarcinoma/,
   gct:/Giant cell tumor/,abc:/Aneurysmal bone cyst/,scd:/Sickle cell disease|Renal medullary carcinoma/,
@@ -742,7 +744,18 @@ const findings=new Map([
   ['cortical-tuber/cortical-tuber','subcortical gliosis'],['cortical-tuber/disordered-cortex','disorganized cortex'],
   ['cortical-tuber/dysmorphic-neuron','dysmorphic neuron'],['cortical-tuber/tuber-giant-cell','giant cell'],
   ['subependymal-nodule/subependymal-nodules','calcification'],['subependymal-nodule/displaced-ependyma','displaced ependyma'],
-  ['subependymal-nodule/nodule-calcification','calcification'],
+  ['subependymal-nodule/nodule-calcification','calcification'],['tsc/subependymal-nodules','calcification'],
+  ['oligo/frontal-mass','tumor'],['oligo/tumor-cells','tumor cell'],['oligo/branching-capillaries','branching capillary'],['oligo/infiltrating-cortex','tumor cell'],
+  ['oligo/calcification','calcification'],['oligo/mucin-pools','mucin'],['oligo/diffuse-edge','tumor cell'],['oligo/mutant-idh1','tumor cell'],['oligo/atrx','tumor cell'],
+  ...['astro2','astro3'].flatMap(id=>[[id+'/frontal-mass','tumor'],[id+'/tumor-cells','tumor cell'],[id+'/infiltrating-cortex','infiltrated cortex'],[id+'/gemistocytes','gemistocyte'],
+    [id+'/p53-overexpression','tumor cell'],[id+'/proliferation','tumor cell']]),
+  ['astro2/microcysts','microcyst'],['astro3/mitosis','mitotic figure'],['gbm/tumor-cells','viable tumor'],
+  ['pilocytic/mural-nodule','piloid tumor cell'],['pilocytic/biphasic-pattern','microcyst'],['pilocytic/rosenthal-fibers','Rosenthal fiber'],['pilocytic/hair-like-processes','Rosenthal fiber'],
+  ['pilocytic/granular-bodies','eosinophilic granular body'],['pilocytic/multinucleated-cell','multinucleated cell'],['pilocytic/glomeruloid-vessels','glomeruloid microvascular proliferation'],
+  ['pilocytic/gliotic-wall','reactive gliosis'],['pilocytic/inhibin','Rosenthal fiber'],['hemangioblastoma/inhibin','stromal cell'],
+  ['pxa/meningeal-spread','spindled tumor cell'],['pxa/giant-and-foamy-cells','lipidized (xanthomatous) cell'],['pxa/multinucleated-giant-cell','multinucleated giant cell'],
+  ['pxa/nuclear-inclusion','nuclear inclusion'],['pxa/lymphocytes','lymphocyte'],
+  ['sega/tumor-base','reactive gliosis'],['sega/giant-cells','ganglion-like cell'],['sega/sega-calcification','calcification'],['sega/ependymal-surface','ependyma'],
   ['aml-renal/right-angiomyolipomas','smooth muscle'],['aml-renal/compressed-tubules','compressed proximal tubule'],
   ['aml-renal/triphasic-tumor','mature fat'],['aml-renal/dysmorphic-vessel','thick vessel wall'],
   ['aml-renal/left-angiomyolipomas','smooth muscle'],['angiofibroma/facial-angiofibromas','fibrous papule'],
@@ -778,6 +791,14 @@ const findings=new Map([
 // Some views are centred between two lesions, or frame the organ beside one.
 // Test the lesion inside the frame.
 const probes=new Map([
+  // Cells beside the middle of a field of a glioma
+  ...['oligo','astro2','astro3'].map(c=>[c+'/frontal-mass',[-36.97,43.03]]),
+  ...['tumor-cells','p53-overexpression','proliferation'].flatMap(id=>['astro2','astro3'].map(c=>[c+'/'+id,[-33.99,43.988]])),['oligo/tumor-cells',[-33.972,43.982]],
+  ['oligo/branching-capillaries',[-33.29,43.998]],...['infiltrating-cortex','mutant-idh1','atrx'].map(id=>['oligo/'+id,[-34.451,48.599]]),['oligo/mucin-pools',[-37.656,43.028]],
+  ['oligo/diffuse-edge',[-24.176,46.173]],['astro2/microcysts',[-36.004,43.302]],['astro2/gemistocytes',[-33.045,41.202]],['astro3/gemistocytes',[-33.045,41.202]],
+  ['pilocytic/biphasic-pattern',[-41.12,123.93]],['pilocytic/rosenthal-fibers',[-40.064,125.504]],['pilocytic/hair-like-processes',[-40.064,125.504]],
+  ['pxa/giant-and-foamy-cells',[-60.08,89.04]],['pxa/lymphocytes',[-60.958,87.17]],
+  ['sega/giant-cells',[10.054,61.01]],['tsc/giant-cells',[10.054,61.01]],['sega/ependymal-surface',[8.586,55.202]],
   ['hca/mass',[-91.5,582]],['ecca/perineural-invasion',[-36.27,641.44]],   // (a sinusoid and a nerve lie at the centers)
   ['men1/men-neck',[20.8,296]],['men2a/men-neck',[-22.4,264.8]],['men2b/men-neck',[-22.4,264.8]],
   ['parathyroid-hyperplasia/parathyroids',[20.8,296]],['mtc/mtc-thyroid',[-22.4,264.8]],
@@ -1476,29 +1497,27 @@ for(const sex of [0,1]){
   }
 }
 
-// Zooming in used to introduce all the glioma nuclei in one step. A
-// mean stain check missed it. Compare texture in the same viable 320 µm
-// field and check that soft nuclear groups sharpen at the same sites.
+// Zooming in used to introduce all the glioma nuclei in one step. A mean stain check missed it. In one viable 320 µm field,
+// each view from farther off should look like the next closer one with its pixels averaged: the same tone, as much contrast,
+// and the nuclei at the same sites.
 {
   E.setSex(0);E.setPlane(0);E.setPathology('gbm');
+  const spread=d=>{const mean=d.reduce((v,r)=>v+r,0)/d.length;return {mean,sd:Math.sqrt(d.reduce((v,r)=>v+(r-mean)**2,0)/d.length)}};
   function patch(px){
     const n=320/px,rgb=new Uint8ClampedArray(4*n*n);
     E.renderTile(-24465,46340,px,n,rgb);
-    const red=Array.from({length:n*n},(_,i)=>rgb[4*i]);
-    const mean=red.reduce((v,r)=>v+r,0)/red.length;
-    const d=red.map(r=>r-mean),sd=Math.sqrt(d.reduce((v,r)=>v+r*r,0)/red.length);
-    return {n,d,mean,sd}
+    return Array.from({length:n*n},(_,i)=>rgb[4*i])
   }
-  const [low,mid,high]=[16,8,4].map(patch);
-  assert(low.sd>3&&mid.sd>low.sd+4&&mid.sd>0.34*high.sd&&mid.sd<0.72*high.sd,'progressive glioma texture');
-  assert(Math.abs(low.mean-mid.mean)<6&&Math.abs(mid.mean-high.mean)<5,'glioma tone');
-  let xy=0,xx=0,yy=0;
-  for(let k=0;k<mid.d.length;k++){
-    const i=2*(Math.floor(k/mid.n)*high.n+k%mid.n);
-    const a=mid.d[k],b=high.d[i]+high.d[i+1]+high.d[i+high.n]+high.d[i+high.n+1];
-    xy+=a*b;xx+=a*a;yy+=b*b
+  const halved=d=>{const m=Math.sqrt(d.length),n=m/2;return Array.from({length:n*n},(_,i)=>{const k=2*(Math.floor(i/n)*m+i%n);return (d[k]+d[k+1]+d[k+m]+d[k+m+1])/4})};
+  const high=patch(4);let close=high;
+  for(const px of [8,16]){
+    close=halved(close);
+    const view=patch(px),a=spread(view),b=spread(close);
+    assert(a.sd>0.85*b.sd&&a.sd<1.25*b.sd,'glioma texture at '+px+' µm/px '+a.sd.toFixed(1)+', close view '+b.sd.toFixed(1));
+    assert(Math.abs(a.mean-b.mean)<4,'glioma tone at '+px+' µm/px');
+    const shared=view.reduce((v,r,i)=>v+(r-a.mean)*(close[i]-b.mean),0)/view.length/a.sd/b.sd;
+    assert(shared>0.85,'nuclei shift during zoom at '+px+' µm/px')
   }
-  assert(xy/Math.sqrt(xx*yy)>0.75,'nuclei shift during zoom')
 }
 
 // Verify narrowing of the fourth ventricle and preservation of native
